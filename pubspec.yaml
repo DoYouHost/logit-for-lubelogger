@@ -38,8 +38,8 @@ dependencies:
       path: packages/app_report_ui
   # The design system and the widgets that name themselves in the diagnostic
   # log, shared with bambuddy-mobile. `dash_kit` re-exports `dash_ui`, so this
-  # is the only one named here; it pins `dash_ui` at the ref `app_report_ui`
-  # names for its own copy.
+  # is the only one named here; it must be the ref `app_report_ui` names for
+  # its own copy of `dash_kit` (which pins `dash_ui` at the same ref).
   dash_kit:
     git:
       url: https://github.com/DoYouHost/app-shared.git
