@@ -41,8 +41,8 @@ More in [docs/store-assets/screenshots](docs/store-assets/screenshots) (phone, 7
 
 - **GitHub Releases** (for [Obtainium](https://github.com/ImranR98/Obtainium)) —
   [repository releases](https://github.com/DoYouHost/lubelogger-mobile/releases)
-- **Project page:** https://doyouhost.github.io/lubelogger-mobile/
-- **Privacy policy:** https://doyouhost.github.io/lubelogger-mobile/privacy.html
+- **Project page:** https://doyouhost.github.io/logit-for-lubelogger/
+- **Privacy policy:** https://doyouhost.github.io/logit-for-lubelogger/privacy.html
   ([source](site/privacy.html))
 
 ## Demo mode

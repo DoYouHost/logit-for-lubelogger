@@ -298,8 +298,8 @@ Compatible avec LubeLogger 1.6.9 et 1.7.0. Code source sous licence AGPL-3.0 : h
 - **App category:** Auto & Vehicles
 - **Tags:** vehicle maintenance, fuel log, mileage tracker
 - **Email:** info.doyouhost@gmail.com
-- **Website:** https://doyouhost.github.io/lubelogger-mobile/ (landing page; GitHub Pages, deployed from `site/`)
-- **Privacy policy URL:** https://doyouhost.github.io/lubelogger-mobile/privacy.html
+- **Website:** https://doyouhost.github.io/logit-for-lubelogger/ (landing page; GitHub Pages, deployed from `site/`)
+- **Privacy policy URL:** https://doyouhost.github.io/logit-for-lubelogger/privacy.html
   (source in `site/privacy.html`)
 
 The `applicationId` stays `page.codeberg.doyouhost.lubelogger_mobile` forever: it is the

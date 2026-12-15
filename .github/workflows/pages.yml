@@ -6,8 +6,8 @@ name: Pages
 # registered in the Play Console — treat a broken deploy here as a live-listing
 # problem, not a docs problem.
 #
-#   https://doyouhost.github.io/lubelogger-mobile/
-#   https://doyouhost.github.io/lubelogger-mobile/privacy.html
+#   https://doyouhost.github.io/logit-for-lubelogger/
+#   https://doyouhost.github.io/logit-for-lubelogger/privacy.html
 #
 # The deploy itself is shared with bambuddy-mobile; only the trigger below is
 # ours. Pinned to `master` until app-shared cuts a tag that carries it.
