@@ -55,6 +55,12 @@ Traps:
 - **A queued write is not an action.** An offline write is answered `202` by
   `OfflineInterceptor` and delivered later; the action is counted when the server
   accepts it, never at the 202 (tested in `test/usage/usage_wiring_test.dart`).
+- **A refused write is not an action even when the status is 200.** LubeLogger answers
+  a refusal with `{"success": false}`, so `LubeLoggerUsageActionTracker` reads the body
+  like the repository does (`_ensureSuccess`); the shared tracker alone counts every 2xx.
+- **The question is asked once at a time** (`UsageController.asking`), and the controller
+  is taken before the dialog opens: the garage that asked may be unmounted by the time of
+  the answer, and a dialog opened over it goes with it, unanswered.
 - **A second isolate counts nothing.** The WorkManager pass never runs `main`, so
   `UsageStats.reporter` is null there and its Dio gets no tracker: a write replayed by
   the background pass is the one action not seen.

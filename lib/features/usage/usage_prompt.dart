@@ -25,7 +25,21 @@ bool usagePromptDue(WidgetRef ref) =>
 /// the other button, so nobody is trapped. The details open *over* the dialog,
 /// so reading them never costs the question.
 Future<void> askForUsageStats(BuildContext context, WidgetRef ref) async {
-  if (!usagePromptDue(ref)) return;
+  // Taken before the dialog: the screen that asked may be gone by the time the
+  // answer comes, and its `ref` with it; the controller is app-wide.
+  final controller = ref.read(usageControllerProvider.notifier);
+  // One question at a time: the garage can be mounted again while the dialog is
+  // still up (a notification tap or a shortcut leads away from it and back).
+  if (controller.asking || !usagePromptDue(ref)) return;
+  controller.asking = true;
+  try {
+    await _ask(context, controller);
+  } finally {
+    controller.asking = false;
+  }
+}
+
+Future<void> _ask(BuildContext context, UsageController controller) async {
   final l10n = AppLocalizations.of(context);
   final t = DashTokens.of(context);
   final answer = await showDialog<UsageConsent>(
@@ -86,5 +100,5 @@ Future<void> askForUsageStats(BuildContext context, WidgetRef ref) async {
     ),
   );
   if (answer == null) return;
-  await ref.read(usageControllerProvider.notifier).setConsent(answer);
+  await controller.setConsent(answer);
 }

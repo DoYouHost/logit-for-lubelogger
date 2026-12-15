@@ -38,11 +38,20 @@ class UsageController extends Notifier<UsageConsent> {
   /// The server's id as last noted: what still stands on a day with no event.
   String? _serverId;
 
+  /// Whether the consent question is on screen, so a second screen that wants to
+  /// ask finds it taken. On the controller and not a global: it lives and dies
+  /// with the app's providers.
+  bool asking = false;
+
+  /// The reporter this controller configured, kept so that disposing it can
+  /// undo that: `ref` is not usable while a provider is being disposed.
+  UsageReporter? _held;
+
   UsageReporter get _reporter => ref.read(usageReporterProvider);
 
   @override
   UsageConsent build() {
-    final reporter = _reporter;
+    final reporter = _held = _reporter;
     // A demo's screens and writes are the app's own fake.
     reporter.isPaused = () => ref.read(serverProfileProvider)?.isDemo ?? false;
     ref.onDispose(_stop);
@@ -58,15 +67,24 @@ class UsageController extends Notifier<UsageConsent> {
   /// ignores it, so a stored "granted" can never outlive the server it was for.
   Future<void> setConsent(UsageConsent value) async {
     if (!ref.read(usageAvailableProvider)) return;
-    await _reporter.setConsent(value);
-    // What the reporter holds after the await, not what this call asked for: a
-    // switch flipped twice quickly lets the first answer finish after the second,
-    // and the screen has to show the answer that stands.
-    state = _reporter.consent;
-    if (state == UsageConsent.granted) {
-      _start();
-    } else {
-      _stopRecording();
+    // A withdrawal is final on the spot: the probes come off now, not after the
+    // reporter has finished emptying its queue.
+    if (value != UsageConsent.granted) _stopRecording();
+    try {
+      await _reporter.setConsent(value);
+    } finally {
+      // What the reporter holds, not what this call asked for: a switch flipped
+      // twice quickly lets the first answer finish after the second, and a write
+      // that failed still left the reporter with the answer it was given, so the
+      // screen and the probes have to follow it either way.
+      if (ref.mounted) {
+        state = _reporter.consent;
+        if (state == UsageConsent.granted) {
+          _start();
+        } else {
+          _stopRecording();
+        }
+      }
     }
   }
 
@@ -134,6 +152,9 @@ class UsageController extends Notifier<UsageConsent> {
 
   void _stop() {
     _stopRecording();
+    // The reporter outlives this controller (it is held by `UsageStats` for the
+    // HTTP client), and its pause check reads a `ref` that is gone by now.
+    _held?.isPaused = () => false;
     _lifecycle?.dispose();
     _lifecycle = null;
   }

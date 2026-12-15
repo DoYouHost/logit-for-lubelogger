@@ -9,6 +9,7 @@ import 'package:lubelogger_mobile/features/bug_report/report_wiring.dart';
 import 'package:lubelogger_mobile/features/usage/usage_details_screen.dart';
 import 'package:lubelogger_mobile/l10n/app_localizations_en.dart';
 import 'package:lubelogger_mobile/providers.dart';
+import 'package:lubelogger_mobile/router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -120,6 +121,34 @@ void main() {
 
       expect(find.text(en.usagePromptTitle), findsOneWidget);
       expect(reporter.consent, UsageConsent.unknown);
+      await close(tester, c);
+    });
+
+    testWidgets('leaving the garage under the question closes it, quietly', (
+      tester,
+    ) async {
+      final c = await pump(tester);
+      expect(find.text(en.usagePromptTitle), findsOneWidget);
+
+      // A notification tap or a shortcut leads away from the garage; the dialog
+      // goes with the page it was opened over, and that is not an answer.
+      c.read(routerProvider).go('/settings');
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(en.usagePromptTitle), findsNothing);
+      expect(reporter.consent, UsageConsent.unknown);
+      await close(tester, c);
+    });
+
+    testWidgets('a garage mounted again asks once, not twice', (tester) async {
+      final c = await pump(tester);
+      c.read(routerProvider).go('/settings');
+      await tester.pumpAndSettle();
+      c.read(routerProvider).go('/');
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.usagePromptTitle), findsOneWidget);
       await close(tester, c);
     });
 

@@ -23,10 +23,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'usage_fakes.dart';
 
 class _Adapter implements HttpClientAdapter {
-  _Adapter(this.status, {this.offline = false});
+  _Adapter(this.status, {this.offline = false, this.body = '{}'});
 
   final int status;
   final bool offline;
+  final String body;
 
   @override
   Future<ResponseBody> fetch(
@@ -41,7 +42,7 @@ class _Adapter implements HttpClientAdapter {
       );
     }
     return ResponseBody.fromString(
-      '{}',
+      body,
       status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -143,6 +144,27 @@ void main() {
       });
 
       expect(await nextDay(), isEmpty);
+    });
+
+    test('LubeLogger refuses a write with a 200 and success false', () async {
+      await reporter.setConsent(UsageConsent.granted);
+      final refused = dioAnswering(200)
+        ..httpClientAdapter = _Adapter(
+          200,
+          body: '{"success": false, "message": "no"}',
+        );
+      final accepted = dioAnswering(200)
+        ..httpClientAdapter = _Adapter(
+          200,
+          body: '{"success": true, "message": ""}',
+        );
+
+      await withClock(Clock.fixed(monday), () async {
+        await refused.post('/api/vehicle/notes/add');
+        await accepted.post('/api/vehicle/gasrecords/add');
+      });
+
+      expect(await nextDay(), ['action:POST:/api/vehicle/gasrecords/add']);
     });
 
     test('before the user has agreed nothing is recorded', () async {
@@ -297,4 +319,73 @@ void main() {
       expect(transport.discards, greaterThan(0));
     });
   });
+
+  group('the controller', () {
+    Future<ProviderContainer> container() async {
+      final prefs = await SharedPreferences.getInstance();
+      final c = ProviderContainer(
+        retry: neverRetry,
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          usageReporterProvider.overrideWithValue(reporter),
+          usageAvailableProvider.overrideWithValue(true),
+          serverInfoProvider.overrideWith(
+            (ref) => Future.value(
+              const ServerInfo(
+                currentVersion: '1.7.4',
+                locale: 'en-US',
+                currencySymbol: r'$',
+                decimalSeparator: '.',
+                dateFormat: 'M/d/yyyy',
+              ),
+            ),
+          ),
+        ],
+      );
+      return c;
+    }
+
+    testWidgets('a failed write still leaves the answer the reporter holds', (
+      tester,
+    ) async {
+      final failing = _FailingStorage();
+      reporter = UsageReporter(storage: failing, transport: transport);
+      await reporter.load();
+      await reporter.setConsent(UsageConsent.granted);
+      final c = await container();
+      expect(c.read(usageControllerProvider), UsageConsent.granted);
+
+      failing.failWrites = true;
+      await expectLater(
+        c
+            .read(usageControllerProvider.notifier)
+            .setConsent(UsageConsent.denied),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(reporter.consent, UsageConsent.denied);
+      expect(c.read(usageControllerProvider), UsageConsent.denied);
+      c.dispose();
+    });
+
+    testWidgets('disposing it leaves the reporter with no stale pause check', (
+      tester,
+    ) async {
+      final c = await container();
+      c.read(usageControllerProvider);
+      c.dispose();
+
+      expect(reporter.isPaused(), isFalse);
+    });
+  });
+}
+
+class _FailingStorage extends FakeUsageStorage {
+  bool failWrites = false;
+
+  @override
+  Future<void> write(String v) async {
+    if (failWrites) throw StateError('disk full');
+    return super.write(v);
+  }
 }

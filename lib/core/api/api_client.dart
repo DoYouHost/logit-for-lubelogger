@@ -1,5 +1,4 @@
 import 'package:app_diagnostics/app_diagnostics.dart';
-import 'package:app_usage/app_usage.dart' show UsageActionTracker;
 import 'package:app_util/app_util.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +10,7 @@ import '../cache/write_queue.dart';
 import '../demo/demo_backend.dart';
 import '../diagnostics/report_config.dart';
 import '../settings/server_profile.dart';
+import '../usage/usage_action_tracker.dart';
 import '../usage/usage_stats.dart';
 import 'retry_interceptor.dart';
 
@@ -32,7 +32,7 @@ const Duration kUploadReceiveTimeout = Duration(minutes: 1);
 /// login probe (which runs before there is a profile) and the reminder worker's
 /// own client. It writes nothing unless a diagnostic recording is running.
 ///
-/// [UsageActionTracker] is added only where [UsageStats.reporter] is set, which
+/// [LubeLoggerUsageActionTracker] is added only where [UsageStats.reporter] is set, which
 /// is the UI isolate with a build that can send: the WorkManager isolate never
 /// runs `main`, so a write it replays is the one action not counted.
 Dio createBareDio() {
@@ -46,7 +46,7 @@ Dio createBareDio() {
   final usage = UsageStats.reporter;
   if (usage != null) {
     dio.interceptors.add(
-      UsageActionTracker(usage, valueAfter: usageValueWords),
+      LubeLoggerUsageActionTracker(usage, valueAfter: usageValueWords),
     );
   }
   return dio;
