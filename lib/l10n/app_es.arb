@@ -382,7 +382,5 @@
   "newsReadMore": "Leer más",
   "newsEmpty": "No hay anuncios por ahora.",
   "newsEarlier": "Anteriores ({count})",
-  "newsMarkAllRead": "Marcar todo como leído",
-  "newsSwitchTitle": "Mostrar DoYouHost news",
-  "newsOpen": "{count, plural, =0{Leer las noticias} one{Leer las noticias (1 nueva)} other{Leer las noticias ({count} nuevas)}}"
+  "newsMarkAllRead": "Marcar todo como leído"
 }

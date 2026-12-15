@@ -155,6 +155,19 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
                     for (final p in earlier) _card(p, archived: true),
                 ],
                 if (!newsOn) const _NewsOffNote(),
+                if (newsOn)
+                  Padding(
+                    padding: const EdgeInsets.only(top: DashSpace.lg),
+                    child: Text(
+                      l10n.newsDesc,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: DashTokens.fontUi,
+                        fontSize: 11.5,
+                        color: t.textTertiary,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

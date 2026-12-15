@@ -1,7 +1,7 @@
 # DoYouHost news: the app's own announcements
 
 Announcements about the app itself, read from `news.doyouhost.dev`. **Read this before
-touching `lib/features/news/`, `lib/core/news/`, the news section of Settings or the news
+touching `lib/features/news/`, `lib/core/news/`, the news icon of the garage or the news
 paragraphs of the privacy policy.** The shared code is `app_news_core` (the trust:
 signatures, targeting, fetching) and `app_news_ui` (transport, state file, HTML cleaning,
 cards, post and video screens) in `DoYouHost/app-shared`, the same one bambuddy-mobile
@@ -10,15 +10,15 @@ to this app.
 
 ## What the user sees
 
-- **Where**: Settings → *DoYouHost news* has the switch and a row that opens the inbox
-  (`/news`), counting what is new. The garage's settings button carries a dot while a post
-  is unread, so nothing is raised: no notification, ever, and no badge on the launcher.
+- **Where**: a megaphone icon on the garage's app bar opens the inbox (`/news`); it carries a
+  dot while a post is unread. There is **no Settings section**: the switch lives in the
+  inbox's overflow menu. Nothing is raised: no notification, ever, and no badge on the
+  launcher.
 - **The inbox** ([news_screens.dart](../lib/features/news/news_screens.dart)): the posts for
   this app version, newest first, what has run out under "Earlier". A post with a picture
   or a video's still is a card with a thumbnail, one without is the plain card. A post
   opens as its own screen (`/news/:id`), a video on another (`/news/:id/video?path=`).
-- **The switch** (`newsEnabledProvider`) is **on by default** and is also in the inbox's
-  overflow menu. Off means **no request to the host at all**: the feed notifier returns
+- **The switch** (`newsEnabledProvider`) is **on by default**. Off means **no request to the host at all**: the feed notifier returns
   `null` before a client is built (`news_providers_test.dart` counts the clients). The inbox
   then keeps one line, "DoYouHost news is off", with a way back.
 - **Demo mode has no news**: its posts would not be real ones.
@@ -26,11 +26,12 @@ to this app.
 ## The id the publisher signs for
 
 The feed is `https://news.doyouhost.dev/<app id>/feed.json` and its payload names the same
-id, or it is refused. This app's id is `lubelogger-mobile`
-([news_config.dart](../lib/core/news/news_config.dart)): the publisher's `app.json` for this
-app has to say `"app": "lubelogger-mobile"`. **No feed exists under it until the publisher
-creates one**; until then the host answers 404, the client keeps the last good feed (none)
-and the inbox is empty.
+id, or it is refused. This app's id is `logit-for-lubelogger`, the repository's name
+([news_config.dart](../lib/core/news/news_config.dart)); `news-publisher` defines no ids of
+its own, only a pattern (`[a-z0-9][a-z0-9._-]{0,63}`), so the publisher's `app.json` for this
+app has to say `"app": "logit-for-lubelogger"`. **No feed exists under it until the publisher
+creates one** (to do later); until then the host answers 404, the client keeps the last good
+feed (none) and the inbox is empty.
 
 ## How it is judged
 
@@ -55,7 +56,7 @@ and the inbox is empty.
 
 ## What leaves the phone
 
-An HTTPS GET for a file, `User-Agent: lubelogger-mobile` (a library's default agent is
+An HTTPS GET for a file, `User-Agent: logit-for-lubelogger` (a library's default agent is
 refused by Cloudflare). No version, no device, no identifier; the host, like any server,
 sees the IP address. The privacy policy and the Play Data safety row say exactly this;
 change one and the other two in the same commit.

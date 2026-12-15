@@ -626,10 +626,5 @@
   "@newsEarlier": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "newsMarkAllRead": "Mark all as read",
-  "newsSwitchTitle": "Show DoYouHost news",
-  "newsOpen": "{count, plural, =0{Read the news} =1{Read the news (1 new)} other{Read the news ({count} new)}}",
-  "@newsOpen": {
-    "placeholders": { "count": { "type": "int" } }
-  }
+  "newsMarkAllRead": "Mark all as read"
 }

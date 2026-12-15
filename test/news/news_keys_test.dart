@@ -28,7 +28,7 @@ void main() {
   });
 
   test('the feed is asked for under the id the publisher signs for', () {
-    expect(newsAppId, 'lubelogger-mobile');
+    expect(newsAppId, 'logit-for-lubelogger');
     expect(newsUserAgent, newsAppId);
   });
 }

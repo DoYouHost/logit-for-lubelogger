@@ -41,7 +41,8 @@
         pictures of a post only when you open that post (the small picture on a card in the list is
         fetched when the list shows it), and a video only when you tap it. It sends no identifier,
         no account and nothing from your phone or your vehicles. It is <strong>on by default and you
-        can switch it off</strong> in Settings or from the menu of the news screen; when it is off,
+        can switch it off</strong> from the menu of the news screen (the megaphone icon on the home
+        screen); when it is off,
         the app never contacts that server. See
         <a href="#who-the-app-talks-to">Who the app talks to</a>.</p>
 
@@ -66,7 +67,7 @@
           <li><strong>DoYouHost news (<code>news.doyouhost.dev</code>)</strong> — a storage bucket
           and cache on Cloudflare operated by the developer, from which the app reads announcements
           about itself. The app makes ordinary HTTPS requests for files, naming itself only as
-          <code>lubelogger-mobile</code> (no version, no device, no identifier), when the garage is
+          <code>logit-for-lubelogger</code> (no version, no device, no identifier), when the garage is
           on screen or you return to the app, and when you pull the news list down. The server
           necessarily sees your <strong>IP address</strong>, the time and which file was asked for,
           as any server does; Cloudflare processes that connection metadata in delivering and
@@ -75,8 +76,8 @@
           shown, is displayed as a page that cannot run a script or load anything from the network,
           and a link in it opens in your browser only for <code>github.com</code>,
           <code>lubelogger.com</code>, <code>play.google.com</code> and <code>doyouhost.dev</code>, and their
-          subdomains. Switch it off in Settings → DoYouHost news, or from the menu of the news screen, and the
-          app does not contact this server at all. A demo has no news.</li>
+          subdomains. Switch it off from the menu of the news screen and the app does not contact this server at
+          all. A demo has no news.</li>
           <li><strong>The usage statistics server</strong> — contacted <strong>only if you have
           agreed</strong> to usage statistics, and then at most about once a day (and when the app
           returns to the foreground with something waiting). It is an instance of the open-source

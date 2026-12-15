@@ -2239,18 +2239,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark all as read'**
   String get newsMarkAllRead;
-
-  /// No description provided for @newsSwitchTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Show DoYouHost news'**
-  String get newsSwitchTitle;
-
-  /// No description provided for @newsOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Read the news} =1{Read the news (1 new)} other{Read the news ({count} new)}}'**
-  String newsOpen(int count);
 }
 
 class _AppLocalizationsDelegate

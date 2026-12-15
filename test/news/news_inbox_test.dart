@@ -95,30 +95,20 @@ void main() {
   bool dotShown(WidgetTester tester) => tester
       .widget<Badge>(
         find.ancestor(
-          of: find.byIcon(Icons.settings_outlined),
+          of: find.byIcon(Icons.campaign_outlined),
           matching: find.byType(Badge),
         ),
       )
       .isLabelVisible;
 
-  Future<void> openSettings(WidgetTester tester) async {
-    await tester.tap(find.byIcon(Icons.settings_outlined));
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> reveal(WidgetTester tester, Finder f) async {
-    await tester.scrollUntilVisible(
-      f,
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(f);
+  Future<void> openNews(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.campaign_outlined));
     await tester.pumpAndSettle();
   }
 
   final nowIso = DateTime.now().toUtc().toIso8601String();
 
-  testWidgets('an unread post puts a dot on the garage settings button', (
+  testWidgets('an unread post puts a dot on the news icon of the garage', (
     tester,
   ) async {
     await pump(tester, posts: [postJson('a', published: nowIso)]);
@@ -132,9 +122,7 @@ void main() {
     expect(dotShown(tester), isFalse);
   });
 
-  testWidgets('the settings row counts what is new and opens the inbox', (
-    tester,
-  ) async {
+  testWidgets('the news icon opens the inbox with the posts', (tester) async {
     await pump(
       tester,
       posts: [
@@ -142,11 +130,7 @@ void main() {
         postJson('b', title: 'Second post', published: nowIso),
       ],
     );
-    await openSettings(tester);
-    final row = find.text(en.newsOpen(2));
-    await reveal(tester, row);
-    await tester.tap(row);
-    await tester.pumpAndSettle();
+    await openNews(tester);
 
     expect(find.text('First post'), findsOneWidget);
     expect(find.text('Second post'), findsOneWidget);
@@ -157,11 +141,7 @@ void main() {
       tester,
       posts: [postJson('a', title: 'First post', published: nowIso)],
     );
-    await openSettings(tester);
-    final row = find.text(en.newsOpen(1));
-    await reveal(tester, row);
-    await tester.tap(row);
-    await tester.pumpAndSettle();
+    await openNews(tester);
 
     await tester.tap(find.byTooltip(en.newsMarkAllRead));
     await tester.pumpAndSettle();
@@ -172,13 +152,10 @@ void main() {
 
   testWidgets('an empty inbox says so', (tester) async {
     await pump(tester);
-    await openSettings(tester);
-    final row = find.text(en.newsOpen(0));
-    await reveal(tester, row);
-    await tester.tap(row);
-    await tester.pumpAndSettle();
+    await openNews(tester);
 
     expect(find.text(en.newsEmpty), findsOneWidget);
+    expect(find.text(en.newsDesc), findsOneWidget);
   });
 
   testWidgets('switched off: no posts, no dot, one line with the way back', (
@@ -191,40 +168,33 @@ void main() {
     );
     expect(dotShown(tester), isFalse);
 
-    await openSettings(tester);
-    final row = find.text(en.newsOpen(0));
-    await reveal(tester, row);
-    await tester.tap(row);
-    await tester.pumpAndSettle();
+    await openNews(tester);
 
     expect(find.text(en.newsOffNote), findsOneWidget);
     expect(find.text(en.newsEmpty), findsNothing);
   });
 
-  testWidgets('the Settings switch turns the channel off and on', (
+  testWidgets('the inbox menu turns the channel off, and the line on', (
     tester,
   ) async {
     final c = await pump(tester, posts: [postJson('a', published: nowIso)]);
-    await openSettings(tester);
-    final label = find.text(en.newsSwitchTitle);
-    await reveal(tester, label);
+    await openNews(tester);
 
-    await tester.tap(label);
+    await tester.tap(find.byType(PopupMenuButton<bool>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.newsTurnOff));
     await tester.pumpAndSettle();
     expect(c.read(newsEnabledProvider), isFalse);
+    expect(find.text(en.newsOffNote), findsOneWidget);
 
-    await tester.tap(label);
+    await tester.tap(find.text(en.newsTurnOn));
     await tester.pumpAndSettle();
     expect(c.read(newsEnabledProvider), isTrue);
   });
 
   testWidgets('pulling an empty inbox down asks the host', (tester) async {
     await pump(tester);
-    await openSettings(tester);
-    final row = find.text(en.newsOpen(0));
-    await reveal(tester, row);
-    await tester.tap(row);
-    await tester.pumpAndSettle();
+    await openNews(tester);
     requests.clear();
 
     // Nothing to scroll: the pull has to work on a list that fits on screen.

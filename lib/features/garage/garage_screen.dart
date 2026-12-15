@@ -11,6 +11,7 @@ import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../news/news_providers.dart';
+import '../news/news_screens.dart';
 import '../sync/sync_sheet.dart';
 import '../usage/usage_prompt.dart';
 import 'add_vehicle_form.dart';
@@ -100,6 +101,18 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
             titleWidget: const AppWordmark(),
             actions: [
               const SyncStatusAction(),
+              // The DoYouHost news, with a dot while a post is unread.
+              Badge(
+                isLabelVisible: ref.watch(newsUnreadCountProvider) > 0,
+                smallSize: 8,
+                backgroundColor: DashTokens.of(context).dangerInk,
+                alignment: const AlignmentDirectional(0.6, -0.5),
+                child: IconButton(
+                  tooltip: l10n.newsTitle,
+                  icon: const Icon(Icons.campaign_outlined),
+                  onPressed: _openNews,
+                ).tagged('garage.news'),
+              ),
               // On the home screen rather than only in settings: a bug is
               // noticed while using the app, and a route that runs through six
               // preference groups is one the person having the bug does not
@@ -110,19 +123,11 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
                 icon: const Icon(Icons.feedback_outlined),
                 onPressed: _openFeedback,
               ).tagged('garage.feedback'),
-              // A dot while a DoYouHost news post is unread: the inbox is one tap
-              // further in, under Settings.
-              Badge(
-                isLabelVisible: ref.watch(newsUnreadCountProvider) > 0,
-                smallSize: 8,
-                backgroundColor: DashTokens.of(context).dangerInk,
-                alignment: const AlignmentDirectional(0.6, -0.5),
-                child: IconButton(
-                  tooltip: l10n.settingsTitle,
-                  icon: const Icon(Icons.settings_outlined),
-                  onPressed: _openSettings,
-                ).tagged('garage.settings'),
-              ),
+              IconButton(
+                tooltip: l10n.settingsTitle,
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: _openSettings,
+              ).tagged('garage.settings'),
             ],
           ),
           body: RefreshIndicator(
@@ -259,6 +264,11 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
   void _openSettings() {
     if (_closeOpenActions()) return;
     context.push('/settings');
+  }
+
+  void _openNews() {
+    if (_closeOpenActions()) return;
+    context.push(newsRoute);
   }
 
   void _openFeedback() {

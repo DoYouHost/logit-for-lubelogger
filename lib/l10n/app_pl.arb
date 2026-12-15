@@ -443,7 +443,5 @@
   "newsReadMore": "Czytaj więcej",
   "newsEmpty": "Na razie nie ma żadnych ogłoszeń.",
   "newsEarlier": "Wcześniejsze ({count})",
-  "newsMarkAllRead": "Oznacz wszystkie jako przeczytane",
-  "newsSwitchTitle": "Pokazuj DoYouHost news",
-  "newsOpen": "{count, plural, =0{Czytaj wiadomości} =1{Czytaj wiadomości (1 nowa)} few{Czytaj wiadomości ({count} nowe)} many{Czytaj wiadomości ({count} nowych)} other{Czytaj wiadomości ({count} nowej)}}"
+  "newsMarkAllRead": "Oznacz wszystkie jako przeczytane"
 }

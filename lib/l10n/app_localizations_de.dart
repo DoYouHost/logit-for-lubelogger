@@ -1259,19 +1259,4 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get newsMarkAllRead => 'Alle als gelesen markieren';
-
-  @override
-  String get newsSwitchTitle => 'DoYouHost news anzeigen';
-
-  @override
-  String newsOpen(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Nachrichten lesen ($count neu)',
-      one: 'Nachrichten lesen (1 neu)',
-      zero: 'Nachrichten lesen',
-    );
-    return '$_temp0';
-  }
 }
