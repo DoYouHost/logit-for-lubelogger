@@ -8,14 +8,16 @@ import 'package:lubelogger_mobile/core/models/vehicle.dart';
 import 'package:lubelogger_mobile/core/models/vehicle_info.dart';
 import 'package:lubelogger_mobile/features/bug_report/report_wiring.dart';
 import 'package:lubelogger_mobile/features/garage/widgets/vehicle_card.dart';
+import 'package:lubelogger_mobile/l10n/app_localizations_en.dart';
 import 'package:lubelogger_mobile/providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Hiding sold vehicles in the garage: on by default, a per-visit peek that
 /// leaves the saved setting alone, and nothing hidden once the setting is off.
 void main() {
-  const hiddenOne = '1 sold vehicle hidden · Show';
-  const shown = 'Sold vehicles shown · Hide';
+  final en = AppLocalizationsEn();
+  final hiddenOne = en.garageSoldHidden(1);
+  final shown = en.garageSoldShown;
 
   Future<SharedPreferences> pumpGarage(
     WidgetTester tester,
@@ -106,7 +108,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Make Model 2'), findsOneWidget);
-    expect(find.textContaining('SOLD'), findsOneWidget);
+    expect(find.textContaining(en.garageSoldBadge('').trim()), findsOneWidget);
     expect(prefs.containsKey('hide_sold_vehicles'), isFalse);
 
     await reveal(tester, find.text(shown));
@@ -137,7 +139,7 @@ void main() {
     await pumpGarage(tester, [vehicle(1, soldDate: '2026-09-02')]);
 
     expect(find.byType(VehicleCard), findsNothing);
-    expect(find.textContaining('No vehicles yet'), findsNothing);
+    expect(find.text(en.garageEmpty), findsNothing);
     expect(find.byType(AddVehicleTile), findsOneWidget);
     expect(find.text(hiddenOne), findsOneWidget);
   });
