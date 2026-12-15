@@ -104,7 +104,7 @@ carries the feature: Data safety needs *App activity → App interactions* (coll
 shared, optional, analytics) and *Approximate location* (the server infers it from the
 IP). The store listing's "no analytics" line is already reworded in
 [play-store-listing.md](play-store-listing.md); a listing-text commit to Play submits for
-review, so that click is the maintainer's. The reasoning for each row, and for *Device or
+review, so that click is the maintainer's. Data deletion is declared as "yes" with the policy's `#data-deletion` section as its address (the policy lists what can be deleted and, for the statistics, why it cannot). The reasoning for each row, and for *Device or
 other IDs* not being declared, is in bambuddy-mobile's `docs/usage-stats.md`.
 
 ## Not verified
