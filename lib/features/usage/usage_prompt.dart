@@ -28,8 +28,8 @@ Future<void> askForUsageStats(BuildContext context, WidgetRef ref) async {
   // Taken before the dialog: the screen that asked may be gone by the time the
   // answer comes, and its `ref` with it; the controller is app-wide.
   final controller = ref.read(usageControllerProvider.notifier);
-  // One question at a time: the garage can be mounted again while the dialog is
-  // still up (a notification tap or a shortcut leads away from it and back).
+  // One question at a time: a second garage can be mounted over the first while
+  // its dialog is still up (a shortcut or a notification tap pushes `/` again).
   if (controller.asking || !usagePromptDue(ref)) return;
   controller.asking = true;
   try {

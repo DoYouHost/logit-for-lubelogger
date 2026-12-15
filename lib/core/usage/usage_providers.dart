@@ -67,24 +67,28 @@ class UsageController extends Notifier<UsageConsent> {
   /// ignores it, so a stored "granted" can never outlive the server it was for.
   Future<void> setConsent(UsageConsent value) async {
     if (!ref.read(usageAvailableProvider)) return;
-    // A withdrawal is final on the spot: the probes come off now, not after the
-    // reporter has finished emptying its queue.
-    if (value != UsageConsent.granted) _stopRecording();
+    // The reporter takes the answer synchronously and then waits for a send in
+    // flight and for its queue to be emptied. The screen and the probes follow
+    // at once: a withdrawal is final on the spot, and a switch that stayed on
+    // until a network call finished would say otherwise.
+    final pending = _reporter.setConsent(value);
+    _follow();
     try {
-      await _reporter.setConsent(value);
+      await pending;
     } finally {
       // What the reporter holds, not what this call asked for: a switch flipped
       // twice quickly lets the first answer finish after the second, and a write
-      // that failed still left the reporter with the answer it was given, so the
-      // screen and the probes have to follow it either way.
-      if (ref.mounted) {
-        state = _reporter.consent;
-        if (state == UsageConsent.granted) {
-          _start();
-        } else {
-          _stopRecording();
-        }
-      }
+      // that failed still left the reporter with the answer it was given.
+      if (ref.mounted) _follow();
+    }
+  }
+
+  void _follow() {
+    state = _reporter.consent;
+    if (state == UsageConsent.granted) {
+      _start();
+    } else {
+      _stopRecording();
     }
   }
 

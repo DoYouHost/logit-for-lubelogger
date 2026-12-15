@@ -141,14 +141,21 @@ void main() {
       await close(tester, c);
     });
 
-    testWidgets('a garage mounted again asks once, not twice', (tester) async {
+    testWidgets('a second garage over the first does not stack a question', (
+      tester,
+    ) async {
       final c = await pump(tester);
-      c.read(routerProvider).go('/settings');
-      await tester.pumpAndSettle();
-      c.read(routerProvider).go('/');
+      expect(find.text(en.usagePromptTitle), findsOneWidget);
+
+      c.read(routerProvider).push('/');
       await tester.pumpAndSettle();
 
-      expect(find.text(en.usagePromptTitle), findsOneWidget);
+      // The first dialog is under the second garage, so it is off stage; a
+      // second question would be another dialog in the tree.
+      expect(
+        find.text(en.usagePromptTitle, skipOffstage: false),
+        findsOneWidget,
+      );
       await close(tester, c);
     });
 

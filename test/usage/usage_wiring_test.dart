@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -368,6 +369,32 @@ void main() {
       c.dispose();
     });
 
+    testWidgets('a withdrawal shows at once, not after a send in flight', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      final slow = _BlockingTransport(gate);
+      reporter = UsageReporter(storage: storage, transport: slow);
+      await reporter.load();
+      await reporter.setConsent(UsageConsent.granted);
+      withClock(Clock.fixed(monday), () => reporter.use('screen:/'));
+      final c = await container();
+      expect(c.read(usageControllerProvider), UsageConsent.granted);
+
+      // A flush is on the wire when the user switches statistics off.
+      final flushing = withClock(Clock.fixed(tuesday), reporter.flush);
+      await tester.pump();
+      final answer = c
+          .read(usageControllerProvider.notifier)
+          .setConsent(UsageConsent.denied);
+
+      expect(c.read(usageControllerProvider), UsageConsent.denied);
+      gate.complete();
+      await answer;
+      await flushing;
+      c.dispose();
+    });
+
     testWidgets('disposing it leaves the reporter with no stale pause check', (
       tester,
     ) async {
@@ -387,5 +414,18 @@ class _FailingStorage extends FakeUsageStorage {
   Future<void> write(String v) async {
     if (failWrites) throw StateError('disk full');
     return super.write(v);
+  }
+}
+
+/// A transport whose send waits for [gate], so a flush can be caught on the wire.
+class _BlockingTransport extends FakeUsageTransport {
+  _BlockingTransport(this.gate);
+
+  final Completer<void> gate;
+
+  @override
+  Future<void> send(String id, {required String day}) async {
+    await gate.future;
+    return super.send(id, day: day);
   }
 }
