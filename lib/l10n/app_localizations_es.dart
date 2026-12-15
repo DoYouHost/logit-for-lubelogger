@@ -1123,4 +1123,88 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get quickActionAllSoldHidden =>
       'No hay vehículos para elegir: todos están vendidos y ocultos.';
+
+  @override
+  String get usageSectionTitle => 'Estadísticas de uso';
+
+  @override
+  String get usageSwitchTitle => 'Estadísticas de uso anónimas';
+
+  @override
+  String get usageSwitchDesc =>
+      'Una vez al día: qué pantallas y botones se usan. Sin nombres de vehículos, matrículas, registros ni claves. Desactivado: no se envía nada.';
+
+  @override
+  String get usageDetailsTitle => 'Qué se envía';
+
+  @override
+  String get usageDetailsSubtitle => 'La lista y un ejemplo';
+
+  @override
+  String get usagePromptTitle => '¿Ayudar a mejorar la app?';
+
+  @override
+  String get usagePromptBody =>
+      'Una vez al día enviaremos un registro anónimo de las pantallas y botones que se usan. Sin nombres de vehículos, matrículas, registros ni claves.';
+
+  @override
+  String get usagePromptDetails => 'Qué se envía exactamente';
+
+  @override
+  String get usagePromptAllow => 'Acepto';
+
+  @override
+  String get usagePromptDecline => 'No, gracias';
+
+  @override
+  String get usageSentHeader => 'Se envía';
+
+  @override
+  String get usageSentScreens => 'Pantallas abiertas';
+
+  @override
+  String get usageSentScreensEx => 'p. ej. Garaje';
+
+  @override
+  String get usageSentTaps => 'Botones pulsados';
+
+  @override
+  String get usageSentTapsEx => 'p. ej. Añadir vehículo';
+
+  @override
+  String get usageSentWrites => 'Cambios aceptados por el servidor';
+
+  @override
+  String get usageSentWritesEx => 'p. ej. Añadir repostaje';
+
+  @override
+  String get usageSentSystem => 'Versión de la app y de Android, idioma';
+
+  @override
+  String get usageSentNote =>
+      'Como máximo una vez al día, sin recuento ni hora de uso.';
+
+  @override
+  String get usageExampleHeader => 'Ejemplo: un día';
+
+  @override
+  String get usageNotSentHeader => 'No se envía';
+
+  @override
+  String get usageNotSentNames =>
+      'Nombres de vehículos, matrículas y contenido de los registros';
+
+  @override
+  String get usageNotSentSecrets =>
+      'Dirección del servidor, claves API y archivos';
+
+  @override
+  String get usageNotSentDevice => 'Modelo del teléfono';
+
+  @override
+  String get usageSentServer => 'Versión del servidor LubeLogger, solo números';
+
+  @override
+  String get usageServerNote =>
+      'Se cuenta con Aptabase, software de código abierto, en el servidor propio del desarrollador.';
 }

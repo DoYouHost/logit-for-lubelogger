@@ -1,4 +1,5 @@
 import 'package:app_diagnostics/app_diagnostics.dart';
+import 'package:app_usage/app_usage.dart' show UsageActionTracker;
 import 'package:app_util/app_util.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -10,6 +11,7 @@ import '../cache/write_queue.dart';
 import '../demo/demo_backend.dart';
 import '../diagnostics/report_config.dart';
 import '../settings/server_profile.dart';
+import '../usage/usage_stats.dart';
 import 'retry_interceptor.dart';
 
 /// Header LubeLogger uses to return culture-invariant payloads: typed JSON and
@@ -29,13 +31,26 @@ const Duration kUploadReceiveTimeout = Duration(minutes: 1);
 /// [HttpProbe] goes on here rather than in [ApiClient] so it also covers the
 /// login probe (which runs before there is a profile) and the reminder worker's
 /// own client. It writes nothing unless a diagnostic recording is running.
-Dio createBareDio() => Dio(
-  BaseOptions(
-    connectTimeout: const Duration(seconds: 8),
-    receiveTimeout: const Duration(seconds: 15),
-    sendTimeout: const Duration(seconds: 15),
-  ),
-)..interceptors.add(HttpProbe(config: lubeloggerHttpProbe));
+///
+/// [UsageActionTracker] is added only where [UsageStats.reporter] is set, which
+/// is the UI isolate with a build that can send: the WorkManager isolate never
+/// runs `main`, so a write it replays is the one action not counted.
+Dio createBareDio() {
+  final dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 8),
+      receiveTimeout: const Duration(seconds: 15),
+      sendTimeout: const Duration(seconds: 15),
+    ),
+  )..interceptors.add(HttpProbe(config: lubeloggerHttpProbe));
+  final usage = UsageStats.reporter;
+  if (usage != null) {
+    dio.interceptors.add(
+      UsageActionTracker(usage, valueAfter: usageValueWords),
+    );
+  }
+  return dio;
+}
 
 /// Authenticated HTTP client for a single [ServerProfile].
 class ApiClient {

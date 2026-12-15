@@ -24,6 +24,7 @@ class SettingsRepository {
   static const _fuelEntryModeKey = 'fuel_entry_mode';
   static const _hideSoldKey = 'hide_sold_vehicles';
   static const _defaultVehicleKey = 'default_vehicle_id';
+  static const _usageStatsKey = 'usage_stats';
 
   final SharedPreferences _prefs;
 
@@ -171,6 +172,13 @@ class SettingsRepository {
         ? _prefs.remove(_defaultVehicleKey)
         : _prefs.setInt(_defaultVehicleKey, id);
   }
+
+  /// The usage-statistics consent and the days not yet sent, as the one JSON
+  /// string `app_usage` keeps. Absent until the user is asked.
+  String? loadUsageStats() => _prefs.getString(_usageStatsKey);
+
+  Future<void> saveUsageStats(String json) =>
+      _prefs.setString(_usageStatsKey, json);
 
   /// The diagnostic recording in progress, over the preferences key both
   /// applications shipped. Written by the UI isolate and read by the

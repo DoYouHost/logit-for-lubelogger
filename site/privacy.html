@@ -23,7 +23,7 @@
     <div class="container">
       <h1 class="page-title">Privacy Policy</h1>
       <div class="card">
-        <p class="updated">Last updated: 7 August 2026</p>
+        <p class="updated">Last updated: 15 December 2026</p>
 
         <p>Logit is an unofficial, open-source Android companion app for a
         <strong>self-hosted LubeLogger server</strong> that manages vehicle maintenance records.
@@ -31,20 +31,36 @@
         Softworks.</strong></p>
 
         <p>This policy explains what data the app handles. In short: the app has
-        <strong>no analytics, no advertising and no account you create with the developer</strong>,
-        and everything it does while you use it stays between your device and the LubeLogger server
-        address that <strong>you</strong> configure.</p>
+        <strong>no advertising and no account you create with the developer</strong>, and everything
+        it does while you use it stays between your device and the LubeLogger server address that
+        <strong>you</strong> configure, with two exceptions.</p>
 
-        <p>There is one exception, and only you can trigger it: if you decide to send a report from
-        inside the app, what you write is published as a <strong>public issue on GitHub</strong>.
-        Nothing is sent unless you choose that, and the whole path is described under
+        <p>The first is <strong>anonymous usage statistics</strong>, which are <strong>off until you
+        agree</strong>. The app asks once, and you can change the answer at any time in
+        Settings → Usage statistics. Once you have agreed, it sends the developer's own statistics
+        server, once a day, a list of which screens, buttons and changes you used — with no count,
+        no time, no names of your vehicles or records, and no identifier that stays on your device.
+        See <a href="#anonymous-usage-statistics">Anonymous usage statistics</a>.</p>
+
+        <p>The second, and only you can trigger it: if you decide to send a report from inside the
+        app, what you write is published as a <strong>public issue on GitHub</strong>. Nothing is
+        sent unless you choose that, and the whole path is described under
         <a href="#sending-a-report">Sending a report</a>.</p>
 
         <h2>Who the app talks to</h2>
         <ul>
           <li><strong>Your LubeLogger server</strong> — the self-hosted address you enter during
-          setup. While you use the app, this is the only server it talks to. There is no cloud
-          backend, no analytics service and no advertising SDK.</li>
+          setup. While you use the app, this is the only server it talks to, apart from the usage
+          statistics if you have agreed to them. There is no cloud backend and no advertising SDK,
+          and the only statistics are the ones you opt in to.</li>
+          <li><strong>The usage statistics server</strong> — contacted <strong>only if you have
+          agreed</strong> to usage statistics, and then at most about once a day (and when the app
+          returns to the foreground with something waiting). It is an instance of the open-source
+          analytics software <a href="https://github.com/aptabase/aptabase">Aptabase</a> run by the
+          developer at <code>stats.doyouhost.dev</code>, reached through Cloudflare, which relays the
+          connection and, like any such service, sees its IP address. What the server receives is
+          not passed on to anyone else. What is sent, and what the server does with it, is described
+          under <a href="#anonymous-usage-statistics">Anonymous usage statistics</a>.</li>
           <li><strong>The report relay and GitHub</strong> — contacted <strong>only</strong> when
           you open the report form and choose to publish. The relay
           (<code>app-relay.morganmlg.com</code>) is a small Cloudflare Worker operated by the
@@ -63,6 +79,9 @@
           the first time you open the report form. It is not a device identifier and is not derived
           from one; its only job is to pace reports, so that whoever keeps sending them waits longer
           each time. Reinstalling the app replaces it.</li>
+          <li><strong>Your answer about usage statistics</strong>, and, once you have agreed, the
+          days whose lists have not been sent yet (described below). The statistics library keeps a
+          list it is about to send in the same local storage until the server has it.</li>
           <li><strong>A diagnostic log</strong>, while a recording is running or waiting for you to
           decide what to do with it.</li>
         </ul>
@@ -70,8 +89,9 @@
 
         <h2>Permissions and why they are used</h2>
         <ul>
-          <li><strong>Internet</strong> — to reach the LubeLogger server you configure, and the
-          report relay if you choose to send a report.</li>
+          <li><strong>Internet</strong> — to reach the LubeLogger server you configure, the usage
+          statistics server if you have agreed to it, and the report relay if you choose to send a
+          report.</li>
           <li><strong>Notifications</strong> — used only if you opt in to reminder notifications, so
           the app can alert you when a maintenance reminder is due or overdue.</li>
           <li><strong>Background scheduling / run at startup</strong> — when reminder notifications are
@@ -85,6 +105,61 @@
         <strong>your</strong> LubeLogger server and attached to that record. When you open an
         attachment, it is downloaded from your server to your device so it can be viewed. Files are
         exchanged only with your own server.</p>
+
+        <h2 id="anonymous-usage-statistics">Anonymous usage statistics</h2>
+        <p>These are <strong>off until you agree</strong>. The app asks once, in a dialog that cannot
+        be closed without an answer, and declining closes the question for good. You can change your
+        mind in Settings → Usage statistics. A demo is never counted, and nothing is recorded before
+        you agree.</p>
+
+        <h3 id="what-is-recorded-and-sent">What is recorded and sent</h3>
+        <p>When you have agreed, the app notes which of these happened on a calendar day, <strong>at
+        most once each</strong>:</p>
+        <ul>
+          <li><strong>A screen was opened</strong>, named by its route pattern (for example
+          <code>/vehicle/:id</code>), never by an address that contains an identifier.</li>
+          <li><strong>A control was pressed</strong>, named by an internal name (for example
+          <code>garage.card</code>), never by the label on screen and never with anything you
+          typed.</li>
+          <li><strong>A change was accepted by your server</strong>, as the kind of request and its
+          path (for example <code>POST /api/vehicle/gasrecords/add</code>). Reads, failed requests
+          and changes still waiting to be sent are not counted.</li>
+          <li><strong>The version of your LubeLogger server</strong>, as numbers only (for example
+          <code>1.7.4</code>), so that the developer can tell which server versions are still in
+          use. Nothing else your server says about itself is sent.</li>
+        </ul>
+        <p>After the day is over the list is sent, sorted, <strong>without how often, at what time
+        it was used or in what order</strong>. With it go the properties the statistics software
+        adds itself: <strong>the time it is sent</strong> (a day is sent after it is over, usually
+        when the app is next opened, so this is not the time of use), a random <strong>session
+        id</strong> that changes after an hour without use, the Android version, the app version
+        and build number, your language setting (for example <code>en_US</code>), and whether the
+        build is a debug build. <strong>There is no device model, no advertising ID and no
+        identifier that stays on your device.</strong></p>
+        <p>Never in it: names of vehicles, licence plates, records or files; your server address;
+        API keys; anything you type; the phone's model.</p>
+
+        <h3 id="what-the-server-does-with-it">What the server does with it</h3>
+        <ul>
+          <li>The server sees the <strong>IP address</strong> of the connection, like any server
+          (Cloudflare passes it on in a header, so the location can still be worked out). It uses
+          it to work out a coarse location — the <strong>country</strong> and, where its location
+          database has one, a region or a city — which is stored with the events. It also mixes the
+          IP address and the app's user-agent string with a secret value that changes every day and
+          keeps the result as a "user" label for that day; the secret is deleted after two days, so
+          the labels of different days cannot be linked to each other or back to you. The one
+          exception is days that were sent together after the phone had been offline: they share a
+          session id and a label, so they can be seen to belong together. <strong>The IP address
+          itself is not written to the statistics database.</strong></li>
+          <li>Events are kept for <strong>up to five years</strong>, the statistics software's
+          default, so that trends over time can be seen. They are not shared with anyone else.</li>
+        </ul>
+
+        <h3 id="switching-it-off-and-deleting">Switching it off, and deleting</h3>
+        <p>Switching it off in Settings stops the counting at once and discards everything not yet
+        sent. What has already been sent carries no identifier that could be matched to you, so the
+        developer cannot find, or delete, one phone's share of it; it exists only as part of the
+        totals.</p>
 
         <h2>Diagnostic logs</h2>
         <p>The app <strong>can</strong> record a diagnostic log, but only when <strong>you</strong>

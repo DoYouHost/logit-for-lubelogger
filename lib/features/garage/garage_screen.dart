@@ -11,6 +11,7 @@ import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../sync/sync_sheet.dart';
+import '../usage/usage_prompt.dart';
 import 'add_vehicle_form.dart';
 import 'widgets/vehicle_card.dart';
 
@@ -33,6 +34,15 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
   // Peek at sold vehicles without touching the saved setting; it lasts until
   // the person leaves the screen.
   bool _showSoldOnce = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The one-time usage-statistics question, once the garage is on screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) askForUsageStats(context, ref);
+    });
+  }
 
   @override
   void dispose() {

@@ -10,6 +10,8 @@ import 'core/format/formatters.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/background/background_worker.dart';
 import 'core/theme/dash_theme.dart';
+import 'core/usage/usage_providers.dart';
+import 'core/usage/usage_stats.dart';
 import 'core/quick_actions_service.dart';
 import 'core/settings/settings_repository.dart';
 import 'features/bug_report/report_wiring.dart';
@@ -57,6 +59,9 @@ Future<void> main() async {
     WidgetsBinding.instance.platformDispatcher.locale.toString(),
   );
   final prefs = await SharedPreferences.getInstance();
+  // Before anything builds an HTTP client or the router: both read the reporter
+  // while they are made.
+  final usage = await UsageStats.open(prefs);
 
   // Notification + quick-action setup is non-essential to the app running, so a
   // failure here (e.g. a missing/stripped resource) must never keep runApp()
@@ -104,6 +109,7 @@ Future<void> main() async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         reportBindingsOverride,
+        usageReporterProvider.overrideWithValue(usage),
       ],
       child: const LubeLoggerApp(),
     ),

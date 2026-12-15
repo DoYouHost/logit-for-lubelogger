@@ -1987,6 +1987,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No vehicles to choose from: all of them are sold and hidden.'**
   String get quickActionAllSoldHidden;
+
+  /// No description provided for @usageSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage statistics'**
+  String get usageSectionTitle;
+
+  /// No description provided for @usageSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous usage statistics'**
+  String get usageSwitchTitle;
+
+  /// No description provided for @usageSwitchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day: which screens and buttons you use. No vehicle names, plates, records or keys. Off: nothing is sent.'**
+  String get usageSwitchDesc;
+
+  /// No description provided for @usageDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent'**
+  String get usageDetailsTitle;
+
+  /// No description provided for @usageDetailsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The list and an example'**
+  String get usageDetailsSubtitle;
+
+  /// No description provided for @usagePromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help improve the app?'**
+  String get usagePromptTitle;
+
+  /// No description provided for @usagePromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day we send an anonymous record of the screens and buttons that are used. No vehicle names, plates, records or keys.'**
+  String get usagePromptBody;
+
+  /// No description provided for @usagePromptDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'What exactly is sent'**
+  String get usagePromptDetails;
+
+  /// No description provided for @usagePromptAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get usagePromptAllow;
+
+  /// No description provided for @usagePromptDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'No, thanks'**
+  String get usagePromptDecline;
+
+  /// No description provided for @usageSentHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get usageSentHeader;
+
+  /// No description provided for @usageSentScreens.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened screens'**
+  String get usageSentScreens;
+
+  /// No description provided for @usageSentScreensEx.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Garage'**
+  String get usageSentScreensEx;
+
+  /// No description provided for @usageSentTaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressed buttons'**
+  String get usageSentTaps;
+
+  /// No description provided for @usageSentTapsEx.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Add vehicle'**
+  String get usageSentTapsEx;
+
+  /// No description provided for @usageSentWrites.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes the server accepted'**
+  String get usageSentWrites;
+
+  /// No description provided for @usageSentWritesEx.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Add fuel record'**
+  String get usageSentWritesEx;
+
+  /// No description provided for @usageSentSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'App and Android version, language'**
+  String get usageSentSystem;
+
+  /// No description provided for @usageSentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day at most, with no count or time of use.'**
+  String get usageSentNote;
+
+  /// No description provided for @usageExampleHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: one day'**
+  String get usageExampleHeader;
+
+  /// No description provided for @usageNotSentHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get usageNotSentHeader;
+
+  /// No description provided for @usageNotSentNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle names, plates and record contents'**
+  String get usageNotSentNames;
+
+  /// No description provided for @usageNotSentSecrets.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address, API keys and files'**
+  String get usageNotSentSecrets;
+
+  /// No description provided for @usageNotSentDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone model'**
+  String get usageNotSentDevice;
+
+  /// No description provided for @usageSentServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Version of your LubeLogger server, numbers only'**
+  String get usageSentServer;
+
+  /// No description provided for @usageServerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted with Aptabase, open-source software, on the developer\'s own server.'**
+  String get usageServerNote;
 }
 
 class _AppLocalizationsDelegate

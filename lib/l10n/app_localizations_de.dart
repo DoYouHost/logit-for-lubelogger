@@ -1123,4 +1123,87 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get quickActionAllSoldHidden =>
       'Keine Fahrzeuge zur Auswahl: Alle sind verkauft und ausgeblendet.';
+
+  @override
+  String get usageSectionTitle => 'Nutzungsstatistik';
+
+  @override
+  String get usageSwitchTitle => 'Anonyme Nutzungsstatistik';
+
+  @override
+  String get usageSwitchDesc =>
+      'Einmal täglich: welche Bildschirme und Schaltflächen genutzt werden. Keine Fahrzeugnamen, Kennzeichen, Einträge oder Schlüssel. Aus: Es wird nichts gesendet.';
+
+  @override
+  String get usageDetailsTitle => 'Was gesendet wird';
+
+  @override
+  String get usageDetailsSubtitle => 'Die Liste und ein Beispiel';
+
+  @override
+  String get usagePromptTitle => 'Die App verbessern helfen?';
+
+  @override
+  String get usagePromptBody =>
+      'Einmal täglich senden wir eine anonyme Liste der genutzten Bildschirme und Schaltflächen. Keine Fahrzeugnamen, Kennzeichen, Einträge oder Schlüssel.';
+
+  @override
+  String get usagePromptDetails => 'Was genau gesendet wird';
+
+  @override
+  String get usagePromptAllow => 'Ich stimme zu';
+
+  @override
+  String get usagePromptDecline => 'Nein, danke';
+
+  @override
+  String get usageSentHeader => 'Gesendet';
+
+  @override
+  String get usageSentScreens => 'Geöffnete Bildschirme';
+
+  @override
+  String get usageSentScreensEx => 'z. B. Garage';
+
+  @override
+  String get usageSentTaps => 'Gedrückte Schaltflächen';
+
+  @override
+  String get usageSentTapsEx => 'z. B. Fahrzeug hinzufügen';
+
+  @override
+  String get usageSentWrites => 'Vom Server akzeptierte Änderungen';
+
+  @override
+  String get usageSentWritesEx => 'z. B. Tanken erfassen';
+
+  @override
+  String get usageSentSystem => 'App- und Android-Version, Sprache';
+
+  @override
+  String get usageSentNote =>
+      'Höchstens einmal täglich, ohne Anzahl und Nutzungszeit.';
+
+  @override
+  String get usageExampleHeader => 'Beispiel: ein Tag';
+
+  @override
+  String get usageNotSentHeader => 'Nicht gesendet';
+
+  @override
+  String get usageNotSentNames =>
+      'Fahrzeugnamen, Kennzeichen und Inhalte von Einträgen';
+
+  @override
+  String get usageNotSentSecrets => 'Serveradresse, API-Schlüssel und Dateien';
+
+  @override
+  String get usageNotSentDevice => 'Telefonmodell';
+
+  @override
+  String get usageSentServer => 'Version des LubeLogger-Servers, nur Zahlen';
+
+  @override
+  String get usageServerNote =>
+      'Gezählt mit Aptabase, Open-Source-Software, auf dem eigenen Server des Entwicklers.';
 }

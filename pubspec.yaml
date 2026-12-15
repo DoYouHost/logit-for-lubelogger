@@ -52,6 +52,13 @@ dependencies:
       url: https://github.com/DoYouHost/app-shared.git
       ref: v0.16.4
       path: packages/app_util
+  # Opt-in, anonymous "which parts of the app are used", sent to a self-hosted
+  # Aptabase; shared with bambuddy-mobile and pinned like the packages above.
+  app_usage:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.16.4
+      path: packages/app_usage
   # SHA-256 keys for the HTTP cache.
   crypto: ^3.0.6
   dio: ^5.7.0
@@ -99,6 +106,8 @@ dev_dependencies:
       url: https://github.com/DoYouHost/app-shared.git
       ref: v0.16.4
       path: packages/app_test_kit
+  # The test clock the usage statistics read the day from.
+  clock: ^1.1.2
   flutter_lints: ^6.0.0
   mocktail: ^1.0.4
   flutter_launcher_icons: ^0.14.4

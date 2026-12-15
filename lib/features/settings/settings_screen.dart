@@ -1,5 +1,6 @@
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:app_report_ui/app_report_ui.dart' show bugReportRoute;
+import 'package:app_usage/app_usage.dart' show UsageConsent;
 import 'package:app_util/app_util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,11 +9,13 @@ import 'package:go_router/go_router.dart';
 import '../../core/format/chart_range.dart';
 import '../../core/format/fuel_entry_mode.dart';
 import '../../core/layout/responsive.dart';
+import '../../core/usage/usage_providers.dart';
 import '../../core/settings/units_settings.dart';
 import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../common/vehicle_tab_ui.dart';
+import '../usage/usage_details_screen.dart';
 import '../dashboard/widgets/chart_range_sheet.dart';
 
 /// Basic settings: display units (currency / distance / fuel economy) and the
@@ -295,6 +298,40 @@ class SettingsScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: DashSpace.lg),
+              // Only a build that has somewhere to send to; see
+              // docs/usage-stats.md.
+              if (ref.watch(usageAvailableProvider)) ...[
+                _Section(
+                  id: 'usage',
+                  title: l10n.usageSectionTitle,
+                  footnote: l10n.usageSwitchDesc,
+                  children: [
+                    _ToggleRow(
+                      id: 'settings.usageStats',
+                      icon: Icons.bar_chart_outlined,
+                      label: l10n.usageSwitchTitle,
+                      value:
+                          ref.watch(usageControllerProvider) ==
+                          UsageConsent.granted,
+                      onChanged: (on) => ref
+                          .read(usageControllerProvider.notifier)
+                          .setConsent(
+                            on ? UsageConsent.granted : UsageConsent.denied,
+                          ),
+                    ),
+                    _LinkRow(
+                      id: 'settings.usageDetails',
+                      label: l10n.usageDetailsTitle,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const UsageDetailsScreen(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: DashSpace.lg),
+              ],
               _Section(
                 id: 'diagnostics',
                 title: l10n.settingsDiagnostics,

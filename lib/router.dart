@@ -2,8 +2,10 @@ import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:app_report_ui/app_report_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app_usage/app_usage.dart' show UsageRouteTracker;
 import 'package:go_router/go_router.dart';
 
+import 'core/usage/usage_providers.dart' show usageReporterProvider;
 import 'features/garage/garage_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/setup/setup_screen.dart';
@@ -21,6 +23,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   // never touches it (sheets, dialogs, dropdowns). Both write through
   // `DiagnosticRecorder.active`, which is null unless a recording runs.
   final probe = NavigationProbe();
+  // Usage statistics: the screens by route pattern, nothing the location holds.
+  final usage = UsageRouteTracker(ref.watch(usageReporterProvider));
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     observers: [ModalObserver()],
@@ -52,10 +56,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
   probe.watch(router);
+  usage.watch(router);
   // "Change server" (profile set→null→set) rebuilds a new GoRouter — dispose
   // the old one so its listeners don't leak.
   ref.onDispose(() {
     probe.unwatch();
+    usage.unwatch();
     router.dispose();
   });
   return router;

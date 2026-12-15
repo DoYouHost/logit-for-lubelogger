@@ -1126,4 +1126,87 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get quickActionAllSoldHidden =>
       'Brak pojazdów do wyboru: wszystkie są sprzedane i ukryte.';
+
+  @override
+  String get usageSectionTitle => 'Statystyki użycia';
+
+  @override
+  String get usageSwitchTitle => 'Anonimowe statystyki użycia';
+
+  @override
+  String get usageSwitchDesc =>
+      'Raz dziennie: których ekranów i przycisków używasz. Bez nazw pojazdów, tablic rejestracyjnych, wpisów i kluczy. Wyłączone: nic nie jest wysyłane.';
+
+  @override
+  String get usageDetailsTitle => 'Co jest wysyłane';
+
+  @override
+  String get usageDetailsSubtitle => 'Lista i przykład';
+
+  @override
+  String get usagePromptTitle => 'Pomóc rozwijać aplikację?';
+
+  @override
+  String get usagePromptBody =>
+      'Raz dziennie wyślemy anonimowy zapis, z których ekranów i przycisków korzystasz. Bez nazw pojazdów, tablic rejestracyjnych, wpisów i kluczy.';
+
+  @override
+  String get usagePromptDetails => 'Co dokładnie jest wysyłane';
+
+  @override
+  String get usagePromptAllow => 'Zgadzam się';
+
+  @override
+  String get usagePromptDecline => 'Nie, dziękuję';
+
+  @override
+  String get usageSentHeader => 'Wysyłamy';
+
+  @override
+  String get usageSentScreens => 'Otwarte ekrany';
+
+  @override
+  String get usageSentScreensEx => 'np. Garaż';
+
+  @override
+  String get usageSentTaps => 'Naciśnięte przyciski';
+
+  @override
+  String get usageSentTapsEx => 'np. Dodaj pojazd';
+
+  @override
+  String get usageSentWrites => 'Zapisy przyjęte przez serwer';
+
+  @override
+  String get usageSentWritesEx => 'np. Dodaj tankowanie';
+
+  @override
+  String get usageSentSystem => 'Wersja aplikacji i Androida, język';
+
+  @override
+  String get usageSentNote =>
+      'Najwyżej raz dziennie, bez liczby i godziny użycia.';
+
+  @override
+  String get usageExampleHeader => 'Przykład: jeden dzień';
+
+  @override
+  String get usageNotSentHeader => 'Nie wysyłamy';
+
+  @override
+  String get usageNotSentNames =>
+      'Nazw pojazdów, tablic rejestracyjnych i treści wpisów';
+
+  @override
+  String get usageNotSentSecrets => 'Adresu serwera, kluczy API i plików';
+
+  @override
+  String get usageNotSentDevice => 'Modelu telefonu';
+
+  @override
+  String get usageSentServer => 'Wersja serwera LubeLogger, same liczby';
+
+  @override
+  String get usageServerNote =>
+      'Liczymy to w Aptabase, otwartym oprogramowaniu, na serwerze dewelopera.';
 }
