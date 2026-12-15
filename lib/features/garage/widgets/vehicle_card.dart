@@ -32,6 +32,13 @@ class VehicleCard extends StatelessWidget {
 
   static const double _photoHeight = 210;
 
+  static const _grayscale = ColorFilter.matrix(<double>[
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0,
+    0.2126, 0.7152, 0.0722, 0, 0,
+    0, 0, 0, 1, 0,
+  ]);
+
   @override
   Widget build(BuildContext context) {
     final t = DashTokens.of(context);
@@ -51,7 +58,7 @@ class VehicleCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _photo(t),
+                _photo(context, t),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     DashSpace.lg,
@@ -88,9 +95,15 @@ class VehicleCard extends StatelessWidget {
     );
   }
 
-  Widget _photo(DashTokens t) => Stack(
+  Widget _photo(BuildContext context, DashTokens t) => Stack(
     children: [
-      SizedBox(height: _photoHeight, width: double.infinity, child: _image(t)),
+      SizedBox(
+        height: _photoHeight,
+        width: double.infinity,
+        child: info.vehicle.isSold
+            ? ColorFiltered(colorFilter: _grayscale, child: _image(t))
+            : _image(t),
+      ),
       Positioned(
         top: 12,
         left: 12,
@@ -112,8 +125,27 @@ class VehicleCard extends StatelessWidget {
           ],
         ),
       ),
+      if (info.vehicle.isSold)
+        Positioned(
+          left: 12,
+          bottom: 12,
+          child: _Badge(
+            icon: Icons.sell_outlined,
+            label: AppLocalizations.of(
+              context,
+            ).garageSoldBadge(_soldDateLabel()),
+          ),
+        ),
     ],
   );
+
+  /// The server keeps the sold date as free text; show it in the user's date
+  /// format when it parses and as stored when it does not.
+  String _soldDateLabel() {
+    final raw = info.vehicle.soldDate;
+    final date = DateTime.tryParse(raw);
+    return date == null ? raw : units.formatDate(date);
+  }
 
   Widget _image(DashTokens t) {
     final placeholder = ColoredBox(

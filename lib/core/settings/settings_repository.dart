@@ -22,6 +22,7 @@ class SettingsRepository {
   static const _backgroundRefreshKey = 'background_refresh_enabled';
   static const _chartRangeKey = 'chart_default_range';
   static const _fuelEntryModeKey = 'fuel_entry_mode';
+  static const _hideSoldKey = 'hide_sold_vehicles';
 
   final SharedPreferences _prefs;
 
@@ -148,6 +149,15 @@ class SettingsRepository {
   Future<void> saveFuelEntryMode(FuelEntryMode mode) {
     _logChange('fuel_entry_mode', mode.name);
     return _prefs.setString(_fuelEntryModeKey, mode.name);
+  }
+
+  /// Whether the garage hides vehicles that have a sold date. On by default, as
+  /// in LubeLogger's web app; the server's own setting is not readable over the API.
+  bool loadHideSoldVehicles() => _prefs.getBool(_hideSoldKey) ?? true;
+
+  Future<void> saveHideSoldVehicles(bool hide) {
+    _logChange('hide_sold', hide);
+    return _prefs.setBool(_hideSoldKey, hide);
   }
 
   /// The diagnostic recording in progress, over the preferences key both

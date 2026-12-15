@@ -356,6 +356,22 @@ class BackgroundRefreshNotifier extends Notifier<bool> {
   }
 }
 
+/// Whether the garage hides sold vehicles (Settings > Garage).
+final hideSoldVehiclesProvider =
+    NotifierProvider<HideSoldVehiclesNotifier, bool>(
+      HideSoldVehiclesNotifier.new,
+    );
+
+class HideSoldVehiclesNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(settingsRepositoryProvider).loadHideSoldVehicles();
+
+  Future<void> set(bool hide) async {
+    await ref.read(settingsRepositoryProvider).saveHideSoldVehicles(hide);
+    state = hide;
+  }
+}
+
 /// Bytes the offline copy occupies, for the Settings row that offers to drop it.
 final cacheSizeProvider = FutureProvider<int>(
   (ref) => ref.watch(apiClientProvider).cache.sizeInBytes(),

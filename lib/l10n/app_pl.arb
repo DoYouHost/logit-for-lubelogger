@@ -390,5 +390,11 @@
   "settingsStoredData": "Zapisane dane",
   "settingsStoredDataSize": "{size} na tym telefonie",
   "settingsClearStoredData": "Wyczyść",
-  "settingsStoredDataCleared": "Zapisane dane wyczyszczone."
+  "settingsStoredDataCleared": "Zapisane dane wyczyszczone.",
+  "settingsGarage": "Garaż",
+  "settingsHideSold": "Ukrywaj sprzedane pojazdy",
+  "settingsHideSoldNote": "Ukrywa pojazdy z datą sprzedaży. Własnego ustawienia LubeLogger nie da się odczytać przez API, dlatego to jest zapisane na tym telefonie.",
+  "garageSoldBadge": "SPRZEDANY {date}",
+  "garageSoldHidden": "{count, plural, =1{1 sprzedany pojazd ukryty · Pokaż} few{{count} sprzedane pojazdy ukryte · Pokaż} many{{count} sprzedanych pojazdów ukrytych · Pokaż} other{{count} sprzedanego pojazdu ukrytego · Pokaż}}",
+  "garageSoldShown": "Sprzedane pojazdy widoczne · Ukryj"
 }

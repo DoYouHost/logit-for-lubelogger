@@ -561,5 +561,17 @@
     "placeholders": { "size": { "type": "String" } }
   },
   "settingsClearStoredData": "Clear",
-  "settingsStoredDataCleared": "Stored data cleared."
+  "settingsStoredDataCleared": "Stored data cleared.",
+  "settingsGarage": "Garage",
+  "settingsHideSold": "Hide sold vehicles",
+  "settingsHideSoldNote": "Hides vehicles that have a sold date. LubeLogger's own setting can't be read over the API, so this one is kept on this phone.",
+  "garageSoldBadge": "SOLD {date}",
+  "@garageSoldBadge": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "garageSoldHidden": "{count, plural, =1{1 sold vehicle hidden · Show} other{{count} sold vehicles hidden · Show}}",
+  "@garageSoldHidden": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "garageSoldShown": "Sold vehicles shown · Hide"
 }

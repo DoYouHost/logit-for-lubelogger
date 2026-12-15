@@ -1078,4 +1078,35 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsStoredDataCleared => 'Zapisane dane wyczyszczone.';
+
+  @override
+  String get settingsGarage => 'Garaż';
+
+  @override
+  String get settingsHideSold => 'Ukrywaj sprzedane pojazdy';
+
+  @override
+  String get settingsHideSoldNote =>
+      'Ukrywa pojazdy z datą sprzedaży. Własnego ustawienia LubeLogger nie da się odczytać przez API, dlatego to jest zapisane na tym telefonie.';
+
+  @override
+  String garageSoldBadge(String date) {
+    return 'SPRZEDANY $date';
+  }
+
+  @override
+  String garageSoldHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sprzedanego pojazdu ukrytego · Pokaż',
+      many: '$count sprzedanych pojazdów ukrytych · Pokaż',
+      few: '$count sprzedane pojazdy ukryte · Pokaż',
+      one: '1 sprzedany pojazd ukryty · Pokaż',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get garageSoldShown => 'Sprzedane pojazdy widoczne · Ukryj';
 }

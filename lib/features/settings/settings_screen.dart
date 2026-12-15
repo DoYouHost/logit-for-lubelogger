@@ -34,6 +34,7 @@ class SettingsScreen extends ConsumerWidget {
     final remindersCtl = ref.read(reminderNotificationsProvider.notifier);
     final backgroundRefresh = ref.watch(backgroundRefreshProvider);
     final chartRange = ref.watch(chartDefaultRangeProvider);
+    final hideSold = ref.watch(hideSoldVehiclesProvider);
     final cacheBytes = ref.watch(cacheSizeProvider).value;
     final serverSymbol =
         ref.watch(serverInfoProvider).value?.currencySymbol ?? r'$';
@@ -59,6 +60,21 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             children: [
+              _Section(
+                id: 'garage',
+                title: l10n.settingsGarage,
+                footnote: l10n.settingsHideSoldNote,
+                children: [
+                  _ToggleRow(
+                    id: 'settings.hideSold',
+                    icon: Icons.sell_outlined,
+                    label: l10n.settingsHideSold,
+                    value: hideSold,
+                    onChanged: ref.read(hideSoldVehiclesProvider.notifier).set,
+                  ),
+                ],
+              ),
+              const SizedBox(height: DashSpace.lg),
               _Section(
                 id: 'units',
                 title: l10n.settingsUnits,

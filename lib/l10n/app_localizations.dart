@@ -1921,6 +1921,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stored data cleared.'**
   String get settingsStoredDataCleared;
+
+  /// No description provided for @settingsGarage.
+  ///
+  /// In en, this message translates to:
+  /// **'Garage'**
+  String get settingsGarage;
+
+  /// No description provided for @settingsHideSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide sold vehicles'**
+  String get settingsHideSold;
+
+  /// No description provided for @settingsHideSoldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides vehicles that have a sold date. LubeLogger\'s own setting can\'t be read over the API, so this one is kept on this phone.'**
+  String get settingsHideSoldNote;
+
+  /// No description provided for @garageSoldBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'SOLD {date}'**
+  String garageSoldBadge(String date);
+
+  /// No description provided for @garageSoldHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 sold vehicle hidden · Show} other{{count} sold vehicles hidden · Show}}'**
+  String garageSoldHidden(int count);
+
+  /// No description provided for @garageSoldShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold vehicles shown · Hide'**
+  String get garageSoldShown;
 }
 
 class _AppLocalizationsDelegate

@@ -20,6 +20,7 @@ class Vehicle {
     required this.odometerOptional,
     this.identifier = 'LicensePlate',
     this.extraFields = const [],
+    this.soldDate = '',
   });
 
   factory Vehicle.fromJson(Map<String, dynamic> json) => Vehicle(
@@ -36,6 +37,7 @@ class Vehicle {
     odometerOptional: json['odometerOptional'] == true,
     identifier: (json['vehicleIdentifier'] as String?) ?? 'LicensePlate',
     extraFields: ExtraField.listFrom(json['extraFields']),
+    soldDate: ((json['soldDate'] as String?) ?? '').trim(),
   );
 
   final int id;
@@ -67,6 +69,12 @@ class Vehicle {
   /// with what it receives, so the edit form merges these with the household
   /// template (see [mergeExtraFields]) and sends the result back.
   final List<ExtraField> extraFields;
+
+  /// The date the vehicle was sold as the server stores it (a free string),
+  /// empty while it is still owned. The web app treats any non-blank value as sold.
+  final String soldDate;
+
+  bool get isSold => soldDate.isNotEmpty;
 
   /// "Make Model" for the card title (year is shown separately).
   String get makeModel => [make, model].where((s) => s.isNotEmpty).join(' ');
