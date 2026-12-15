@@ -124,10 +124,14 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
 
       // The default vehicle skips the picker for fuel; the fuel form can still
       // switch vehicle.
+      // A default the garage hides (sold, with hiding on) is not opened blindly.
       final defaultId = ref.read(defaultVehicleIdProvider);
+      final hideSold = ref.read(hideSoldVehiclesProvider);
       final useDefault =
           action == QuickActionsService.addFuel &&
-          vehicles.any((v) => v.vehicle.id == defaultId);
+          vehicles.any(
+            (v) => v.vehicle.id == defaultId && !(hideSold && v.vehicle.isSold),
+          );
       final int? vehicleId;
       if (vehicles.length == 1) {
         vehicleId = vehicles.first.vehicle.id;

@@ -86,6 +86,7 @@ class _AddEquipmentFormState extends ConsumerState<_AddEquipmentForm> {
 
   void _changeVehicle(int id) => setState(() {
     _vehicleId = id;
+    _error = null;
   });
 
   @override
@@ -106,6 +107,7 @@ class _AddEquipmentFormState extends ConsumerState<_AddEquipmentForm> {
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
+            openedForId: widget.vehicleId,
             enabled: !_submitting,
             onChanged: _changeVehicle,
           ),

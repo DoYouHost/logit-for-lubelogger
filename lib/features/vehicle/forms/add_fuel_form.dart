@@ -184,6 +184,7 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
+            openedForId: widget.vehicleId,
             enabled: !_submitting,
             onChanged: _changeVehicle,
           ),
@@ -261,9 +262,21 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
     );
   }
 
+  /// A new vehicle has its own odometer and may measure fuel in another unit
+  /// (litres vs kWh), so what was typed in those units is dropped. The total
+  /// cost is money and stays.
   void _changeVehicle(int id) => setState(() {
+    final unitChanged =
+        ref.read(vehicleUnitsProvider(id)).consumptionLabel !=
+        ref.read(vehicleUnitsProvider(_vehicleId)).consumptionLabel;
     _vehicleId = id;
+    _error = null;
     _odometer.clear();
+    if (unitChanged) {
+      _fuel.clear();
+      _price.clear();
+      _recompute();
+    }
   });
 
   Widget _linkedField(

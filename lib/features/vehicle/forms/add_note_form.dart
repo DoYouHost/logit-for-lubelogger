@@ -86,6 +86,7 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
 
   void _changeVehicle(int id) => setState(() {
     _vehicleId = id;
+    _error = null;
   });
 
   @override
@@ -106,6 +107,7 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
+            openedForId: widget.vehicleId,
             enabled: !_submitting,
             onChanged: _changeVehicle,
           ),

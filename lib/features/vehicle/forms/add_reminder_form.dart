@@ -101,6 +101,7 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
 
   void _changeVehicle(int id) => setState(() {
     _vehicleId = id;
+    _error = null;
     _odometer.clear();
   });
 
@@ -123,6 +124,7 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
+            openedForId: widget.vehicleId,
             enabled: !_submitting,
             onChanged: _changeVehicle,
           ),

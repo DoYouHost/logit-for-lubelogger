@@ -108,6 +108,7 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
 
   void _changeVehicle(int id) => setState(() {
     _vehicleId = id;
+    _error = null;
   });
 
   @override
@@ -129,6 +130,7 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
+            openedForId: widget.vehicleId,
             enabled: !_submitting,
             onChanged: _changeVehicle,
           ),

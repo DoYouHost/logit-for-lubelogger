@@ -39,8 +39,9 @@ class _OkAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-VehicleInfo _vehicle(int id) => VehicleInfo.fromJson({
+VehicleInfo _vehicle(int id, {String? soldDate}) => VehicleInfo.fromJson({
   'vehicleData': {
+    'soldDate': ?soldDate,
     'id': id,
     'year': 2020,
     'make': 'Make',
@@ -69,6 +70,7 @@ void main() {
     Future<void> pumpApp(
       WidgetTester tester, {
       Map<String, Object> prefs = const {},
+      List<VehicleInfo>? vehicles,
     }) async {
       SharedPreferences.setMockInitialValues({
         'server_profile': jsonEncode({'baseUrl': 'https://lube.invalid'}),
@@ -81,7 +83,7 @@ void main() {
             sharedPreferencesProvider.overrideWithValue(stored),
             reportBindingsOverride,
             garageProvider.overrideWith(
-              (ref) async => [_vehicle(1), _vehicle(2)],
+              (ref) async => vehicles ?? [_vehicle(1), _vehicle(2)],
             ),
             vehicleUnitsProvider.overrideWith((ref, id) => units),
             extraFieldTemplatesProvider.overrideWith((ref) async => null),
@@ -129,6 +131,39 @@ void main() {
       await tapShortcut(tester, QuickActionsService.addFuel);
 
       expect(find.text(en.quickActionSelectVehicle), findsOneWidget);
+    });
+
+    testWidgets('Add fuel asks when the default is sold and hidden', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        prefs: {'default_vehicle_id': 2},
+        vehicles: [
+          _vehicle(1),
+          _vehicle(2, soldDate: '2026-09-02'),
+        ],
+      );
+      await tapShortcut(tester, QuickActionsService.addFuel);
+
+      expect(find.text(en.quickActionSelectVehicle), findsOneWidget);
+    });
+
+    testWidgets('Add fuel opens a sold default when sold vehicles are shown', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        prefs: {'default_vehicle_id': 2, 'hide_sold_vehicles': false},
+        vehicles: [
+          _vehicle(1),
+          _vehicle(2, soldDate: '2026-09-02'),
+        ],
+      );
+      await tapShortcut(tester, QuickActionsService.addFuel);
+
+      expect(find.text(en.formFuelTitle), findsOneWidget);
+      expect(find.text(en.quickActionSelectVehicle), findsNothing);
     });
 
     testWidgets('Add odometer keeps asking even with a default', (

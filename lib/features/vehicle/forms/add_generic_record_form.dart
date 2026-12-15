@@ -135,6 +135,7 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
 
   void _changeVehicle(int id) => setState(() {
     _vehicleId = id;
+    _error = null;
     _odometer.clear();
   });
 
@@ -158,6 +159,7 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
+            openedForId: widget.vehicleId,
             enabled: !_submitting,
             onChanged: _changeVehicle,
           ),

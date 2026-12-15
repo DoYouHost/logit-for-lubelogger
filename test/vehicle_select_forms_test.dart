@@ -48,8 +48,9 @@ class _CapturingAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-VehicleInfo _vehicle(int id) => VehicleInfo.fromJson({
+VehicleInfo _vehicle(int id, {String? soldDate}) => VehicleInfo.fromJson({
   'vehicleData': {
+    'soldDate': ?soldDate,
     'id': id,
     'year': 2020,
     'make': 'Make',
@@ -92,6 +93,7 @@ void main() {
     WidgetTester tester,
     Future<Object?> Function(BuildContext) open, {
     List<VehicleInfo>? vehicles,
+    Map<int, VehicleUnits> unitsFor = const {},
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -103,7 +105,7 @@ void main() {
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
           vehiclesRepositoryProvider.overrideWithValue(VehiclesRepository(dio)),
-          vehicleUnitsProvider.overrideWith((ref, id) => units),
+          vehicleUnitsProvider.overrideWith((ref, id) => unitsFor[id] ?? units),
           extraFieldTemplatesProvider.overrideWith((ref) async => null),
           garageProvider.overrideWith(
             (ref) async => vehicles ?? [_vehicle(1), _vehicle(2)],
@@ -191,5 +193,89 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<TextFormField>(odometer).controller!.text, isEmpty);
+  });
+
+  // Opened for a sold vehicle (peeked at in the garage), the select must keep
+  // offering it after the person switches away, or there is no way back.
+  testWidgets('a sold vehicle the form opened for stays selectable', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      (c) => showAddNoteForm(c, 2),
+      vehicles: [
+        _vehicle(1),
+        _vehicle(2, soldDate: '2026-09-02'),
+      ],
+    );
+    expect(find.byType(DropdownMenu<int>), findsOneWidget);
+
+    await tester.tap(find.byType(DropdownMenu<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Make Model 1').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DropdownMenu<int>), findsOneWidget);
+    await tester.tap(find.byType(DropdownMenu<int>));
+    await tester.pumpAndSettle();
+    expect(find.text('Make Model 2'), findsWidgets);
+  });
+
+  testWidgets('no select when the garage list lacks the opened vehicle', (
+    tester,
+  ) async {
+    await pump(tester, (c) => showAddNoteForm(c, 3));
+
+    expect(find.byType(DropdownMenu<int>), findsNothing);
+  });
+
+  group('fuel form unit change', () {
+    const electric = VehicleUnits(UnitsSettings(), isElectric: true);
+    final gasLabel = en.formFuelLabel(units.consumptionLabel);
+    final electricLabel = en.formEnergyLabel(electric.consumptionLabel);
+
+    Future<void> switchToVehicle2(WidgetTester tester) async {
+      await tester.tap(find.byType(DropdownMenu<int>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Make Model 2').last);
+      await tester.pumpAndSettle();
+    }
+
+    String fieldText(WidgetTester tester, String label) => tester
+        .widget<TextFormField>(find.widgetWithText(TextFormField, label))
+        .controller!
+        .text;
+
+    testWidgets(
+      'switching to a vehicle with another fuel unit drops the amount',
+      (tester) async {
+        await pump(tester, forms['fuel']!, unitsFor: {2: electric});
+        await tester.enterText(
+          find.widgetWithText(TextFormField, gasLabel),
+          '45',
+        );
+        await tester.pump();
+        expect(electricLabel, isNot(gasLabel));
+
+        await switchToVehicle2(tester);
+
+        expect(fieldText(tester, electricLabel), isEmpty);
+      },
+    );
+
+    testWidgets('switching between vehicles with the same unit keeps it', (
+      tester,
+    ) async {
+      await pump(tester, forms['fuel']!);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, gasLabel),
+        '45',
+      );
+      await tester.pump();
+
+      await switchToVehicle2(tester);
+
+      expect(fieldText(tester, gasLabel), '45');
+    });
   });
 }
