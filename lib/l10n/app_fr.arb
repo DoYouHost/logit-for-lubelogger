@@ -339,5 +339,6 @@
   "formVehicleDefault": "Véhicule par défaut",
   "formVehicleDefaultSub": "Marqué d’une étoile et épinglé en haut du garage. Le raccourci « Ajouter un plein » ouvre ce véhicule.",
   "garageDefaultVehicle": "Véhicule par défaut",
-  "formFuelVehicle": "Véhicule"
+  "formFuelVehicle": "Véhicule",
+  "quickActionAllSoldHidden": "Aucun véhicule à choisir : tous sont vendus et masqués."
 }

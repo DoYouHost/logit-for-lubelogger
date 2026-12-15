@@ -1102,4 +1102,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formFuelVehicle => 'Vehicle';
+
+  @override
+  String get quickActionAllSoldHidden =>
+      'No vehicles to choose from: all of them are sold and hidden.';
 }

@@ -122,17 +122,25 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
         return;
       }
 
-      // The shortcuts offer what the garage shows. A garage of only sold
-      // vehicles falls back to all of them and then behaves as with hiding off
-      // (one vehicle opens directly, a default skips the picker), so the
-      // shortcut keeps working.
-      final shown = ref.read(hideSoldVehiclesProvider)
+      // The shortcuts offer exactly what the garage shows: with hiding on and
+      // every vehicle sold there is nothing to choose from.
+      final vehicles = ref.read(hideSoldVehiclesProvider)
           ? [
               for (final v in all)
                 if (!v.vehicle.isSold) v,
             ]
           : all;
-      final vehicles = shown.isEmpty ? all : shown;
+      if (vehicles.isEmpty) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.quickActionAllSoldHidden)),
+        );
+        _log(
+          'quick_action_dropped',
+          lvl: LogLevel.warn,
+          fields: {'action': action, 'reason': 'allSoldHidden'},
+        );
+        return;
+      }
 
       // The default vehicle skips the picker for fuel; the fuel form can still
       // switch vehicle.

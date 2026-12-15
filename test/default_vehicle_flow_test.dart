@@ -169,6 +169,11 @@ void main() {
 
       expect(find.text(en.formFuelTitle), findsOneWidget);
       expect(find.text(en.quickActionSelectVehicle), findsNothing);
+      // The form is for the sold default, not for the other vehicle.
+      final select = tester.widget<DropdownMenu<int>>(
+        find.byType(DropdownMenu<int>),
+      );
+      expect(select.initialSelection, 2);
     });
 
     testWidgets('a single active vehicle is used without the picker', (
@@ -194,15 +199,7 @@ void main() {
       );
     });
 
-    testWidgets('a lone sold vehicle still opens directly', (tester) async {
-      await pumpApp(tester, vehicles: [_vehicle(1, soldDate: '2026-09-02')]);
-      await tapShortcut(tester, QuickActionsService.addOdometer);
-
-      expect(find.text(en.quickActionSelectVehicle), findsNothing);
-      expect(find.text(en.formOdometerTitle), findsOneWidget);
-    });
-
-    testWidgets('a sold default is opened when every vehicle is sold', (
+    testWidgets('with every vehicle sold and hidden there is nothing to pick', (
       tester,
     ) async {
       await pumpApp(
@@ -215,8 +212,23 @@ void main() {
       );
       await tapShortcut(tester, QuickActionsService.addFuel);
 
+      expect(find.text(en.quickActionAllSoldHidden), findsOneWidget);
       expect(find.text(en.quickActionSelectVehicle), findsNothing);
-      expect(find.text(en.formFuelTitle), findsOneWidget);
+      expect(find.text(en.formFuelTitle), findsNothing);
+    });
+
+    testWidgets('a lone sold vehicle opens directly when sold are shown', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        prefs: {'hide_sold_vehicles': false},
+        vehicles: [_vehicle(1, soldDate: '2026-09-02')],
+      );
+      await tapShortcut(tester, QuickActionsService.addOdometer);
+
+      expect(find.text(en.quickActionSelectVehicle), findsNothing);
+      expect(find.text(en.formOdometerTitle), findsOneWidget);
     });
 
     testWidgets('the picker leaves sold vehicles out while hiding is on', (
@@ -255,23 +267,6 @@ void main() {
       expect(find.text(en.quickActionSelectVehicle), findsOneWidget);
       expect(find.text('2020 Make Model 1'), findsOneWidget);
       expect(find.text('2020 Make Model 3'), findsOneWidget);
-    });
-
-    testWidgets('a garage of only sold vehicles still offers them', (
-      tester,
-    ) async {
-      await pumpApp(
-        tester,
-        vehicles: [
-          _vehicle(1, soldDate: '2026-09-02'),
-          _vehicle(2, soldDate: '2026-09-03'),
-        ],
-      );
-      await tapShortcut(tester, QuickActionsService.addOdometer);
-
-      expect(find.text(en.quickActionSelectVehicle), findsOneWidget);
-      expect(find.text('2020 Make Model 1'), findsOneWidget);
-      expect(find.text('2020 Make Model 2'), findsOneWidget);
     });
 
     testWidgets('Add odometer keeps asking even with a default', (

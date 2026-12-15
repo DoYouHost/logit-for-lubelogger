@@ -1122,4 +1122,8 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get formFuelVehicle => 'Pojazd';
+
+  @override
+  String get quickActionAllSoldHidden =>
+      'Brak pojazdów do wyboru: wszystkie są sprzedane i ukryte.';
 }

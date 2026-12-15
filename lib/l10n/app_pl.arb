@@ -400,5 +400,6 @@
   "formVehicleDefault": "Pojazd domyślny",
   "formVehicleDefaultSub": "Oznaczony gwiazdką i przypięty na górze garażu. Skrót „Dodaj tankowanie” otwiera ten pojazd.",
   "garageDefaultVehicle": "Pojazd domyślny",
-  "formFuelVehicle": "Pojazd"
+  "formFuelVehicle": "Pojazd",
+  "quickActionAllSoldHidden": "Brak pojazdów do wyboru: wszystkie są sprzedane i ukryte."
 }

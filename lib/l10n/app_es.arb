@@ -339,5 +339,6 @@
   "formVehicleDefault": "Vehículo predeterminado",
   "formVehicleDefaultSub": "Marcado con una estrella y fijado arriba en el garaje. El acceso directo «Añadir repostaje» abre este vehículo.",
   "garageDefaultVehicle": "Vehículo predeterminado",
-  "formFuelVehicle": "Vehículo"
+  "formFuelVehicle": "Vehículo",
+  "quickActionAllSoldHidden": "No hay vehículos para elegir: todos están vendidos y ocultos."
 }

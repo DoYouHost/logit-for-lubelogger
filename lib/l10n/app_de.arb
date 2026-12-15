@@ -339,5 +339,6 @@
   "formVehicleDefault": "Standardfahrzeug",
   "formVehicleDefaultSub": "Mit Stern markiert und oben in der Garage angepinnt. Die Verknüpfung „Tanken erfassen“ öffnet dieses Fahrzeug.",
   "garageDefaultVehicle": "Standardfahrzeug",
-  "formFuelVehicle": "Fahrzeug"
+  "formFuelVehicle": "Fahrzeug",
+  "quickActionAllSoldHidden": "Keine Fahrzeuge zur Auswahl: Alle sind verkauft und ausgeblendet."
 }

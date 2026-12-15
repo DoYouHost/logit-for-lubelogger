@@ -1981,6 +1981,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vehicle'**
   String get formFuelVehicle;
+
+  /// No description provided for @quickActionAllSoldHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'No vehicles to choose from: all of them are sold and hidden.'**
+  String get quickActionAllSoldHidden;
 }
 
 class _AppLocalizationsDelegate

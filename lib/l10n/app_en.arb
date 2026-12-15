@@ -577,5 +577,6 @@
   "formVehicleDefault": "Default vehicle",
   "formVehicleDefaultSub": "Starred and pinned first in the garage. The Add fuel shortcut opens this vehicle.",
   "garageDefaultVehicle": "Default vehicle",
-  "formFuelVehicle": "Vehicle"
+  "formFuelVehicle": "Vehicle",
+  "quickActionAllSoldHidden": "No vehicles to choose from: all of them are sold and hidden."
 }
