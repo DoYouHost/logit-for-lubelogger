@@ -175,7 +175,15 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
       loadThumbnail: cover == null
           ? null
           : () async {
+              // Off means no request: not before the client is made, and not
+              // after, when the switch may have been turned meanwhile.
+              if (!ref.read(newsEnabledProvider)) {
+                throw StateError('news is off');
+              }
               final client = await ref.read(newsClientProvider.future);
+              if (!ref.read(newsEnabledProvider)) {
+                throw StateError('news is off');
+              }
               return client.fetchFile(post, cover.file);
             },
       onTap: () {
@@ -260,8 +268,10 @@ class NewsPostScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final post = _postOf(ref, id);
-    final client = ref.watch(newsClientProvider).value;
+    // Before the client is asked for: a post that is not there (the channel is
+    // off, or it is a demo) must not cost a client.
     if (post == null) return const _Gone();
+    final client = ref.watch(newsClientProvider).value;
     if (client == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -290,9 +300,9 @@ class NewsVideoScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final post = _postOf(ref, id);
     final file = post?.assets.where((f) => f.path == path).firstOrNull;
+    if (post == null || file == null) return const _Gone();
     final client = ref.watch(newsClientProvider).value;
     final cache = ref.watch(newsVideoCacheProvider).value;
-    if (post == null || file == null) return const _Gone();
     if (client == null || cache == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }

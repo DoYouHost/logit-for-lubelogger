@@ -10,6 +10,7 @@ import 'package:lubelogger_mobile/features/bug_report/report_wiring.dart';
 import 'package:lubelogger_mobile/features/news/news_providers.dart';
 import 'package:lubelogger_mobile/l10n/app_localizations_en.dart';
 import 'package:lubelogger_mobile/providers.dart';
+import 'package:lubelogger_mobile/router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,7 +23,13 @@ final en = AppLocalizationsEn();
 /// the row in Settings, and the inbox itself.
 void main() {
   late HybridSigningKey key;
+  late List<Uri> requests;
+  late int clientsBuilt;
   setUpAll(() => key = HybridSigningKey.generate());
+  setUp(() {
+    requests = [];
+    clientsBuilt = 0;
+  });
 
   Future<ProviderContainer> pump(
     WidgetTester tester, {
@@ -49,18 +56,21 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(stored),
         reportBindingsOverride,
         garageProvider.overrideWith((ref) async => const []),
-        newsClientProvider.overrideWith(
-          (ref) async => NewsClient(
+        newsClientProvider.overrideWith((ref) async {
+          clientsBuilt++;
+          return NewsClient(
             appId: newsAppId,
             keys: [key.publicKey],
             bases: [Uri.parse('https://news.test')],
             transport:
-                (uri, {etag, required maxBytes, onProgress, cancel}) async =>
-                    const FeedResponse(404),
+                (uri, {etag, required maxBytes, onProgress, cancel}) async {
+                  requests.add(uri);
+                  return const FeedResponse(404);
+                },
             store: store,
             now: () => clock.now(),
-          ),
-        ),
+          );
+        }),
         packageInfoProvider.overrideWith(
           (ref) async => PackageInfo(
             appName: 'Logit',
@@ -206,5 +216,39 @@ void main() {
     await tester.tap(label);
     await tester.pumpAndSettle();
     expect(c.read(newsEnabledProvider), isTrue);
+  });
+
+  testWidgets('pulling an empty inbox down asks the host', (tester) async {
+    await pump(tester);
+    await openSettings(tester);
+    final row = find.text(en.newsOpen(0));
+    await reveal(tester, row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    requests.clear();
+
+    // Nothing to scroll: the pull has to work on a list that fits on screen.
+    await tester.fling(find.byType(ListView), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+
+    expect(requests, isNotEmpty);
+  });
+
+  testWidgets('a post screen for a channel that is off builds no client', (
+    tester,
+  ) async {
+    final c = await pump(
+      tester,
+      prefs: {'news_enabled': false},
+      posts: [postJson('a', published: nowIso)],
+    );
+    clientsBuilt = 0;
+
+    c.read(routerProvider).go('/news/a');
+    await tester.pumpAndSettle();
+
+    expect(find.text(en.newsPostGone), findsOneWidget);
+    expect(clientsBuilt, 0);
+    expect(requests, isEmpty);
   });
 }

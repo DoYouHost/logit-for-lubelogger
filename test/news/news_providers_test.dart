@@ -187,12 +187,16 @@ void main() {
         storeFeed(3, [postJson('a')]);
         final c = container();
         c.listen(newsFeedProvider, (_, _) {});
-        expect((await c.read(newsFeedProvider.future))!.posts, hasLength(1));
+        await ready(c);
+        expect(c.read(newsPostsProvider), hasLength(1));
         await c.read(newsEnabledProvider.notifier).set(false);
-        expect(await c.read(newsFeedProvider.future), isNull);
+        // At once, before the feed provider has rebuilt: a frame that still had
+        // the posts would offer their pictures to be fetched.
         expect(c.read(newsPostsProvider), isEmpty);
+        expect(await c.read(newsFeedProvider.future), isNull);
         await c.read(newsEnabledProvider.notifier).set(true);
         expect((await c.read(newsFeedProvider.future))!.posts, hasLength(1));
+        expect(c.read(newsPostsProvider), hasLength(1));
       });
     });
 

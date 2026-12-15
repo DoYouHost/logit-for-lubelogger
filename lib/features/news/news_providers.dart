@@ -65,8 +65,9 @@ class NewsFeedNotifier extends AsyncNotifier<NewsFeed?> {
   Future<void> refresh({bool force = false}) async {
     if (!ref.read(newsEnabledProvider) || _isDemo(ref)) return;
     final client = await ref.read(newsClientProvider.future);
-    // Read again after the wait: turned off meanwhile, the host is not asked.
-    if (!ref.mounted || !ref.read(newsEnabledProvider)) return;
+    // Read again after the wait: turned off (or switched to a demo) meanwhile,
+    // the host is not asked.
+    if (!ref.mounted || !ref.read(newsEnabledProvider) || _isDemo(ref)) return;
     final result = await client.refresh(force: force);
     if (!ref.mounted) return;
     final feed = result.feed;
@@ -93,6 +94,13 @@ class _NewsTick extends Notifier<int> {
 /// The posts for this application version that have started, newest first.
 final newsPostsProvider = Provider<List<NewsPost>>((ref) {
   ref.watch(_newsTickProvider);
+  // Off, or a demo: nothing, at once. The feed provider drops its posts only
+  // when its rebuild has run, and a frame that still showed them would offer
+  // their pictures to be fetched.
+  if (!ref.watch(newsEnabledProvider) ||
+      (ref.watch(serverProfileProvider)?.isDemo ?? false)) {
+    return const [];
+  }
   final feed = ref.watch(newsFeedProvider).value;
   if (feed == null) return const [];
   final raw = ref.watch(packageInfoProvider).value?.version;
