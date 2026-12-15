@@ -335,5 +335,9 @@
   "settingsHideSoldNote": "Oculta los vehículos que tienen fecha de venta. El ajuste propio de LubeLogger no se puede leer a través de la API, así que este se guarda en este teléfono.",
   "garageSoldBadge": "VENDIDO {date}",
   "garageSoldHidden": "{count, plural, one{{count} vehículo vendido oculto · Mostrar} other{{count} vehículos vendidos ocultos · Mostrar}}",
-  "garageSoldShown": "Vehículos vendidos visibles · Ocultar"
+  "garageSoldShown": "Vehículos vendidos visibles · Ocultar",
+  "formVehicleDefault": "Vehículo predeterminado",
+  "formVehicleDefaultSub": "Marcado con una estrella y fijado arriba en el garaje. El acceso directo «Añadir repostaje» abre este vehículo.",
+  "garageDefaultVehicle": "Vehículo predeterminado",
+  "formFuelVehicle": "Vehículo"
 }

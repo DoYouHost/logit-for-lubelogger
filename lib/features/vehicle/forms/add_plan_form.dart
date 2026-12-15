@@ -61,6 +61,10 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
 
   bool get _isEditing => widget.existing != null;
 
+  /// The vehicle the record goes to: the one the form opened for, unless a
+  /// new record switches it with the vehicle select.
+  late int _vehicleId = widget.vehicleId;
+
   /// A finished plan can be read and deleted, but not written back: every value
   /// the API accepts would demote it. The whole form goes read-only rather than
   /// letting a save look like it worked.
@@ -102,6 +106,10 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
     super.dispose();
   }
 
+  void _changeVehicle(int id) => setState(() {
+    _vehicleId = id;
+  });
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -118,6 +126,12 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
       error: _error,
       notice: _readOnly ? _DoneNotice(message: l10n.planDoneReadOnly) : null,
       fields: [
+        if (!_isEditing)
+          VehicleSelectField(
+            vehicleId: _vehicleId,
+            enabled: !_submitting,
+            onChanged: _changeVehicle,
+          ),
         TextFormField(
           controller: _description,
           enabled: _enabled,
@@ -232,7 +246,7 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
     try {
       if (existing == null) {
         await repo.addPlanRecord(
-          vehicleId: widget.vehicleId,
+          vehicleId: _vehicleId,
           description: _description.text.trim(),
           cost: parseUserDecimal(_cost.text)!,
           type: _type,
@@ -255,8 +269,8 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
           extraFields: _extraFields,
         );
       }
-      ref.invalidate(planRecordsProvider(widget.vehicleId));
-      ref.invalidate(vehicleInfoProvider(widget.vehicleId));
+      ref.invalidate(planRecordsProvider(_vehicleId));
+      ref.invalidate(vehicleInfoProvider(_vehicleId));
       if (!mounted) return;
       Navigator.pop(context, true);
       messenger.showSnackBar(
@@ -297,8 +311,8 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
       await ref
           .read(vehiclesRepositoryProvider)
           .deletePlanRecord(widget.existing!.id);
-      ref.invalidate(planRecordsProvider(widget.vehicleId));
-      ref.invalidate(vehicleInfoProvider(widget.vehicleId));
+      ref.invalidate(planRecordsProvider(_vehicleId));
+      ref.invalidate(vehicleInfoProvider(_vehicleId));
       if (!mounted) return;
       Navigator.pop(context, true);
       messenger.showSnackBar(SnackBar(content: Text(l10n.recordDeleted)));

@@ -72,6 +72,7 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
   late _FuelType _fuelType;
   late bool _useHours;
   late bool _odometerOptional;
+  late bool _isDefault;
   List<ExtraField> _extraFields = const [];
   bool _submitting = false;
   String? _error;
@@ -85,6 +86,7 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
     _fuelType = e == null ? _FuelType.gasoline : _FuelType.of(e);
     _useHours = e?.useHours ?? false;
     _odometerOptional = e?.odometerOptional ?? false;
+    _isDefault = e != null && ref.read(defaultVehicleIdProvider) == e.id;
     if (e != null) {
       if (e.year > 0) _year.text = '${e.year}';
       _make.text = e.make;
@@ -203,6 +205,17 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
               ? null
               : (v) => setState(() => _odometerOptional = v),
         ),
+        // Only for an existing vehicle: a new one has no id to remember yet.
+        if (_isEditing)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.formVehicleDefault),
+            subtitle: Text(l10n.formVehicleDefaultSub),
+            value: _isDefault,
+            onChanged: _submitting
+                ? null
+                : (v) => setState(() => _isDefault = v),
+          ),
         const SizedBox(height: DashSpace.sm),
         TextFormField(
           controller: _tags,
@@ -300,6 +313,9 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
     });
     try {
       await ref.read(vehiclesRepositoryProvider).deleteVehicle(existing.id);
+      if (ref.read(defaultVehicleIdProvider) == existing.id) {
+        await ref.read(defaultVehicleIdProvider.notifier).set(null);
+      }
       ref.invalidate(garageProvider);
       ref.invalidate(vehicleInfoProvider(existing.id));
       if (!mounted) return;
@@ -317,6 +333,17 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
         _submitting = false;
         _error = l10n.vehicleDeleteError;
       });
+    }
+  }
+
+  /// Marks or unmarks [id] as the default; unmarking leaves another vehicle's
+  /// mark alone.
+  Future<void> _saveDefault(int id) async {
+    final current = ref.read(defaultVehicleIdProvider);
+    if (_isDefault && current != id) {
+      await ref.read(defaultVehicleIdProvider.notifier).set(id);
+    } else if (!_isDefault && current == id) {
+      await ref.read(defaultVehicleIdProvider.notifier).set(null);
     }
   }
 
@@ -361,6 +388,7 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
           extraFields: _extraFields,
         );
         resultId = existing.id;
+        await _saveDefault(existing.id);
         ref.invalidate(vehicleInfoProvider(existing.id));
       }
       ref.invalidate(garageProvider);

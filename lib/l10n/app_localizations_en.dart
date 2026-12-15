@@ -1089,4 +1089,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get garageSoldShown => 'Sold vehicles shown · Hide';
+
+  @override
+  String get formVehicleDefault => 'Default vehicle';
+
+  @override
+  String get formVehicleDefaultSub =>
+      'Starred and pinned first in the garage. The Add fuel shortcut opens this vehicle.';
+
+  @override
+  String get garageDefaultVehicle => 'Default vehicle';
+
+  @override
+  String get formFuelVehicle => 'Vehicle';
 }

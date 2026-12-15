@@ -1957,6 +1957,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sold vehicles shown · Hide'**
   String get garageSoldShown;
+
+  /// No description provided for @formVehicleDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default vehicle'**
+  String get formVehicleDefault;
+
+  /// No description provided for @formVehicleDefaultSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred and pinned first in the garage. The Add fuel shortcut opens this vehicle.'**
+  String get formVehicleDefaultSub;
+
+  /// No description provided for @garageDefaultVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default vehicle'**
+  String get garageDefaultVehicle;
+
+  /// No description provided for @formFuelVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get formFuelVehicle;
 }
 
 class _AppLocalizationsDelegate

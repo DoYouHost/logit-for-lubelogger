@@ -335,5 +335,9 @@
   "settingsHideSoldNote": "Blendet Fahrzeuge mit Verkaufsdatum aus. Die Einstellung von LubeLogger selbst lässt sich nicht über die API lesen, deshalb wird diese auf diesem Telefon gespeichert.",
   "garageSoldBadge": "VERKAUFT {date}",
   "garageSoldHidden": "{count, plural, one{{count} verkauftes Fahrzeug ausgeblendet · Anzeigen} other{{count} verkaufte Fahrzeuge ausgeblendet · Anzeigen}}",
-  "garageSoldShown": "Verkaufte Fahrzeuge werden angezeigt · Ausblenden"
+  "garageSoldShown": "Verkaufte Fahrzeuge werden angezeigt · Ausblenden",
+  "formVehicleDefault": "Standardfahrzeug",
+  "formVehicleDefaultSub": "Mit Stern markiert und oben in der Garage angepinnt. Die Verknüpfung „Tanken erfassen“ öffnet dieses Fahrzeug.",
+  "garageDefaultVehicle": "Standardfahrzeug",
+  "formFuelVehicle": "Fahrzeug"
 }

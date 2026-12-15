@@ -1104,4 +1104,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get garageSoldShown => 'Véhicules vendus affichés · Masquer';
+
+  @override
+  String get formVehicleDefault => 'Véhicule par défaut';
+
+  @override
+  String get formVehicleDefaultSub =>
+      'Marqué d’une étoile et épinglé en haut du garage. Le raccourci « Ajouter un plein » ouvre ce véhicule.';
+
+  @override
+  String get garageDefaultVehicle => 'Véhicule par défaut';
+
+  @override
+  String get formFuelVehicle => 'Véhicule';
 }

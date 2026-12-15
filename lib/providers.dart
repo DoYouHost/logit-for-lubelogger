@@ -372,6 +372,24 @@ class HideSoldVehiclesNotifier extends Notifier<bool> {
   }
 }
 
+/// The vehicle marked as default (starred in the garage, opened by the Add
+/// fuel shortcut), or null. A stale id is harmless: consumers look it up in the
+/// garage and ignore it when it is gone.
+final defaultVehicleIdProvider =
+    NotifierProvider<DefaultVehicleIdNotifier, int?>(
+      DefaultVehicleIdNotifier.new,
+    );
+
+class DefaultVehicleIdNotifier extends Notifier<int?> {
+  @override
+  int? build() => ref.watch(settingsRepositoryProvider).loadDefaultVehicleId();
+
+  Future<void> set(int? id) async {
+    await ref.read(settingsRepositoryProvider).saveDefaultVehicleId(id);
+    state = id;
+  }
+}
+
 /// Bytes the offline copy occupies, for the Settings row that offers to drop it.
 final cacheSizeProvider = FutureProvider<int>(
   (ref) => ref.watch(apiClientProvider).cache.sizeInBytes(),

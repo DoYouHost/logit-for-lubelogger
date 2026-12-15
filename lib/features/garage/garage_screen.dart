@@ -74,6 +74,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
     final currency = ref.watch(currencySymbolProvider);
     final units = ref.watch(unitsSettingsProvider);
     final hideSold = ref.watch(hideSoldVehiclesProvider);
+    final defaultId = ref.watch(defaultVehicleIdProvider);
 
     // One surface for the screen: every control inside it that does not name
     // itself reports as `garage`, and the error and empty views know where they
@@ -123,12 +124,20 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
                 }
                 final soldCount = all.where((i) => i.vehicle.isSold).length;
                 final filtering = hideSold && !_showSoldOnce;
-                final vehicles = filtering
+                final shown = filtering
                     ? [
                         for (final i in all)
                           if (!i.vehicle.isSold) i,
                       ]
                     : all;
+                // The default vehicle is pinned first; the rest keep the
+                // server's order.
+                final vehicles = [
+                  for (final i in shown)
+                    if (i.vehicle.id == defaultId) i,
+                  for (final i in shown)
+                    if (i.vehicle.id != defaultId) i,
+                ];
                 // Only offered when the setting is what hides them; with it off
                 // the sold ones are already in the list.
                 final showToggle = hideSold && soldCount > 0;
@@ -203,6 +212,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
                                       apiKey: apiKey,
                                       currencySymbol: currency,
                                       units: units,
+                                      isDefault: info.vehicle.id == defaultId,
                                       onTap: () => context.push(
                                         '/vehicle/${info.vehicle.id}',
                                       ),

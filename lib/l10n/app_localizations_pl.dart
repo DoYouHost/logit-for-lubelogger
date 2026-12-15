@@ -1109,4 +1109,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get garageSoldShown => 'Sprzedane pojazdy widoczne · Ukryj';
+
+  @override
+  String get formVehicleDefault => 'Pojazd domyślny';
+
+  @override
+  String get formVehicleDefaultSub =>
+      'Oznaczony gwiazdką i przypięty na górze garażu. Skrót „Dodaj tankowanie” otwiera ten pojazd.';
+
+  @override
+  String get garageDefaultVehicle => 'Pojazd domyślny';
+
+  @override
+  String get formFuelVehicle => 'Pojazd';
 }

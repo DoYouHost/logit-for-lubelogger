@@ -1106,4 +1106,17 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get garageSoldShown =>
       'Verkaufte Fahrzeuge werden angezeigt · Ausblenden';
+
+  @override
+  String get formVehicleDefault => 'Standardfahrzeug';
+
+  @override
+  String get formVehicleDefaultSub =>
+      'Mit Stern markiert und oben in der Garage angepinnt. Die Verknüpfung „Tanken erfassen“ öffnet dieses Fahrzeug.';
+
+  @override
+  String get garageDefaultVehicle => 'Standardfahrzeug';
+
+  @override
+  String get formFuelVehicle => 'Fahrzeug';
 }

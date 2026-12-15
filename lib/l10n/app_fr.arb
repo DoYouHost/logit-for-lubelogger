@@ -335,5 +335,9 @@
   "settingsHideSoldNote": "Masque les véhicules qui ont une date de vente. Le réglage propre à LubeLogger n’est pas lisible via l’API ; celui-ci est donc conservé sur ce téléphone.",
   "garageSoldBadge": "VENDU {date}",
   "garageSoldHidden": "{count, plural, one{{count} véhicule vendu masqué · Afficher} other{{count} véhicules vendus masqués · Afficher}}",
-  "garageSoldShown": "Véhicules vendus affichés · Masquer"
+  "garageSoldShown": "Véhicules vendus affichés · Masquer",
+  "formVehicleDefault": "Véhicule par défaut",
+  "formVehicleDefaultSub": "Marqué d’une étoile et épinglé en haut du garage. Le raccourci « Ajouter un plein » ouvre ce véhicule.",
+  "garageDefaultVehicle": "Véhicule par défaut",
+  "formFuelVehicle": "Véhicule"
 }

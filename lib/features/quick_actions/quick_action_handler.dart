@@ -122,9 +122,17 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
         return;
       }
 
+      // The default vehicle skips the picker for fuel; the fuel form can still
+      // switch vehicle.
+      final defaultId = ref.read(defaultVehicleIdProvider);
+      final useDefault =
+          action == QuickActionsService.addFuel &&
+          vehicles.any((v) => v.vehicle.id == defaultId);
       final int? vehicleId;
       if (vehicles.length == 1) {
         vehicleId = vehicles.first.vehicle.id;
+      } else if (useDefault) {
+        vehicleId = defaultId;
       } else {
         final pickerCtx = rootNavigatorKey.currentContext;
         if (pickerCtx == null || !pickerCtx.mounted) return;

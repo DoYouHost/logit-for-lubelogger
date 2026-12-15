@@ -75,6 +75,10 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
   /// next key walks straight through it, and the calculated field last.
   late final List<TextEditingController> _order;
 
+  /// The vehicle the record goes to. Starts as the one the form was opened for;
+  /// a new record can switch it with the vehicle select.
+  late int _vehicleId = widget.vehicleId;
+
   bool get _isEditing => widget.existing != null;
 
   @override
@@ -165,7 +169,7 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = DashTokens.of(context);
-    final units = ref.watch(vehicleUnitsProvider(widget.vehicleId));
+    final units = ref.watch(vehicleUnitsProvider(_vehicleId));
 
     return RecordFormScaffold(
       formKey: _formKey,
@@ -177,6 +181,12 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
       onDelete: _isEditing ? _confirmDelete : null,
       error: _error,
       fields: [
+        if (!_isEditing)
+          VehicleSelectField(
+            vehicleId: _vehicleId,
+            enabled: !_submitting,
+            onChanged: _changeVehicle,
+          ),
         DateField(
           text: units.formatDate(_date),
           onPick: _submitting ? null : _pickDate,
@@ -250,6 +260,11 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
       ],
     );
   }
+
+  void _changeVehicle(int id) => setState(() {
+    _vehicleId = id;
+    _odometer.clear();
+  });
 
   Widget _linkedField(
     TextEditingController field,
@@ -345,13 +360,13 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
     });
     final repo = ref.read(vehiclesRepositoryProvider);
     final odometer = ref
-        .read(vehicleUnitsProvider(widget.vehicleId))
+        .read(vehicleUnitsProvider(_vehicleId))
         .toStoredDistance(parseUserDecimal(_odometer.text)!.toDouble());
     final existing = widget.existing;
     try {
       if (existing == null) {
         await repo.addGasRecord(
-          vehicleId: widget.vehicleId,
+          vehicleId: _vehicleId,
           date: _date,
           odometer: odometer,
           fuelConsumed: parseUserDecimal(_fuel.text)!,
@@ -367,7 +382,7 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
         );
       } else {
         await repo.updateGasRecord(
-          vehicleId: widget.vehicleId,
+          vehicleId: _vehicleId,
           id: existing.id,
           date: _date,
           odometer: odometer,
@@ -447,8 +462,8 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
   /// The fuel statistics and the monthly breakdown watch the log, so dropping it
   /// is enough for them.
   void _invalidateFuelProviders() {
-    ref.invalidate(gasRecordsProvider(widget.vehicleId));
-    ref.invalidate(vehicleInfoProvider(widget.vehicleId));
+    ref.invalidate(gasRecordsProvider(_vehicleId));
+    ref.invalidate(vehicleInfoProvider(_vehicleId));
   }
 }
 

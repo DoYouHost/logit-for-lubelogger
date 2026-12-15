@@ -573,5 +573,9 @@
   "@garageSoldHidden": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "garageSoldShown": "Sold vehicles shown · Hide"
+  "garageSoldShown": "Sold vehicles shown · Hide",
+  "formVehicleDefault": "Default vehicle",
+  "formVehicleDefaultSub": "Starred and pinned first in the garage. The Add fuel shortcut opens this vehicle.",
+  "garageDefaultVehicle": "Default vehicle",
+  "formFuelVehicle": "Vehicle"
 }

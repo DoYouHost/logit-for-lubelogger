@@ -20,6 +20,7 @@ class VehicleCard extends StatelessWidget {
     required this.apiKey,
     required this.currencySymbol,
     required this.units,
+    this.isDefault = false,
     this.onTap,
   });
 
@@ -28,6 +29,9 @@ class VehicleCard extends StatelessWidget {
   final String? apiKey;
   final String currencySymbol;
   final UnitsSettings units;
+
+  /// The default vehicle gets a star on its photo.
+  final bool isDefault;
   final VoidCallback? onTap;
 
   static const double _photoHeight = 210;
@@ -125,6 +129,24 @@ class VehicleCard extends StatelessWidget {
           ],
         ),
       ),
+      if (isDefault)
+        Positioned(
+          top: 12,
+          right: 12,
+          child: Semantics(
+            label: AppLocalizations.of(context).garageDefaultVehicle,
+            child: ExcludeSemantics(
+              child: Container(
+                padding: const EdgeInsets.all(DashSpace.sm),
+                decoration: const BoxDecoration(
+                  color: Color(0xCC000000),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.star_rounded, size: 18, color: t.accentGold),
+              ),
+            ),
+          ),
+        ),
       if (info.vehicle.isSold)
         Positioned(
           left: 12,

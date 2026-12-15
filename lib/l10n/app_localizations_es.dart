@@ -1106,4 +1106,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get garageSoldShown => 'Vehículos vendidos visibles · Ocultar';
+
+  @override
+  String get formVehicleDefault => 'Vehículo predeterminado';
+
+  @override
+  String get formVehicleDefaultSub =>
+      'Marcado con una estrella y fijado arriba en el garaje. El acceso directo «Añadir repostaje» abre este vehículo.';
+
+  @override
+  String get garageDefaultVehicle => 'Vehículo predeterminado';
+
+  @override
+  String get formFuelVehicle => 'Vehículo';
 }

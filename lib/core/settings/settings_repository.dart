@@ -23,6 +23,7 @@ class SettingsRepository {
   static const _chartRangeKey = 'chart_default_range';
   static const _fuelEntryModeKey = 'fuel_entry_mode';
   static const _hideSoldKey = 'hide_sold_vehicles';
+  static const _defaultVehicleKey = 'default_vehicle_id';
 
   final SharedPreferences _prefs;
 
@@ -158,6 +159,17 @@ class SettingsRepository {
   Future<void> saveHideSoldVehicles(bool hide) {
     _logChange('hide_sold', hide);
     return _prefs.setBool(_hideSoldKey, hide);
+  }
+
+  /// The vehicle the garage stars and the Add fuel shortcut opens, or null.
+  /// Kept on this phone: the server has no such notion.
+  int? loadDefaultVehicleId() => _prefs.getInt(_defaultVehicleKey);
+
+  Future<void> saveDefaultVehicleId(int? id) {
+    _logChange('default_vehicle', id != null);
+    return id == null
+        ? _prefs.remove(_defaultVehicleKey)
+        : _prefs.setInt(_defaultVehicleKey, id);
   }
 
   /// The diagnostic recording in progress, over the preferences key both
