@@ -85,8 +85,8 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
                   ]),
                 ),
               ).tagged('news.mark_all_read'),
-            // The way to switch the channel off from where it shows; the same
-            // switch as in Settings.
+            // The one switch of the channel: Settings has none, so it is turned
+            // off, and back on, from the inbox.
             PopupMenuButton<bool>(
               onSelected: (on) =>
                   unawaited(ref.read(newsEnabledProvider.notifier).set(on)),

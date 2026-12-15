@@ -19,8 +19,8 @@ import 'news_harness.dart';
 
 final en = AppLocalizationsEn();
 
-/// Where the news shows: a dot on the garage's settings button, the switch and
-/// the row in Settings, and the inbox itself.
+/// Where the news shows: a dot on the garage's news icon, the inbox itself, and
+/// the switch in its overflow menu.
 void main() {
   late HybridSigningKey key;
   late List<Uri> requests;
