@@ -70,8 +70,10 @@ Parsing is defensive — unknown fields are ignored and missing ones don't crash
 
 ## Privacy
 
-Logit has **no advertising and no cloud service**, and anonymous usage
-statistics are **off until you agree** ([what is sent](docs/usage-stats.md)). Your API
+Logit has **no advertising and no cloud service**. It reads the developer's
+announcements from `news.doyouhost.dev` (on by default, one switch in Settings turns it off,
+[details](docs/news-feed.md)), and anonymous usage statistics are **off until you agree**
+([what is sent](docs/usage-stats.md)). Your API
 key is stored in encrypted, Android Keystore-backed storage (`flutter_secure_storage`)
 and is only ever sent to the server you configure.
 

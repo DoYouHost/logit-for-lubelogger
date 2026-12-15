@@ -42,6 +42,9 @@ known_words = [
   "Logit",
   # The statistics software the usage screen names outright.
   "Aptabase",
+  # The news channel is named as its host spells it: "DoYouHost news",
+  # "news.doyouhost.dev".
+  "DoYouHost", "doyouhost", "news", "dev",
   # The chart range's short labels: "1 mo", "1 yr".
   "mo", "yr",
   # English the Polish copy quotes verbatim: "Licencje open source".

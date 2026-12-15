@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/usage/usage_providers.dart' show usageReporterProvider;
 import 'features/garage/garage_screen.dart';
+import 'features/news/news_screens.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/setup/setup_screen.dart';
 import 'features/vehicle/vehicle_screen.dart';
@@ -52,6 +53,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      // The DoYouHost news: the inbox, a post of it, and a video of the post.
+      GoRoute(path: newsRoute, builder: (_, _) => const NewsScreen()),
+      GoRoute(
+        path: '$newsRoute/:id',
+        builder: (_, state) =>
+            NewsPostScreen(id: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: '$newsRoute/:id/video',
+        builder: (_, state) => NewsVideoScreen(
+          id: state.pathParameters['id'] ?? '',
+          path: state.uri.queryParameters['path'] ?? '',
+        ),
+      ),
       GoRoute(path: bugReportRoute, builder: (_, _) => const BugReportScreen()),
     ],
   );

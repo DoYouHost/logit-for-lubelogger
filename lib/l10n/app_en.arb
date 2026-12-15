@@ -604,5 +604,32 @@
   "usageNotSentSecrets": "Server address, API keys and files",
   "usageNotSentDevice": "Phone model",
   "usageSentServer": "Version of your LubeLogger server, numbers only",
-  "usageServerNote": "Counted with Aptabase, open-source software, on the developer's own server."
+  "usageServerNote": "Counted with Aptabase, open-source software, on the developer's own server.",
+  "newsTitle": "DoYouHost news",
+  "newsDesc": "Announcements about the app, fetched from news.doyouhost.dev. Off: the app does not contact that server.",
+  "newsTurnOff": "Turn off DoYouHost news",
+  "newsOffNote": "DoYouHost news is off.",
+  "newsTurnOn": "Turn on",
+  "newsLoadFailed": "Could not load this post",
+  "newsVideoFailed": "Could not download the video",
+  "newsDownloading": "{received} of {total}",
+  "@newsDownloading": {
+    "placeholders": { "received": { "type": "String" }, "total": { "type": "String" } }
+  },
+  "newsPostGone": "This post is no longer available.",
+  "newsNew": "New",
+  "newsLevelImportant": "Important",
+  "newsLevelCritical": "Critical",
+  "newsReadMore": "Read more",
+  "newsEmpty": "No announcements right now.",
+  "newsEarlier": "Earlier ({count})",
+  "@newsEarlier": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "newsMarkAllRead": "Mark all as read",
+  "newsSwitchTitle": "Show DoYouHost news",
+  "newsOpen": "{count, plural, =0{Read the news} =1{Read the news (1 new)} other{Read the news ({count} new)}}",
+  "@newsOpen": {
+    "placeholders": { "count": { "type": "int" } }
+  }
 }

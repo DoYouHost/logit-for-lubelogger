@@ -15,6 +15,8 @@ import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../common/vehicle_tab_ui.dart';
+import '../news/news_providers.dart';
+import '../news/news_screens.dart';
 import '../usage/usage_details_screen.dart';
 import '../dashboard/widgets/chart_range_sheet.dart';
 
@@ -294,6 +296,26 @@ class SettingsScreen extends ConsumerWidget {
                         ).tagged('settings.clearCache'),
                       ],
                     ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: DashSpace.lg),
+              _Section(
+                id: 'news',
+                title: l10n.newsTitle,
+                footnote: l10n.newsDesc,
+                children: [
+                  _ToggleRow(
+                    id: 'settings.news',
+                    icon: Icons.campaign_outlined,
+                    label: l10n.newsSwitchTitle,
+                    value: ref.watch(newsEnabledProvider),
+                    onChanged: ref.read(newsEnabledProvider.notifier).set,
+                  ),
+                  _LinkRow(
+                    id: 'settings.newsOpen',
+                    label: l10n.newsOpen(ref.watch(newsUnreadCountProvider)),
+                    onTap: () => context.push(newsRoute),
                   ),
                 ],
               ),

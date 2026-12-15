@@ -25,6 +25,8 @@ class SettingsRepository {
   static const _hideSoldKey = 'hide_sold_vehicles';
   static const _defaultVehicleKey = 'default_vehicle_id';
   static const _usageStatsKey = 'usage_stats';
+  static const _newsEnabledKey = 'news_enabled';
+  static const _newsReadKey = 'news_read_ids';
 
   final SharedPreferences _prefs;
 
@@ -179,6 +181,23 @@ class SettingsRepository {
 
   Future<void> saveUsageStats(String json) =>
       _prefs.setString(_usageStatsKey, json);
+
+  /// Whether the app may ask the DoYouHost news host for its feed. On by default,
+  /// as in bambuddy-mobile; off means no request to that host at all.
+  bool loadNewsEnabled() => _prefs.getBool(_newsEnabledKey) ?? true;
+
+  Future<void> saveNewsEnabled(bool on) {
+    _logChange('news_enabled', on);
+    return _prefs.setBool(_newsEnabledKey, on);
+  }
+
+  /// The ids of the news posts the user has opened.
+  Set<String> loadNewsRead() => {
+    ..._prefs.getStringList(_newsReadKey) ?? const <String>[],
+  };
+
+  Future<void> saveNewsRead(Set<String> ids) =>
+      _prefs.setStringList(_newsReadKey, ids.toList()..sort());
 
   /// The diagnostic recording in progress, over the preferences key both
   /// applications shipped. Written by the UI isolate and read by the

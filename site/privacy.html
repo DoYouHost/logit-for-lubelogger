@@ -33,26 +33,50 @@
         <p>This policy explains what data the app handles. In short: the app has
         <strong>no advertising and no account you create with the developer</strong>, and everything
         it does while you use it stays between your device and the LubeLogger server address that
-        <strong>you</strong> configure, with two exceptions.</p>
+        <strong>you</strong> configure, with three exceptions.</p>
 
-        <p>The first is <strong>anonymous usage statistics</strong>, which are <strong>off until you
+        <p>The first is <strong>DoYouHost news</strong>: announcements about the app itself,
+        published by the developer. The app asks a server of the developer's
+        (<code>news.doyouhost.dev</code>) for a small signed file when you open it, the text and
+        pictures of a post only when you open that post (the small picture on a card in the list is
+        fetched when the list shows it), and a video only when you tap it. It sends no identifier,
+        no account and nothing from your phone or your vehicles. It is <strong>on by default and you
+        can switch it off</strong> in Settings or from the menu of the news screen; when it is off,
+        the app never contacts that server. See
+        <a href="#who-the-app-talks-to">Who the app talks to</a>.</p>
+
+        <p>The second is <strong>anonymous usage statistics</strong>, which are <strong>off until you
         agree</strong>. The app asks once, and you can change the answer at any time in
         Settings → Usage statistics. Once you have agreed, it sends the developer's own statistics
         server, once a day, a list of which screens, buttons and changes you used — with no count,
         no time, no names of your vehicles or records, and no identifier that stays on your device.
         See <a href="#anonymous-usage-statistics">Anonymous usage statistics</a>.</p>
 
-        <p>The second, and only you can trigger it: if you decide to send a report from inside the
+        <p>The third, and only you can trigger it: if you decide to send a report from inside the
         app, what you write is published as a <strong>public issue on GitHub</strong>. Nothing is
         sent unless you choose that, and the whole path is described under
         <a href="#sending-a-report">Sending a report</a>.</p>
 
-        <h2>Who the app talks to</h2>
+        <h2 id="who-the-app-talks-to">Who the app talks to</h2>
         <ul>
           <li><strong>Your LubeLogger server</strong> — the self-hosted address you enter during
-          setup. While you use the app, this is the only server it talks to, apart from the usage
-          statistics if you have agreed to them. There is no cloud backend and no advertising SDK,
+          setup. While you use the app, this is the only server it talks to, apart from the DoYouHost
+          news and, if you have agreed to them, the usage statistics. There is no cloud backend and no advertising SDK,
           and the only statistics are the ones you opt in to.</li>
+          <li><strong>DoYouHost news (<code>news.doyouhost.dev</code>)</strong> — a storage bucket
+          and cache on Cloudflare operated by the developer, from which the app reads announcements
+          about itself. The app makes ordinary HTTPS requests for files, naming itself only as
+          <code>lubelogger-mobile</code> (no version, no device, no identifier), when the garage is
+          on screen or you return to the app, and when you pull the news list down. The server
+          necessarily sees your <strong>IP address</strong>, the time and which file was asked for,
+          as any server does; Cloudflare processes that connection metadata in delivering and
+          protecting the request. The developer keeps no list of who reads what, and there are no
+          accounts. What comes back is checked against the developer's signing keys before it is
+          shown, is displayed as a page that cannot run a script or load anything from the network,
+          and a link in it opens in your browser only for <code>github.com</code>,
+          <code>lubelogger.com</code>, <code>play.google.com</code> and <code>doyouhost.dev</code>.
+          Switch it off in Settings → DoYouHost news, or from the menu of the news screen, and the
+          app does not contact this server at all. A demo has no news.</li>
           <li><strong>The usage statistics server</strong> — contacted <strong>only if you have
           agreed</strong> to usage statistics, and then at most about once a day (and when the app
           returns to the foreground with something waiting). It is an instance of the open-source
@@ -79,6 +103,9 @@
           the first time you open the report form. It is not a device identifier and is not derived
           from one; its only job is to pace reports, so that whoever keeps sending them waits longer
           each time. Reinstalling the app replaces it.</li>
+          <li><strong>DoYouHost news</strong>, in local app storage: the last announcements file the
+          app accepted, the list of posts you have opened, and the videos you played, which sit in
+          the app's cache until the system or you clear it.</li>
           <li><strong>Your answer about usage statistics</strong>, and, once you have agreed, the
           days whose lists have not been sent yet (described below). The statistics library keeps a
           list it is about to send in the same local storage until the server has it.</li>
@@ -89,8 +116,8 @@
 
         <h2>Permissions and why they are used</h2>
         <ul>
-          <li><strong>Internet</strong> — to reach the LubeLogger server you configure, the usage
-          statistics server if you have agreed to it, and the report relay if you choose to send a
+          <li><strong>Internet</strong> — to reach the LubeLogger server you configure, the DoYouHost
+          news server, the usage statistics server if you have agreed to it, and the report relay if you choose to send a
           report.</li>
           <li><strong>Notifications</strong> — used only if you opt in to reminder notifications, so
           the app can alert you when a maintenance reminder is due or overdue.</li>

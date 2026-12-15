@@ -1206,4 +1206,72 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get usageServerNote =>
       'Gezählt mit Aptabase, Open-Source-Software, auf dem eigenen Server des Entwicklers.';
+
+  @override
+  String get newsTitle => 'DoYouHost news';
+
+  @override
+  String get newsDesc =>
+      'Ankündigungen zur App, die von news.doyouhost.dev geladen werden. Aus: Die App kontaktiert diesen Server nicht.';
+
+  @override
+  String get newsTurnOff => 'DoYouHost news ausschalten';
+
+  @override
+  String get newsOffNote => 'DoYouHost news ist aus.';
+
+  @override
+  String get newsTurnOn => 'Einschalten';
+
+  @override
+  String get newsLoadFailed => 'Dieser Beitrag konnte nicht geladen werden';
+
+  @override
+  String get newsVideoFailed => 'Das Video konnte nicht heruntergeladen werden';
+
+  @override
+  String newsDownloading(String received, String total) {
+    return '$received von $total';
+  }
+
+  @override
+  String get newsPostGone => 'Dieser Beitrag ist nicht mehr verfügbar.';
+
+  @override
+  String get newsNew => 'Neu';
+
+  @override
+  String get newsLevelImportant => 'Wichtig';
+
+  @override
+  String get newsLevelCritical => 'Kritisch';
+
+  @override
+  String get newsReadMore => 'Mehr erfahren';
+
+  @override
+  String get newsEmpty => 'Derzeit keine Ankündigungen.';
+
+  @override
+  String newsEarlier(int count) {
+    return 'Frühere ($count)';
+  }
+
+  @override
+  String get newsMarkAllRead => 'Alle als gelesen markieren';
+
+  @override
+  String get newsSwitchTitle => 'DoYouHost news anzeigen';
+
+  @override
+  String newsOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nachrichten lesen ($count neu)',
+      one: 'Nachrichten lesen (1 neu)',
+      zero: 'Nachrichten lesen',
+    );
+    return '$_temp0';
+  }
 }

@@ -10,6 +10,7 @@ import '../../core/models/vehicle.dart';
 import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
+import '../news/news_providers.dart';
 import '../sync/sync_sheet.dart';
 import '../usage/usage_prompt.dart';
 import 'add_vehicle_form.dart';
@@ -109,11 +110,19 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
                 icon: const Icon(Icons.feedback_outlined),
                 onPressed: _openFeedback,
               ).tagged('garage.feedback'),
-              IconButton(
-                tooltip: l10n.settingsTitle,
-                icon: const Icon(Icons.settings_outlined),
-                onPressed: _openSettings,
-              ).tagged('garage.settings'),
+              // A dot while a DoYouHost news post is unread: the inbox is one tap
+              // further in, under Settings.
+              Badge(
+                isLabelVisible: ref.watch(newsUnreadCountProvider) > 0,
+                smallSize: 8,
+                backgroundColor: DashTokens.of(context).dangerInk,
+                alignment: const AlignmentDirectional(0.6, -0.5),
+                child: IconButton(
+                  tooltip: l10n.settingsTitle,
+                  icon: const Icon(Icons.settings_outlined),
+                  onPressed: _openSettings,
+                ).tagged('garage.settings'),
+              ),
             ],
           ),
           body: RefreshIndicator(

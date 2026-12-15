@@ -2143,6 +2143,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Counted with Aptabase, open-source software, on the developer\'s own server.'**
   String get usageServerNote;
+
+  /// No description provided for @newsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'DoYouHost news'**
+  String get newsTitle;
+
+  /// No description provided for @newsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements about the app, fetched from news.doyouhost.dev. Off: the app does not contact that server.'**
+  String get newsDesc;
+
+  /// No description provided for @newsTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off DoYouHost news'**
+  String get newsTurnOff;
+
+  /// No description provided for @newsOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'DoYouHost news is off.'**
+  String get newsOffNote;
+
+  /// No description provided for @newsTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get newsTurnOn;
+
+  /// No description provided for @newsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this post'**
+  String get newsLoadFailed;
+
+  /// No description provided for @newsVideoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the video'**
+  String get newsVideoFailed;
+
+  /// No description provided for @newsDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total}'**
+  String newsDownloading(String received, String total);
+
+  /// No description provided for @newsPostGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This post is no longer available.'**
+  String get newsPostGone;
+
+  /// No description provided for @newsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newsNew;
+
+  /// No description provided for @newsLevelImportant.
+  ///
+  /// In en, this message translates to:
+  /// **'Important'**
+  String get newsLevelImportant;
+
+  /// No description provided for @newsLevelCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get newsLevelCritical;
+
+  /// No description provided for @newsReadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get newsReadMore;
+
+  /// No description provided for @newsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No announcements right now.'**
+  String get newsEmpty;
+
+  /// No description provided for @newsEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier ({count})'**
+  String newsEarlier(int count);
+
+  /// No description provided for @newsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get newsMarkAllRead;
+
+  /// No description provided for @newsSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show DoYouHost news'**
+  String get newsSwitchTitle;
+
+  /// No description provided for @newsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Read the news} =1{Read the news (1 new)} other{Read the news ({count} new)}}'**
+  String newsOpen(int count);
 }
 
 class _AppLocalizationsDelegate
