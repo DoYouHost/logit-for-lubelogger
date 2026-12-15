@@ -96,9 +96,9 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
       final messenger = ScaffoldMessenger.of(initialCtx);
       final l10n = AppLocalizations.of(initialCtx);
 
-      final List<VehicleInfo> vehicles;
+      final List<VehicleInfo> all;
       try {
-        vehicles = await ref.read(garageProvider.future);
+        all = await ref.read(garageProvider.future);
       } catch (error) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.garageLoadError)));
         _log(
@@ -112,7 +112,7 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
         );
         return;
       }
-      if (vehicles.isEmpty) {
+      if (all.isEmpty) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.garageEmpty)));
         _log(
           'quick_action_dropped',
@@ -122,16 +122,24 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
         return;
       }
 
+      // The shortcuts offer what the garage shows. A garage of only sold
+      // vehicles falls back to all of them and then behaves as with hiding off
+      // (one vehicle opens directly, a default skips the picker), so the
+      // shortcut keeps working.
+      final shown = ref.read(hideSoldVehiclesProvider)
+          ? [
+              for (final v in all)
+                if (!v.vehicle.isSold) v,
+            ]
+          : all;
+      final vehicles = shown.isEmpty ? all : shown;
+
       // The default vehicle skips the picker for fuel; the fuel form can still
       // switch vehicle.
-      // A default the garage hides (sold, with hiding on) is not opened blindly.
       final defaultId = ref.read(defaultVehicleIdProvider);
-      final hideSold = ref.read(hideSoldVehiclesProvider);
       final useDefault =
           action == QuickActionsService.addFuel &&
-          vehicles.any(
-            (v) => v.vehicle.id == defaultId && !(hideSold && v.vehicle.isSold),
-          );
+          vehicles.any((v) => v.vehicle.id == defaultId);
       final int? vehicleId;
       if (vehicles.length == 1) {
         vehicleId = vehicles.first.vehicle.id;

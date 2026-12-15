@@ -65,6 +65,8 @@ VehicleInfo _vehicle(int id, {String? soldDate}) => VehicleInfo.fromJson({
 /// (the Add fuel launcher shortcut).
 void main() {
   const units = VehicleUnits(UnitsSettings());
+  // Vehicle 2 counts engine hours, so a form shows which vehicle it opened for.
+  const hoursUnits = VehicleUnits(UnitsSettings(), useHours: true);
 
   group('launcher shortcuts', () {
     Future<void> pumpApp(
@@ -85,7 +87,9 @@ void main() {
             garageProvider.overrideWith(
               (ref) async => vehicles ?? [_vehicle(1), _vehicle(2)],
             ),
-            vehicleUnitsProvider.overrideWith((ref, id) => units),
+            vehicleUnitsProvider.overrideWith(
+              (ref, id) => id == 2 ? hoursUnits : units,
+            ),
             extraFieldTemplatesProvider.overrideWith((ref) async => null),
           ],
           child: const LubeLoggerApp(),
@@ -138,10 +142,11 @@ void main() {
     ) async {
       await pumpApp(
         tester,
-        prefs: {'default_vehicle_id': 2},
+        prefs: {'default_vehicle_id': 3},
         vehicles: [
           _vehicle(1),
-          _vehicle(2, soldDate: '2026-09-02'),
+          _vehicle(2),
+          _vehicle(3, soldDate: '2026-09-02'),
         ],
       );
       await tapShortcut(tester, QuickActionsService.addFuel);
@@ -164,6 +169,109 @@ void main() {
 
       expect(find.text(en.formFuelTitle), findsOneWidget);
       expect(find.text(en.quickActionSelectVehicle), findsNothing);
+    });
+
+    testWidgets('a single active vehicle is used without the picker', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        vehicles: [
+          _vehicle(1),
+          _vehicle(2, soldDate: '2026-09-02'),
+        ],
+      );
+      await tapShortcut(tester, QuickActionsService.addOdometer);
+
+      expect(find.text(en.quickActionSelectVehicle), findsNothing);
+      expect(find.text(en.formOdometerTitle), findsOneWidget);
+      expect(
+        find.widgetWithText(
+          TextFormField,
+          en.formOdometerLabel(units.distanceLabel),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a lone sold vehicle still opens directly', (tester) async {
+      await pumpApp(tester, vehicles: [_vehicle(1, soldDate: '2026-09-02')]);
+      await tapShortcut(tester, QuickActionsService.addOdometer);
+
+      expect(find.text(en.quickActionSelectVehicle), findsNothing);
+      expect(find.text(en.formOdometerTitle), findsOneWidget);
+    });
+
+    testWidgets('a sold default is opened when every vehicle is sold', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        prefs: {'default_vehicle_id': 2},
+        vehicles: [
+          _vehicle(1, soldDate: '2026-09-02'),
+          _vehicle(2, soldDate: '2026-09-03'),
+        ],
+      );
+      await tapShortcut(tester, QuickActionsService.addFuel);
+
+      expect(find.text(en.quickActionSelectVehicle), findsNothing);
+      expect(find.text(en.formFuelTitle), findsOneWidget);
+    });
+
+    testWidgets('the picker leaves sold vehicles out while hiding is on', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        vehicles: [
+          _vehicle(1),
+          _vehicle(2),
+          _vehicle(3, soldDate: '2026-09-02'),
+        ],
+      );
+      await tapShortcut(tester, QuickActionsService.addOdometer);
+
+      expect(find.text(en.quickActionSelectVehicle), findsOneWidget);
+      expect(find.text('2020 Make Model 1'), findsOneWidget);
+      expect(find.text('2020 Make Model 2'), findsOneWidget);
+      expect(find.text('2020 Make Model 3'), findsNothing);
+    });
+
+    testWidgets('the picker lists sold vehicles when hiding is off', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        prefs: {'hide_sold_vehicles': false},
+        vehicles: [
+          _vehicle(1),
+          _vehicle(2),
+          _vehicle(3, soldDate: '2026-09-02'),
+        ],
+      );
+      await tapShortcut(tester, QuickActionsService.addOdometer);
+
+      expect(find.text(en.quickActionSelectVehicle), findsOneWidget);
+      expect(find.text('2020 Make Model 1'), findsOneWidget);
+      expect(find.text('2020 Make Model 3'), findsOneWidget);
+    });
+
+    testWidgets('a garage of only sold vehicles still offers them', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        vehicles: [
+          _vehicle(1, soldDate: '2026-09-02'),
+          _vehicle(2, soldDate: '2026-09-03'),
+        ],
+      );
+      await tapShortcut(tester, QuickActionsService.addOdometer);
+
+      expect(find.text(en.quickActionSelectVehicle), findsOneWidget);
+      expect(find.text('2020 Make Model 1'), findsOneWidget);
+      expect(find.text('2020 Make Model 2'), findsOneWidget);
     });
 
     testWidgets('Add odometer keeps asking even with a default', (
