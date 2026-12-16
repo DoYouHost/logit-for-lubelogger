@@ -356,6 +356,12 @@ abstract class AppLocalizations {
   /// **'Reminders by Urgency'**
   String get chartRemindersByUrgency;
 
+  /// No description provided for @dashDragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a card and drag it to move it'**
+  String get dashDragHint;
+
   /// No description provided for @chartFuelMileage.
   ///
   /// In en, this message translates to:

@@ -48,6 +48,7 @@
   "chartExpensesByType": "Dépenses par type",
   "chartExpensesDistance": "Dépenses et distance",
   "chartRemindersByUrgency": "Rappels par urgence",
+  "dashDragHint": "Maintenez une carte et faites-la glisser pour la déplacer",
   "chartFuelMileage": "Consommation de carburant",
   "chartNoDataInRange": "Aucune donnée sur cette période",
   "chartNoReminders": "Aucun rappel",

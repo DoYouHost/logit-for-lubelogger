@@ -62,6 +62,7 @@
   "chartExpensesByType": "Expenses by Type",
   "chartExpensesDistance": "Expenses and Distance",
   "chartRemindersByUrgency": "Reminders by Urgency",
+  "dashDragHint": "Hold a card and drag it to move it",
   "chartFuelMileage": "Fuel Mileage",
   "chartNoDataInRange": "No data in this period",
   "chartNoReminders": "No reminders",

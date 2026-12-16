@@ -48,6 +48,7 @@
   "chartExpensesByType": "Ausgaben nach Art",
   "chartExpensesDistance": "Ausgaben und Strecke",
   "chartRemindersByUrgency": "Erinnerungen nach Dringlichkeit",
+  "dashDragHint": "Halte eine Karte gedrückt und ziehe sie, um sie zu verschieben",
   "chartFuelMileage": "Kraftstoffverbrauch",
   "chartNoDataInRange": "Keine Daten in diesem Zeitraum",
   "chartNoReminders": "Keine Erinnerungen",

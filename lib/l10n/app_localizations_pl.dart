@@ -144,6 +144,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get chartRemindersByUrgency => 'Przypomnienia wg pilności';
 
   @override
+  String get dashDragHint =>
+      'Przytrzymaj kartę i przeciągnij, aby ją przenieść';
+
+  @override
   String get chartFuelMileage => 'Spalanie';
 
   @override

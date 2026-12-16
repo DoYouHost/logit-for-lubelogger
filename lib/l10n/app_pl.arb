@@ -48,6 +48,7 @@
   "chartExpensesByType": "Wydatki wg typu",
   "chartExpensesDistance": "Wydatki i dystans",
   "chartRemindersByUrgency": "Przypomnienia wg pilności",
+  "dashDragHint": "Przytrzymaj kartę i przeciągnij, aby ją przenieść",
   "chartFuelMileage": "Spalanie",
   "chartNoDataInRange": "Brak danych w tym okresie",
   "chartRemindersTotal": "{count} łącznie",

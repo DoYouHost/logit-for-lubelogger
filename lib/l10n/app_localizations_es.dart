@@ -145,6 +145,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chartRemindersByUrgency => 'Recordatorios por urgencia';
 
   @override
+  String get dashDragHint =>
+      'Mantén pulsada una tarjeta y arrástrala para moverla';
+
+  @override
   String get chartFuelMileage => 'Consumo de combustible';
 
   @override

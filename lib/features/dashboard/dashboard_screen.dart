@@ -16,6 +16,7 @@ import '../../providers.dart';
 import 'widgets/chart_palette.dart';
 import 'widgets/chart_range_sheet.dart';
 import 'widgets/dashboard_charts.dart';
+import 'widgets/reorderable_card.dart';
 
 String _categoryLabel(ExpenseCategory category, AppLocalizations l10n) =>
     switch (category) {
@@ -134,11 +135,30 @@ class _DashboardBody extends ConsumerWidget {
     };
     final today = dateOnly(now);
 
+    final order = ref.watch(chartOrderProvider);
+    final orderCtl = ref.read(chartOrderProvider.notifier);
+    // Watched even with animations off, so switching them does not dispose it.
+    final hintPending = ref.watch(dragHintProvider);
+    final showDragHint =
+        hintPending && !MediaQuery.disableAnimationsOf(context);
+    void retireHint() => ref.read(dragHintProvider.notifier).done();
+
+    // A touch says nothing about a hint that could not play.
+    void endHint() {
+      if (showDragHint) retireHint();
+    }
+
+    // Whoever moves a card needs no hint, played or not.
+    void move(DashboardChart chart, int index) {
+      retireHint();
+      orderCtl.move(chart, index);
+    }
+
     // Charts flow two-up on wider (landscape) screens, single column on
-    // portrait phones. Off-screen ones are left unbuilt: a chart is expensive to
-    // lay out and paint, and on a phone at most two are ever in view.
-    final charts = <Widget>[
-      ChartCard(
+    // portrait phones, where off-screen ones are left unbuilt: a chart is
+    // expensive to lay out and paint.
+    final charts = <DashboardChart, Widget>{
+      DashboardChart.expensesByType: ChartCard(
         title: byTypeTitle,
         trailing: byType.chip,
         child: CategoryShareChart(
@@ -154,7 +174,7 @@ class _DashboardBody extends ConsumerWidget {
           ],
         ),
       ),
-      ChartCard(
+      DashboardChart.expensesDistance: ChartCard(
         title: expensesTitle,
         trailing: expenses.chip,
         child: ExpenseDistanceChart(
@@ -179,7 +199,7 @@ class _DashboardBody extends ConsumerWidget {
           emphasizeLast: expenses.window.end == today,
         ),
       ),
-      ChartCard(
+      DashboardChart.reminders: ChartCard(
         title: l10n.chartRemindersByUrgency,
         trailing: Text(
           l10n.chartRemindersTotal(
@@ -221,7 +241,7 @@ class _DashboardBody extends ConsumerWidget {
           ],
         ),
       ),
-      ChartCard(
+      DashboardChart.economy: ChartCard(
         title: economyTitle,
         trailing: economy.chip,
         child: EconomyChart(
@@ -242,37 +262,94 @@ class _DashboardBody extends ConsumerWidget {
           emphasizeLast: economy.window.end == today,
         ),
       ),
-    ];
+    };
 
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            DashSpace.lg,
-            DashSpace.lg,
-            DashSpace.lg,
-            DashSpace.lg,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: _StatBlock(
-              info: info,
-              stats: stats,
-              units: units,
-              symbol: symbol,
+    Widget buildCard(int index) {
+      final chart = order[index];
+      return ReorderableCard(
+        key: ValueKey(chart),
+        chart: chart,
+        index: index,
+        playHint: showDragHint && index == 0,
+        onHintPlayed: retireHint,
+        onDrop: (dragged) => move(dragged, index),
+        onMoveUp: index == 0 ? null : () => move(chart, index - 1),
+        onMoveDown: index == order.length - 1
+            ? null
+            : () => move(chart, index + 1),
+        child: charts[chart]!,
+      );
+    }
+
+    // Any touch ends the hint: the user is busy, and a scroll would carry its
+    // stand-in over the app bar.
+    return Listener(
+      onPointerDown: (_) => endHint(),
+      // A mouse wheel or a trackpad.
+      onPointerSignal: (_) => endHint(),
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              DashSpace.lg,
+              DashSpace.lg,
+              DashSpace.lg,
+              DashSpace.lg,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: _StatBlock(
+                info: info,
+                stats: stats,
+                units: units,
+                symbol: symbol,
+              ),
             ),
           ),
-        ),
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, fabScrollClearance(context)),
-          sliver: SliverResponsiveCards(
-            maxColumns: 2,
-            spacing: DashSpace.lg,
-            runSpacing: DashSpace.lg,
-            itemCount: charts.length,
-            itemBuilder: (context, index) => charts[index],
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              0,
+              16,
+              fabScrollClearance(context),
+            ),
+            sliver: _cardGrid(context, order.length, buildCard),
           ),
-        ),
-      ],
+        ],
+      ),
+    );
+  }
+
+  /// One column in portrait; two independent ones in landscape, filled in turn,
+  /// so a short card leaves no gap under itself. Both columns are built whole,
+  /// which only the lazy single column can afford to skip.
+  Widget _cardGrid(
+    BuildContext context,
+    int count,
+    Widget Function(int index) buildCard,
+  ) {
+    if (responsiveColumns(MediaQuery.sizeOf(context).width) == 1) {
+      return SliverList.separated(
+        itemCount: count,
+        separatorBuilder: (_, _) => const SizedBox(height: DashSpace.lg),
+        itemBuilder: (_, index) => buildCard(index),
+      );
+    }
+    return SliverToBoxAdapter(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: DashSpace.lg,
+        children: [
+          for (var column = 0; column < 2; column++)
+            Expanded(
+              child: Column(
+                spacing: DashSpace.lg,
+                children: [
+                  for (var i = column; i < count; i += 2) buildCard(i),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 
