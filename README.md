@@ -41,8 +41,8 @@ More in [docs/store-assets/screenshots](docs/store-assets/screenshots) (phone, 7
 
 - **GitHub Releases** (for [Obtainium](https://github.com/ImranR98/Obtainium)) —
   [repository releases](https://github.com/DoYouHost/lubelogger-mobile/releases)
-- **Project page:** https://doyouhost.github.io/lubelogger-mobile/
-- **Privacy policy:** https://doyouhost.github.io/lubelogger-mobile/privacy.html
+- **Project page:** https://doyouhost.github.io/logit-for-lubelogger/
+- **Privacy policy:** https://doyouhost.github.io/logit-for-lubelogger/privacy.html
   ([source](site/privacy.html))
 
 ## Demo mode
@@ -70,7 +70,10 @@ Parsing is defensive — unknown fields are ignored and missing ones don't crash
 
 ## Privacy
 
-Logit has **no analytics, no advertising and no cloud service.** Your API
+Logit has **no advertising and no cloud service**. It reads the developer's
+announcements from `news.doyouhost.dev` (on by default, a switch in the news screen turns it off,
+[details](docs/news-feed.md)), and anonymous usage statistics are **off until you agree**
+([what is sent](docs/usage-stats.md)). Your API
 key is stored in encrypted, Android Keystore-backed storage (`flutter_secure_storage`)
 and is only ever sent to the server you configure.
 

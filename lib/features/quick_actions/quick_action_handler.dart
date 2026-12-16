@@ -96,9 +96,9 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
       final messenger = ScaffoldMessenger.of(initialCtx);
       final l10n = AppLocalizations.of(initialCtx);
 
-      final List<VehicleInfo> vehicles;
+      final List<VehicleInfo> all;
       try {
-        vehicles = await ref.read(garageProvider.future);
+        all = await ref.read(garageProvider.future);
       } catch (error) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.garageLoadError)));
         _log(
@@ -112,7 +112,7 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
         );
         return;
       }
-      if (vehicles.isEmpty) {
+      if (all.isEmpty) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.garageEmpty)));
         _log(
           'quick_action_dropped',
@@ -122,9 +122,37 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
         return;
       }
 
+      // The shortcuts offer exactly what the garage shows: with hiding on and
+      // every vehicle sold there is nothing to choose from.
+      final vehicles = ref.read(hideSoldVehiclesProvider)
+          ? [
+              for (final v in all)
+                if (!v.vehicle.isSold) v,
+            ]
+          : all;
+      if (vehicles.isEmpty) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.quickActionAllSoldHidden)),
+        );
+        _log(
+          'quick_action_dropped',
+          lvl: LogLevel.warn,
+          fields: {'action': action, 'reason': 'allSoldHidden'},
+        );
+        return;
+      }
+
+      // The default vehicle skips the picker for fuel; the fuel form can still
+      // switch vehicle.
+      final defaultId = ref.read(defaultVehicleIdProvider);
+      final useDefault =
+          action == QuickActionsService.addFuel &&
+          vehicles.any((v) => v.vehicle.id == defaultId);
       final int? vehicleId;
       if (vehicles.length == 1) {
         vehicleId = vehicles.first.vehicle.id;
+      } else if (useDefault) {
+        vehicleId = defaultId;
       } else {
         final pickerCtx = rootNavigatorKey.currentContext;
         if (pickerCtx == null || !pickerCtx.mounted) return;

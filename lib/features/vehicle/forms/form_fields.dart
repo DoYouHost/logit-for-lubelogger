@@ -1,9 +1,12 @@
+import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:app_util/app_util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/dash_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../providers.dart';
 
 /// Digits with at most one decimal separator (`.` or `,`) — nothing else.
 final _decimalEntry = RegExp(r'^\d*[.,]?\d*$');
@@ -109,6 +112,74 @@ class DateField extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The vehicle select at the top of a record form, so a new record can go to
+/// another vehicle than the one the form was opened for. Shown only when there
+/// is a choice; sold vehicles are left out unless the form was opened for one
+/// ([openedForId]) or one is selected, so a switch away from a sold vehicle can
+/// be switched back. Forms show it for a new record only: an existing one stays
+/// on its vehicle.
+///
+/// Each vehicle has its own units and odometer, so a form clears what it typed
+/// for the previous vehicle in [onChanged].
+class VehicleSelectField extends ConsumerWidget {
+  const VehicleSelectField({
+    super.key,
+    required this.vehicleId,
+    required this.openedForId,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final int vehicleId;
+
+  /// The vehicle the form was opened for.
+  final int openedForId;
+  final bool enabled;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final all = ref.watch(garageProvider).value ?? const [];
+    final choices = [
+      for (final i in all)
+        if (!i.vehicle.isSold ||
+            i.vehicle.id == vehicleId ||
+            i.vehicle.id == openedForId)
+          i.vehicle,
+    ];
+    // A garage list that does not hold the selected vehicle (stale, or still
+    // reloading) would leave the select blank, so it stays hidden then.
+    if (choices.length < 2 || !choices.any((v) => v.id == vehicleId)) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DashSpace.lg),
+      child: dashCombo<int>(
+        context,
+        id: 'form.vehicle_select',
+        label: Text(l10n.formFuelVehicle),
+        initialSelection: vehicleId,
+        enabled: enabled,
+        entries: [
+          for (final v in choices)
+            DropdownMenuEntry(
+              value: v.id,
+              label: v.makeModel,
+              labelWidget: logTag(
+                'form.vehicle_select.option',
+                Text(v.makeModel),
+              ),
+            ),
+        ],
+        onSelected: (id) {
+          if (id != null && id != vehicleId) onChanged(id);
+        },
+      ),
     );
   }
 }

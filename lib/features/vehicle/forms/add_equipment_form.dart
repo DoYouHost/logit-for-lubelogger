@@ -13,6 +13,7 @@ import '../../../l10n/error_messages.dart';
 import '../../../providers.dart';
 import 'attachments_field.dart';
 import 'extra_fields_field.dart';
+import 'form_fields.dart';
 import 'record_form_scaffold.dart';
 
 /// Opens the add/edit form for an equipment item as a modal bottom sheet. Pass
@@ -57,6 +58,10 @@ class _AddEquipmentFormState extends ConsumerState<_AddEquipmentForm> {
 
   bool get _isEditing => widget.existing != null;
 
+  /// The vehicle the record goes to: the one the form opened for, unless a
+  /// new record switches it with the vehicle select.
+  late int _vehicleId = widget.vehicleId;
+
   @override
   void initState() {
     super.initState();
@@ -79,6 +84,11 @@ class _AddEquipmentFormState extends ConsumerState<_AddEquipmentForm> {
     super.dispose();
   }
 
+  void _changeVehicle(int id) => setState(() {
+    _vehicleId = id;
+    _error = null;
+  });
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -94,6 +104,13 @@ class _AddEquipmentFormState extends ConsumerState<_AddEquipmentForm> {
       onDelete: _confirmDelete,
       error: _error,
       fields: [
+        if (!_isEditing)
+          VehicleSelectField(
+            vehicleId: _vehicleId,
+            openedForId: widget.vehicleId,
+            enabled: !_submitting,
+            onChanged: _changeVehicle,
+          ),
         TextFormField(
           controller: _name,
           enabled: !_submitting,
@@ -158,7 +175,7 @@ class _AddEquipmentFormState extends ConsumerState<_AddEquipmentForm> {
     try {
       if (existing == null) {
         await repo.addEquipmentRecord(
-          vehicleId: widget.vehicleId,
+          vehicleId: _vehicleId,
           description: _name.text.trim(),
           isEquipped: _isEquipped,
           notes: _notes.text.trim(),
@@ -177,7 +194,7 @@ class _AddEquipmentFormState extends ConsumerState<_AddEquipmentForm> {
           extraFields: _extraFields,
         );
       }
-      ref.invalidate(equipmentRecordsProvider(widget.vehicleId));
+      ref.invalidate(equipmentRecordsProvider(_vehicleId));
       if (!mounted) return;
       Navigator.pop(context, true);
       messenger.showSnackBar(
@@ -218,7 +235,7 @@ class _AddEquipmentFormState extends ConsumerState<_AddEquipmentForm> {
       await ref
           .read(vehiclesRepositoryProvider)
           .deleteEquipmentRecord(widget.existing!.id);
-      ref.invalidate(equipmentRecordsProvider(widget.vehicleId));
+      ref.invalidate(equipmentRecordsProvider(_vehicleId));
       if (!mounted) return;
       Navigator.pop(context, true);
       messenger.showSnackBar(SnackBar(content: Text(l10n.recordDeleted)));

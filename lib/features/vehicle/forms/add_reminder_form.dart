@@ -62,6 +62,10 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
   String? _error;
 
   bool get _isEditing => widget.existing != null;
+
+  /// The vehicle the record goes to: the one the form opened for, unless a
+  /// new record switches it with the vehicle select.
+  late int _vehicleId = widget.vehicleId;
   bool get _needsDate => _metric != ReminderMetric.odometer;
   bool get _needsOdometer => _metric != ReminderMetric.date;
 
@@ -78,7 +82,7 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
       final o = e.dueOdometer;
       if (o != null) {
         _odometer.text = formatFormNumber(
-          ref.read(vehicleUnitsProvider(widget.vehicleId)).toDisplayOdometer(o),
+          ref.read(vehicleUnitsProvider(_vehicleId)).toDisplayOdometer(o),
         );
       }
       _notes.text = e.notes;
@@ -95,11 +99,17 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
     super.dispose();
   }
 
+  void _changeVehicle(int id) => setState(() {
+    _vehicleId = id;
+    _error = null;
+    _odometer.clear();
+  });
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = DashTokens.of(context);
-    final units = ref.watch(vehicleUnitsProvider(widget.vehicleId));
+    final units = ref.watch(vehicleUnitsProvider(_vehicleId));
 
     return RecordFormScaffold(
       formKey: _formKey,
@@ -111,6 +121,13 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
       onDelete: _confirmDelete,
       error: _error,
       fields: [
+        if (!_isEditing)
+          VehicleSelectField(
+            vehicleId: _vehicleId,
+            openedForId: widget.vehicleId,
+            enabled: !_submitting,
+            onChanged: _changeVehicle,
+          ),
         TextFormField(
           controller: _description,
           enabled: !_submitting,
@@ -213,13 +230,13 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
     final dueDate = _needsDate ? _dueDate : null;
     final dueOdometer = _needsOdometer
         ? ref
-              .read(vehicleUnitsProvider(widget.vehicleId))
+              .read(vehicleUnitsProvider(_vehicleId))
               .toStoredDistance(parseUserDecimal(_odometer.text)!.toDouble())
         : null;
     try {
       if (existing == null) {
         await repo.addReminder(
-          vehicleId: widget.vehicleId,
+          vehicleId: _vehicleId,
           description: _description.text.trim(),
           metric: _metric,
           dueDate: dueDate,
@@ -238,8 +255,8 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
           tags: _tags.text.trim(),
         );
       }
-      ref.invalidate(remindersProvider(widget.vehicleId));
-      ref.invalidate(vehicleInfoProvider(widget.vehicleId));
+      ref.invalidate(remindersProvider(_vehicleId));
+      ref.invalidate(vehicleInfoProvider(_vehicleId));
       if (!mounted) return;
       Navigator.pop(context, true);
       messenger.showSnackBar(
@@ -280,8 +297,8 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
       await ref
           .read(vehiclesRepositoryProvider)
           .deleteReminder(widget.existing!.id);
-      ref.invalidate(remindersProvider(widget.vehicleId));
-      ref.invalidate(vehicleInfoProvider(widget.vehicleId));
+      ref.invalidate(remindersProvider(_vehicleId));
+      ref.invalidate(vehicleInfoProvider(_vehicleId));
       if (!mounted) return;
       Navigator.pop(context, true);
       messenger.showSnackBar(SnackBar(content: Text(l10n.recordDeleted)));

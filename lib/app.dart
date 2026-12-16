@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/app_localizations_loader.dart';
 import 'core/theme/dash_theme.dart';
+import 'core/usage/usage_providers.dart';
 import 'features/quick_actions/quick_action_handler.dart';
 import 'features/sync/sync_host.dart';
 import 'l10n/app_localizations.dart';
@@ -15,6 +16,9 @@ class LubeLoggerApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Starts the tap probe and the day's flush if the user agreed to usage
+    // statistics; read once, nothing here depends on the value.
+    ref.read(usageControllerProvider);
     return MaterialApp.router(
       title: 'Logit',
       theme: buildLogitTheme(Brightness.light),

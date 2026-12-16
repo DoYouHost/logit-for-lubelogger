@@ -13,6 +13,7 @@ import '../../../l10n/error_messages.dart';
 import '../../../providers.dart';
 import 'attachments_field.dart';
 import 'extra_fields_field.dart';
+import 'form_fields.dart';
 import 'record_form_scaffold.dart';
 
 /// Opens the add/edit form for a free-text note as a modal bottom sheet. Pass
@@ -57,6 +58,10 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
 
   bool get _isEditing => widget.existing != null;
 
+  /// The vehicle the record goes to: the one the form opened for, unless a
+  /// new record switches it with the vehicle select.
+  late int _vehicleId = widget.vehicleId;
+
   @override
   void initState() {
     super.initState();
@@ -79,6 +84,11 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
     super.dispose();
   }
 
+  void _changeVehicle(int id) => setState(() {
+    _vehicleId = id;
+    _error = null;
+  });
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -94,6 +104,13 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
       onDelete: _confirmDelete,
       error: _error,
       fields: [
+        if (!_isEditing)
+          VehicleSelectField(
+            vehicleId: _vehicleId,
+            openedForId: widget.vehicleId,
+            enabled: !_submitting,
+            onChanged: _changeVehicle,
+          ),
         TextFormField(
           controller: _title,
           enabled: !_submitting,
@@ -159,7 +176,7 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
     try {
       if (existing == null) {
         await repo.addNote(
-          vehicleId: widget.vehicleId,
+          vehicleId: _vehicleId,
           description: _title.text.trim(),
           noteText: _body.text.trim(),
           pinned: _pinned,
@@ -178,7 +195,7 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
           extraFields: _extraFields,
         );
       }
-      ref.invalidate(notesProvider(widget.vehicleId));
+      ref.invalidate(notesProvider(_vehicleId));
       if (!mounted) return;
       Navigator.pop(context, true);
       messenger.showSnackBar(
@@ -219,7 +236,7 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
       await ref
           .read(vehiclesRepositoryProvider)
           .deleteNote(widget.existing!.id);
-      ref.invalidate(notesProvider(widget.vehicleId));
+      ref.invalidate(notesProvider(_vehicleId));
       if (!mounted) return;
       Navigator.pop(context, true);
       messenger.showSnackBar(SnackBar(content: Text(l10n.recordDeleted)));

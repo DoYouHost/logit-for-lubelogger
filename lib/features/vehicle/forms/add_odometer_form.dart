@@ -60,6 +60,10 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
 
   bool get _isEditing => widget.existing != null;
 
+  /// The vehicle the record goes to: the one the form opened for, unless a
+  /// new record switches it with the vehicle select.
+  late int _vehicleId = widget.vehicleId;
+
   @override
   void initState() {
     super.initState();
@@ -71,7 +75,7 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
     if (e != null) {
       _odometer.text = formatFormNumber(
         ref
-            .read(vehicleUnitsProvider(widget.vehicleId))
+            .read(vehicleUnitsProvider(_vehicleId))
             .toDisplayOdometer(e.odometer),
       );
       _tags.text = e.tags;
@@ -89,19 +93,25 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
     super.dispose();
   }
 
+  void _changeVehicle(int id) => setState(() {
+    _vehicleId = id;
+    _error = null;
+    _odometer.clear();
+  });
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = DashTokens.of(context);
-    final units = ref.watch(vehicleUnitsProvider(widget.vehicleId));
+    final units = ref.watch(vehicleUnitsProvider(_vehicleId));
     final previous = _previousReading(
-      ref.watch(odometerRecordsProvider(widget.vehicleId)).value ?? const [],
+      ref.watch(odometerRecordsProvider(_vehicleId)).value ?? const [],
       // Only an added reading can fall back to it, so an edit does not even
       // ask — watching it would fetch the vehicle for a value it discards.
       _isEditing
           ? null
           : ref
-                .watch(vehicleInfoProvider(widget.vehicleId))
+                .watch(vehicleInfoProvider(_vehicleId))
                 .value
                 ?.lastReportedOdometer,
     );
@@ -123,6 +133,13 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
       onDelete: _isEditing ? _confirmDelete : null,
       error: _error,
       fields: [
+        if (!_isEditing)
+          VehicleSelectField(
+            vehicleId: _vehicleId,
+            openedForId: widget.vehicleId,
+            enabled: !_submitting,
+            onChanged: _changeVehicle,
+          ),
         DateField(
           text: units.formatDate(_date),
           onPick: _submitting ? null : _pickDate,
@@ -222,13 +239,10 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
   /// [_previousReading]'s inputs, read rather than watched — for the submit
   /// path, which runs outside a build.
   double? _previousReadingNow() => _previousReading(
-    ref.read(odometerRecordsProvider(widget.vehicleId)).value ?? const [],
+    ref.read(odometerRecordsProvider(_vehicleId)).value ?? const [],
     _isEditing
         ? null
-        : ref
-              .read(vehicleInfoProvider(widget.vehicleId))
-              .value
-              ?.lastReportedOdometer,
+        : ref.read(vehicleInfoProvider(_vehicleId)).value?.lastReportedOdometer,
   );
 
   /// Reading currently in the field, in stored units.
@@ -236,7 +250,7 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
     final value = parseUserDecimal(_odometer.text);
     if (value == null || value <= 0) return null;
     return ref
-        .read(vehicleUnitsProvider(widget.vehicleId))
+        .read(vehicleUnitsProvider(_vehicleId))
         .toStoredDistance(value.toDouble());
   }
 
@@ -261,7 +275,7 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
       _error = null;
     });
     final repo = ref.read(vehiclesRepositoryProvider);
-    final units = ref.read(vehicleUnitsProvider(widget.vehicleId));
+    final units = ref.read(vehicleUnitsProvider(_vehicleId));
     final odometer = units.toStoredDistance(
       parseUserDecimal(_odometer.text)!.toDouble(),
     );
@@ -269,7 +283,7 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
     try {
       if (existing == null) {
         await repo.addOdometerRecord(
-          vehicleId: widget.vehicleId,
+          vehicleId: _vehicleId,
           date: _date,
           odometer: odometer,
           notes: _notes.text.trim(),
@@ -330,7 +344,7 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
     final entered = _enteredReading;
     if (previous == null || entered == null || entered >= previous) return true;
 
-    final units = ref.read(vehicleUnitsProvider(widget.vehicleId));
+    final units = ref.read(vehicleUnitsProvider(_vehicleId));
     final value =
         '${Formatters.odometer(units.toDisplayOdometer(previous))} '
         '${units.distanceLabel}';
@@ -380,7 +394,7 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
   /// [lastOdometerDateProvider] and [expenseTimelineProvider] recompute via
   /// their watch on the records list.
   void _invalidateOdometerProviders() {
-    ref.invalidate(odometerRecordsProvider(widget.vehicleId));
-    ref.invalidate(vehicleInfoProvider(widget.vehicleId));
+    ref.invalidate(odometerRecordsProvider(_vehicleId));
+    ref.invalidate(vehicleInfoProvider(_vehicleId));
   }
 }

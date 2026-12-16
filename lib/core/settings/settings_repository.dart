@@ -22,6 +22,11 @@ class SettingsRepository {
   static const _backgroundRefreshKey = 'background_refresh_enabled';
   static const _chartRangeKey = 'chart_default_range';
   static const _fuelEntryModeKey = 'fuel_entry_mode';
+  static const _hideSoldKey = 'hide_sold_vehicles';
+  static const _defaultVehicleKey = 'default_vehicle_id';
+  static const _usageStatsKey = 'usage_stats';
+  static const _newsEnabledKey = 'news_enabled';
+  static const _newsReadKey = 'news_read_ids';
 
   final SharedPreferences _prefs;
 
@@ -149,6 +154,50 @@ class SettingsRepository {
     _logChange('fuel_entry_mode', mode.name);
     return _prefs.setString(_fuelEntryModeKey, mode.name);
   }
+
+  /// Whether the garage hides vehicles that have a sold date. On by default, as
+  /// in LubeLogger's web app; the server's own setting is not readable over the API.
+  bool loadHideSoldVehicles() => _prefs.getBool(_hideSoldKey) ?? true;
+
+  Future<void> saveHideSoldVehicles(bool hide) {
+    _logChange('hide_sold', hide);
+    return _prefs.setBool(_hideSoldKey, hide);
+  }
+
+  /// The vehicle the garage stars and the Add fuel shortcut opens, or null.
+  /// Kept on this phone: the server has no such notion.
+  int? loadDefaultVehicleId() => _prefs.getInt(_defaultVehicleKey);
+
+  Future<void> saveDefaultVehicleId(int? id) {
+    _logChange('default_vehicle', id != null);
+    return id == null
+        ? _prefs.remove(_defaultVehicleKey)
+        : _prefs.setInt(_defaultVehicleKey, id);
+  }
+
+  /// The usage-statistics consent and the days not yet sent, as the one JSON
+  /// string `app_usage` keeps. Absent until the user is asked.
+  String? loadUsageStats() => _prefs.getString(_usageStatsKey);
+
+  Future<void> saveUsageStats(String json) =>
+      _prefs.setString(_usageStatsKey, json);
+
+  /// Whether the app may ask the DoYouHost news host for its feed. On by default,
+  /// as in bambuddy-mobile; off means no request to that host at all.
+  bool loadNewsEnabled() => _prefs.getBool(_newsEnabledKey) ?? true;
+
+  Future<void> saveNewsEnabled(bool on) {
+    _logChange('news_enabled', on);
+    return _prefs.setBool(_newsEnabledKey, on);
+  }
+
+  /// The ids of the news posts the user has opened.
+  Set<String> loadNewsRead() => {
+    ..._prefs.getStringList(_newsReadKey) ?? const <String>[],
+  };
+
+  Future<void> saveNewsRead(Set<String> ids) =>
+      _prefs.setStringList(_newsReadKey, ids.toList()..sort());
 
   /// The diagnostic recording in progress, over the preferences key both
   /// applications shipped. Written by the UI isolate and read by the

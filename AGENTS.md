@@ -113,6 +113,12 @@ inside an unrelated change and do not stay silent.
 - [docs/a11y-guideline-tests.md](docs/a11y-guideline-tests.md) — the rendered accessibility
   suite (`just test-a11y`): what it covers, what it does not and why, how the harness
   measures. **Read it before touching `test/a11y/` or fixing a guideline finding.**
+- [docs/usage-stats.md](docs/usage-stats.md) — the opt-in usage statistics: what leaves
+  the phone, how ids are kept free of user data, the build defines. **Read it before
+  touching `lib/core/usage/`, the HTTP client's interceptors or the privacy policy.**
+- [docs/news-feed.md](docs/news-feed.md) — the DoYouHost news channel: the feed id the
+  publisher has to sign for, the keys, what leaves the phone, where it shows. **Read it
+  before touching `lib/features/news/`, `lib/core/news/` or the privacy policy.**
 - [docs/performance.md](docs/performance.md) — measuring before claiming, and the
   scroll benchmark harness.
 - [docs/branching.md](docs/branching.md) — topic → `dev` → `release/X.Y.Z` → `master`:

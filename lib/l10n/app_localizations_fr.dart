@@ -1075,4 +1075,187 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsStoredDataCleared => 'Données enregistrées effacées.';
+
+  @override
+  String get settingsGarage => 'Garage';
+
+  @override
+  String get settingsHideSold => 'Masquer les véhicules vendus';
+
+  @override
+  String get settingsHideSoldNote =>
+      'Masque les véhicules qui ont une date de vente. Le réglage propre à LubeLogger n’est pas lisible via l’API ; celui-ci est donc conservé sur ce téléphone.';
+
+  @override
+  String garageSoldBadge(String date) {
+    return 'VENDU $date';
+  }
+
+  @override
+  String garageSoldHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count véhicules vendus masqués · Afficher',
+      one: '$count véhicule vendu masqué · Afficher',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get garageSoldShown => 'Véhicules vendus affichés · Masquer';
+
+  @override
+  String get formVehicleDefault => 'Véhicule par défaut';
+
+  @override
+  String get formVehicleDefaultSub =>
+      'Marqué d’une étoile et épinglé en haut du garage. Le raccourci « Ajouter un plein » ouvre ce véhicule.';
+
+  @override
+  String get garageDefaultVehicle => 'Véhicule par défaut';
+
+  @override
+  String get formFuelVehicle => 'Véhicule';
+
+  @override
+  String get quickActionAllSoldHidden =>
+      'Aucun véhicule à choisir : tous sont vendus et masqués.';
+
+  @override
+  String get usageSectionTitle => 'Statistiques d’utilisation';
+
+  @override
+  String get usageSwitchTitle => 'Statistiques d’utilisation anonymes';
+
+  @override
+  String get usageSwitchDesc =>
+      'Une fois par jour : quels écrans et boutons sont utilisés. Sans noms de véhicules, plaques, enregistrements ni clés. Désactivé : rien n’est envoyé.';
+
+  @override
+  String get usageDetailsTitle => 'Ce qui est envoyé';
+
+  @override
+  String get usageDetailsSubtitle => 'La liste et un exemple';
+
+  @override
+  String get usagePromptTitle => 'Aider à améliorer l’application ?';
+
+  @override
+  String get usagePromptBody =>
+      'Une fois par jour, nous envoyons une liste anonyme des écrans et boutons utilisés. Sans noms de véhicules, plaques, enregistrements ni clés.';
+
+  @override
+  String get usagePromptDetails => 'Ce qui est envoyé exactement';
+
+  @override
+  String get usagePromptAllow => 'J’accepte';
+
+  @override
+  String get usagePromptDecline => 'Non, merci';
+
+  @override
+  String get usageSentHeader => 'Envoyé';
+
+  @override
+  String get usageSentScreens => 'Écrans ouverts';
+
+  @override
+  String get usageSentScreensEx => 'p. ex. Garage';
+
+  @override
+  String get usageSentTaps => 'Boutons appuyés';
+
+  @override
+  String get usageSentTapsEx => 'p. ex. Ajouter un véhicule';
+
+  @override
+  String get usageSentWrites => 'Écritures acceptées par le serveur';
+
+  @override
+  String get usageSentWritesEx => 'p. ex. Ajouter un plein';
+
+  @override
+  String get usageSentSystem => 'Version de l’application et d’Android, langue';
+
+  @override
+  String get usageSentNote =>
+      'Au plus une fois par jour, sans nombre ni heure d’usage.';
+
+  @override
+  String get usageExampleHeader => 'Exemple : une journée';
+
+  @override
+  String get usageNotSentHeader => 'Non envoyé';
+
+  @override
+  String get usageNotSentNames =>
+      'Noms de véhicules, plaques et contenu des enregistrements';
+
+  @override
+  String get usageNotSentSecrets => 'Adresse du serveur, clés API et fichiers';
+
+  @override
+  String get usageNotSentDevice => 'Modèle du téléphone';
+
+  @override
+  String get usageSentServer =>
+      'Version du serveur LubeLogger, chiffres seulement';
+
+  @override
+  String get usageServerNote =>
+      'Compté avec Aptabase, un logiciel libre, sur le serveur du développeur.';
+
+  @override
+  String get newsTitle => 'DoYouHost news';
+
+  @override
+  String get newsDesc =>
+      'Annonces sur l’application, récupérées sur news.doyouhost.dev. Désactivé : l’application ne contacte pas ce serveur.';
+
+  @override
+  String get newsTurnOff => 'Désactiver DoYouHost news';
+
+  @override
+  String get newsOffNote => 'La lecture de DoYouHost news est désactivée.';
+
+  @override
+  String get newsTurnOn => 'Activer';
+
+  @override
+  String get newsLoadFailed => 'Impossible de charger cette publication';
+
+  @override
+  String get newsVideoFailed => 'Impossible de télécharger la vidéo';
+
+  @override
+  String newsDownloading(String received, String total) {
+    return '$received sur $total';
+  }
+
+  @override
+  String get newsPostGone => 'Cette publication n’est plus disponible.';
+
+  @override
+  String get newsNew => 'Nouveau';
+
+  @override
+  String get newsLevelImportant => 'Importante';
+
+  @override
+  String get newsLevelCritical => 'Critique';
+
+  @override
+  String get newsReadMore => 'En savoir plus';
+
+  @override
+  String get newsEmpty => 'Aucune annonce pour le moment.';
+
+  @override
+  String newsEarlier(int count) {
+    return 'Précédentes ($count)';
+  }
+
+  @override
+  String get newsMarkAllRead => 'Tout marquer comme lu';
 }

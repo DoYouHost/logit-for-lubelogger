@@ -1078,4 +1078,188 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsStoredDataCleared => 'Zapisane dane wyczyszczone.';
+
+  @override
+  String get settingsGarage => 'Garaż';
+
+  @override
+  String get settingsHideSold => 'Ukrywaj sprzedane pojazdy';
+
+  @override
+  String get settingsHideSoldNote =>
+      'Ukrywa pojazdy z datą sprzedaży. Własnego ustawienia LubeLogger nie da się odczytać przez API, dlatego to jest zapisane na tym telefonie.';
+
+  @override
+  String garageSoldBadge(String date) {
+    return 'SPRZEDANY $date';
+  }
+
+  @override
+  String garageSoldHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sprzedanego pojazdu ukrytego · Pokaż',
+      many: '$count sprzedanych pojazdów ukrytych · Pokaż',
+      few: '$count sprzedane pojazdy ukryte · Pokaż',
+      one: '1 sprzedany pojazd ukryty · Pokaż',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get garageSoldShown => 'Sprzedane pojazdy widoczne · Ukryj';
+
+  @override
+  String get formVehicleDefault => 'Pojazd domyślny';
+
+  @override
+  String get formVehicleDefaultSub =>
+      'Oznaczony gwiazdką i przypięty na górze garażu. Skrót „Dodaj tankowanie” otwiera ten pojazd.';
+
+  @override
+  String get garageDefaultVehicle => 'Pojazd domyślny';
+
+  @override
+  String get formFuelVehicle => 'Pojazd';
+
+  @override
+  String get quickActionAllSoldHidden =>
+      'Brak pojazdów do wyboru: wszystkie są sprzedane i ukryte.';
+
+  @override
+  String get usageSectionTitle => 'Statystyki użycia';
+
+  @override
+  String get usageSwitchTitle => 'Anonimowe statystyki użycia';
+
+  @override
+  String get usageSwitchDesc =>
+      'Raz dziennie: których ekranów i przycisków używasz. Bez nazw pojazdów, tablic rejestracyjnych, wpisów i kluczy. Wyłączone: nic nie jest wysyłane.';
+
+  @override
+  String get usageDetailsTitle => 'Co jest wysyłane';
+
+  @override
+  String get usageDetailsSubtitle => 'Lista i przykład';
+
+  @override
+  String get usagePromptTitle => 'Pomóc rozwijać aplikację?';
+
+  @override
+  String get usagePromptBody =>
+      'Raz dziennie wyślemy anonimowy zapis, z których ekranów i przycisków korzystasz. Bez nazw pojazdów, tablic rejestracyjnych, wpisów i kluczy.';
+
+  @override
+  String get usagePromptDetails => 'Co dokładnie jest wysyłane';
+
+  @override
+  String get usagePromptAllow => 'Zgadzam się';
+
+  @override
+  String get usagePromptDecline => 'Nie, dziękuję';
+
+  @override
+  String get usageSentHeader => 'Wysyłamy';
+
+  @override
+  String get usageSentScreens => 'Otwarte ekrany';
+
+  @override
+  String get usageSentScreensEx => 'np. Garaż';
+
+  @override
+  String get usageSentTaps => 'Naciśnięte przyciski';
+
+  @override
+  String get usageSentTapsEx => 'np. Dodaj pojazd';
+
+  @override
+  String get usageSentWrites => 'Zapisy przyjęte przez serwer';
+
+  @override
+  String get usageSentWritesEx => 'np. Dodaj tankowanie';
+
+  @override
+  String get usageSentSystem => 'Wersja aplikacji i Androida, język';
+
+  @override
+  String get usageSentNote =>
+      'Najwyżej raz dziennie, bez liczby i godziny użycia.';
+
+  @override
+  String get usageExampleHeader => 'Przykład: jeden dzień';
+
+  @override
+  String get usageNotSentHeader => 'Nie wysyłamy';
+
+  @override
+  String get usageNotSentNames =>
+      'Nazw pojazdów, tablic rejestracyjnych i treści wpisów';
+
+  @override
+  String get usageNotSentSecrets => 'Adresu serwera, kluczy API i plików';
+
+  @override
+  String get usageNotSentDevice => 'Modelu telefonu';
+
+  @override
+  String get usageSentServer => 'Wersja serwera LubeLogger, same liczby';
+
+  @override
+  String get usageServerNote =>
+      'Liczymy to w Aptabase, otwartym oprogramowaniu, na serwerze dewelopera.';
+
+  @override
+  String get newsTitle => 'DoYouHost news';
+
+  @override
+  String get newsDesc =>
+      'Ogłoszenia o aplikacji, pobierane z news.doyouhost.dev. Wyłączone: aplikacja nie łączy się z tym serwerem.';
+
+  @override
+  String get newsTurnOff => 'Wyłącz DoYouHost news';
+
+  @override
+  String get newsOffNote => 'DoYouHost news jest wyłączone.';
+
+  @override
+  String get newsTurnOn => 'Włącz';
+
+  @override
+  String get newsLoadFailed => 'Nie udało się wczytać tego wpisu';
+
+  @override
+  String get newsVideoFailed => 'Nie udało się pobrać wideo';
+
+  @override
+  String newsDownloading(String received, String total) {
+    return '$received z $total';
+  }
+
+  @override
+  String get newsPostGone => 'Ten wpis nie jest już dostępny.';
+
+  @override
+  String get newsNew => 'Nowe';
+
+  @override
+  String get newsLevelImportant => 'Ważne';
+
+  @override
+  String get newsLevelCritical => 'Krytyczne';
+
+  @override
+  String get newsReadMore => 'Czytaj więcej';
+
+  @override
+  String get newsEmpty => 'Na razie nie ma żadnych ogłoszeń.';
+
+  @override
+  String newsEarlier(int count) {
+    return 'Wcześniejsze ($count)';
+  }
+
+  @override
+  String get newsMarkAllRead => 'Oznacz wszystkie jako przeczytane';
 }

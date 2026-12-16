@@ -24,7 +24,7 @@ Track fuel, mileage, service & reminders on your self-hosted LubeLogger server
 ```
 Logit is a free, open-source companion app for your self-hosted LubeLogger server. Track fuel, mileage, service and repairs, and get maintenance reminders for every vehicle, right from your phone.
 
-Requires your own LubeLogger server. Logit talks only to the LubeLogger instance you point it at, using an API key you generate there. No account, no cloud service of ours, no ads, no analytics.
+Requires your own LubeLogger server. Logit talks to the LubeLogger instance you point it at, using an API key you generate there, and reads the developer's announcements (you can switch that off). No account, no cloud service of ours, no ads. Anonymous usage statistics are off until you agree.
 
 YOUR WHOLE GARAGE
 • Add, edit and remove vehicles and see their photos
@@ -298,8 +298,8 @@ Compatible avec LubeLogger 1.6.9 et 1.7.0. Code source sous licence AGPL-3.0 : h
 - **App category:** Auto & Vehicles
 - **Tags:** vehicle maintenance, fuel log, mileage tracker
 - **Email:** info.doyouhost@gmail.com
-- **Website:** https://doyouhost.github.io/lubelogger-mobile/ (landing page; GitHub Pages, deployed from `site/`)
-- **Privacy policy URL:** https://doyouhost.github.io/lubelogger-mobile/privacy.html
+- **Website:** https://doyouhost.github.io/logit-for-lubelogger/ (landing page; GitHub Pages, deployed from `site/`)
+- **Privacy policy URL:** https://doyouhost.github.io/logit-for-lubelogger/privacy.html
   (source in `site/privacy.html`)
 
 The `applicationId` stays `page.codeberg.doyouhost.lubelogger_mobile` forever: it is the

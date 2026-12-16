@@ -19,6 +19,11 @@ apk := "build/dist/app-release.apk"
 aab := "build/dist/app-release.aab"
 repo := "DoYouHost/logit-for-lubelogger"
 
+# Usage statistics: public, every install carries them, so not secrets. Without
+# both a build cannot send and does not offer the switch (docs/usage-stats.md).
+usage_app_key := "A-SH-7282600946"
+usage_host := "https://stats.doyouhost.dev"
+
 emulator_bin := "$HOME/Android/Sdk/emulator/emulator"
 # Default local AVD (Pixel 7, API 35). Every local recipe takes an `avd=`
 # argument, so `just emu-list` shows the alternatives. Serials are resolved by
@@ -211,7 +216,8 @@ _build kind name code:
     fi
     echo "Building $ext $name (versionCode $code)"
     just _clean-artifacts
-    flutter build {{kind}} --release --build-name="$name" --build-number="$code"
+    flutter build {{kind}} --release --build-name="$name" --build-number="$code" \
+        --dart-define=USAGE_APP_KEY={{usage_app_key}} --dart-define=USAGE_HOST={{usage_host}}
     mkdir -p build/dist
     cp "$src" "build/dist/app-release.$ext"
     echo "-> build/dist/app-release.$ext"

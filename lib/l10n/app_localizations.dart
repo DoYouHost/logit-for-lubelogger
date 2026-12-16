@@ -1921,6 +1921,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stored data cleared.'**
   String get settingsStoredDataCleared;
+
+  /// No description provided for @settingsGarage.
+  ///
+  /// In en, this message translates to:
+  /// **'Garage'**
+  String get settingsGarage;
+
+  /// No description provided for @settingsHideSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide sold vehicles'**
+  String get settingsHideSold;
+
+  /// No description provided for @settingsHideSoldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides vehicles that have a sold date. LubeLogger\'s own setting can\'t be read over the API, so this one is kept on this phone.'**
+  String get settingsHideSoldNote;
+
+  /// No description provided for @garageSoldBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'SOLD {date}'**
+  String garageSoldBadge(String date);
+
+  /// No description provided for @garageSoldHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 sold vehicle hidden · Show} other{{count} sold vehicles hidden · Show}}'**
+  String garageSoldHidden(int count);
+
+  /// No description provided for @garageSoldShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold vehicles shown · Hide'**
+  String get garageSoldShown;
+
+  /// No description provided for @formVehicleDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default vehicle'**
+  String get formVehicleDefault;
+
+  /// No description provided for @formVehicleDefaultSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred and pinned first in the garage. The Add fuel shortcut opens this vehicle.'**
+  String get formVehicleDefaultSub;
+
+  /// No description provided for @garageDefaultVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default vehicle'**
+  String get garageDefaultVehicle;
+
+  /// No description provided for @formFuelVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get formFuelVehicle;
+
+  /// No description provided for @quickActionAllSoldHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'No vehicles to choose from: all of them are sold and hidden.'**
+  String get quickActionAllSoldHidden;
+
+  /// No description provided for @usageSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage statistics'**
+  String get usageSectionTitle;
+
+  /// No description provided for @usageSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous usage statistics'**
+  String get usageSwitchTitle;
+
+  /// No description provided for @usageSwitchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day: which screens and buttons you use. No vehicle names, plates, records or keys. Off: nothing is sent.'**
+  String get usageSwitchDesc;
+
+  /// No description provided for @usageDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent'**
+  String get usageDetailsTitle;
+
+  /// No description provided for @usageDetailsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The list and an example'**
+  String get usageDetailsSubtitle;
+
+  /// No description provided for @usagePromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help improve the app?'**
+  String get usagePromptTitle;
+
+  /// No description provided for @usagePromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day we send an anonymous record of the screens and buttons that are used. No vehicle names, plates, records or keys.'**
+  String get usagePromptBody;
+
+  /// No description provided for @usagePromptDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'What exactly is sent'**
+  String get usagePromptDetails;
+
+  /// No description provided for @usagePromptAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get usagePromptAllow;
+
+  /// No description provided for @usagePromptDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'No, thanks'**
+  String get usagePromptDecline;
+
+  /// No description provided for @usageSentHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get usageSentHeader;
+
+  /// No description provided for @usageSentScreens.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened screens'**
+  String get usageSentScreens;
+
+  /// No description provided for @usageSentScreensEx.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Garage'**
+  String get usageSentScreensEx;
+
+  /// No description provided for @usageSentTaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressed buttons'**
+  String get usageSentTaps;
+
+  /// No description provided for @usageSentTapsEx.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Add vehicle'**
+  String get usageSentTapsEx;
+
+  /// No description provided for @usageSentWrites.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes the server accepted'**
+  String get usageSentWrites;
+
+  /// No description provided for @usageSentWritesEx.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Add fuel record'**
+  String get usageSentWritesEx;
+
+  /// No description provided for @usageSentSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'App and Android version, language'**
+  String get usageSentSystem;
+
+  /// No description provided for @usageSentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day at most, with no count or time of use.'**
+  String get usageSentNote;
+
+  /// No description provided for @usageExampleHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: one day'**
+  String get usageExampleHeader;
+
+  /// No description provided for @usageNotSentHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get usageNotSentHeader;
+
+  /// No description provided for @usageNotSentNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle names, plates and record contents'**
+  String get usageNotSentNames;
+
+  /// No description provided for @usageNotSentSecrets.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address, API keys and files'**
+  String get usageNotSentSecrets;
+
+  /// No description provided for @usageNotSentDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone model'**
+  String get usageNotSentDevice;
+
+  /// No description provided for @usageSentServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Version of your LubeLogger server, numbers only'**
+  String get usageSentServer;
+
+  /// No description provided for @usageServerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted with Aptabase, open-source software, on the developer\'s own server.'**
+  String get usageServerNote;
+
+  /// No description provided for @newsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'DoYouHost news'**
+  String get newsTitle;
+
+  /// No description provided for @newsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements about the app, fetched from news.doyouhost.dev. Off: the app does not contact that server.'**
+  String get newsDesc;
+
+  /// No description provided for @newsTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off DoYouHost news'**
+  String get newsTurnOff;
+
+  /// No description provided for @newsOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'DoYouHost news is off.'**
+  String get newsOffNote;
+
+  /// No description provided for @newsTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get newsTurnOn;
+
+  /// No description provided for @newsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this post'**
+  String get newsLoadFailed;
+
+  /// No description provided for @newsVideoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the video'**
+  String get newsVideoFailed;
+
+  /// No description provided for @newsDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total}'**
+  String newsDownloading(String received, String total);
+
+  /// No description provided for @newsPostGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This post is no longer available.'**
+  String get newsPostGone;
+
+  /// No description provided for @newsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newsNew;
+
+  /// No description provided for @newsLevelImportant.
+  ///
+  /// In en, this message translates to:
+  /// **'Important'**
+  String get newsLevelImportant;
+
+  /// No description provided for @newsLevelCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get newsLevelCritical;
+
+  /// No description provided for @newsReadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get newsReadMore;
+
+  /// No description provided for @newsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No announcements right now.'**
+  String get newsEmpty;
+
+  /// No description provided for @newsEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier ({count})'**
+  String newsEarlier(int count);
+
+  /// No description provided for @newsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get newsMarkAllRead;
 }
 
 class _AppLocalizationsDelegate

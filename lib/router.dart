@@ -2,9 +2,12 @@ import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:app_report_ui/app_report_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app_usage/app_usage.dart' show UsageRouteTracker;
 import 'package:go_router/go_router.dart';
 
+import 'core/usage/usage_providers.dart' show usageReporterProvider;
 import 'features/garage/garage_screen.dart';
+import 'features/news/news_screens.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/setup/setup_screen.dart';
 import 'features/vehicle/vehicle_screen.dart';
@@ -21,6 +24,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   // never touches it (sheets, dialogs, dropdowns). Both write through
   // `DiagnosticRecorder.active`, which is null unless a recording runs.
   final probe = NavigationProbe();
+  // Usage statistics: the screens by route pattern, nothing the location holds.
+  final usage = UsageRouteTracker(ref.watch(usageReporterProvider));
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     observers: [ModalObserver()],
@@ -48,14 +53,30 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      // The DoYouHost news: the inbox, a post of it, and a video of the post.
+      GoRoute(path: newsRoute, builder: (_, _) => const NewsScreen()),
+      GoRoute(
+        path: '$newsRoute/:id',
+        builder: (_, state) =>
+            NewsPostScreen(id: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: '$newsRoute/:id/video',
+        builder: (_, state) => NewsVideoScreen(
+          id: state.pathParameters['id'] ?? '',
+          path: state.uri.queryParameters['path'] ?? '',
+        ),
+      ),
       GoRoute(path: bugReportRoute, builder: (_, _) => const BugReportScreen()),
     ],
   );
   probe.watch(router);
+  usage.watch(router);
   // "Change server" (profile set→null→set) rebuilds a new GoRouter — dispose
   // the old one so its listeners don't leak.
   ref.onDispose(() {
     probe.unwatch();
+    usage.unwatch();
     router.dispose();
   });
   return router;

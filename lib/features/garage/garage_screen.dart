@@ -10,7 +10,10 @@ import '../../core/models/vehicle.dart';
 import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
+import '../news/news_providers.dart';
+import '../news/news_screens.dart';
 import '../sync/sync_sheet.dart';
+import '../usage/usage_prompt.dart';
 import 'add_vehicle_form.dart';
 import 'widgets/vehicle_card.dart';
 
@@ -29,6 +32,19 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
   // Edit action when a control *outside* the list is tapped — the settings gear
   // and the add-vehicle tile sit beyond the per-card auto-close barrier.
   final Map<int, SlidableController> _slidableControllers = {};
+
+  // Peek at sold vehicles without touching the saved setting; it lasts until
+  // the person leaves the screen.
+  bool _showSoldOnce = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The one-time usage-statistics question, once the garage is on screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) askForUsageStats(context, ref);
+    });
+  }
 
   @override
   void dispose() {
@@ -69,6 +85,8 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
     final apiKey = ref.watch(apiKeyProvider).value;
     final currency = ref.watch(currencySymbolProvider);
     final units = ref.watch(unitsSettingsProvider);
+    final hideSold = ref.watch(hideSoldVehiclesProvider);
+    final defaultId = ref.watch(defaultVehicleIdProvider);
 
     // One surface for the screen: every control inside it that does not name
     // itself reports as `garage`, and the error and empty views know where they
@@ -83,6 +101,18 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
             titleWidget: const AppWordmark(),
             actions: [
               const SyncStatusAction(),
+              // The DoYouHost news, with a dot while a post is unread.
+              Badge(
+                isLabelVisible: ref.watch(newsUnreadCountProvider) > 0,
+                smallSize: 8,
+                backgroundColor: DashTokens.of(context).dangerInk,
+                alignment: const AlignmentDirectional(0.6, -0.5),
+                child: IconButton(
+                  tooltip: l10n.newsTitle,
+                  icon: const Icon(Icons.campaign_outlined),
+                  onPressed: _openNews,
+                ).tagged('garage.news'),
+              ),
               // On the home screen rather than only in settings: a bug is
               // noticed while using the app, and a route that runs through six
               // preference groups is one the person having the bug does not
@@ -112,10 +142,29 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
                 onRetry: _refresh,
                 retryLabel: l10n.retry,
               ),
-              data: (vehicles) {
-                if (vehicles.isEmpty) {
+              data: (all) {
+                if (all.isEmpty) {
                   return _EmptyGarage(l10n: l10n, onAdd: _openAddVehicle);
                 }
+                final soldCount = all.where((i) => i.vehicle.isSold).length;
+                final filtering = hideSold && !_showSoldOnce;
+                final shown = filtering
+                    ? [
+                        for (final i in all)
+                          if (!i.vehicle.isSold) i,
+                      ]
+                    : all;
+                // The default vehicle is pinned first; the rest keep the
+                // server's order.
+                final vehicles = [
+                  for (final i in shown)
+                    if (i.vehicle.id == defaultId) i,
+                  for (final i in shown)
+                    if (i.vehicle.id != defaultId) i,
+                ];
+                // Only offered when the setting is what hides them; with it off
+                // the sold ones are already in the list.
+                final showToggle = hideSold && soldCount > 0;
                 // The cards flow into 2–3 columns on wider (landscape) screens,
                 // built lazily so an off-screen vehicle costs nothing to scroll
                 // past — its photo included. SlidableAutoCloseBehavior closes
@@ -137,10 +186,24 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
                         sliver: SliverResponsiveCards(
                           spacing: DashSpace.lg,
                           runSpacing: DashSpace.lg,
-                          itemCount: vehicles.length + 1,
+                          itemCount: vehicles.length + (showToggle ? 2 : 1),
                           itemBuilder: (context, index) {
                             if (index == vehicles.length) {
                               return AddVehicleTile(onTap: _openAddVehicle);
+                            }
+                            if (index == vehicles.length + 1) {
+                              return _SoldToggle(
+                                label: filtering
+                                    ? l10n.garageSoldHidden(soldCount)
+                                    : l10n.garageSoldShown,
+                                icon: filtering
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                onPressed: () {
+                                  if (_closeOpenActions()) return;
+                                  setState(() => _showSoldOnce = filtering);
+                                },
+                              );
                             }
                             final info = vehicles[index];
                             // Clip each card to its grid cell so a slid-open
@@ -173,6 +236,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
                                       apiKey: apiKey,
                                       currencySymbol: currency,
                                       units: units,
+                                      isDefault: info.vehicle.id == defaultId,
                                       onTap: () => context.push(
                                         '/vehicle/${info.vehicle.id}',
                                       ),
@@ -202,6 +266,11 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
     context.push('/settings');
   }
 
+  void _openNews() {
+    if (_closeOpenActions()) return;
+    context.push(newsRoute);
+  }
+
   void _openFeedback() {
     if (_closeOpenActions()) return;
     context.push(bugReportRoute);
@@ -222,6 +291,38 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
   /// garage + vehicle-info providers itself, so no navigation is needed.
   Future<void> _editVehicle(Vehicle vehicle) =>
       showVehicleForm(context, existing: vehicle);
+}
+
+/// The button under the garage that peeks at sold vehicles (or hides them
+/// again) without changing the saved setting. An outlined button with an icon,
+/// not a caption: a bare text line gave no sign it could be tapped.
+class _SoldToggle extends StatelessWidget {
+  const _SoldToggle({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DashTokens.of(context);
+    return Center(
+      child: OutlinedButton.icon(
+        // Grey, not the gold accent: it is a side path, not the screen's action.
+        style: OutlinedButton.styleFrom(
+          foregroundColor: t.textSecondary,
+          side: BorderSide(color: t.textTertiary),
+        ),
+        onPressed: onPressed,
+        icon: Icon(icon, size: 18),
+        label: Text(label, textAlign: TextAlign.center),
+      ).tagged('garage.soldToggle'),
+    );
+  }
 }
 
 /// The slide-out "Edit" action for a vehicle card: a floating gold→orange pill

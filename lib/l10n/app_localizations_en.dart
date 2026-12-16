@@ -1060,4 +1060,186 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsStoredDataCleared => 'Stored data cleared.';
+
+  @override
+  String get settingsGarage => 'Garage';
+
+  @override
+  String get settingsHideSold => 'Hide sold vehicles';
+
+  @override
+  String get settingsHideSoldNote =>
+      'Hides vehicles that have a sold date. LubeLogger\'s own setting can\'t be read over the API, so this one is kept on this phone.';
+
+  @override
+  String garageSoldBadge(String date) {
+    return 'SOLD $date';
+  }
+
+  @override
+  String garageSoldHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sold vehicles hidden · Show',
+      one: '1 sold vehicle hidden · Show',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get garageSoldShown => 'Sold vehicles shown · Hide';
+
+  @override
+  String get formVehicleDefault => 'Default vehicle';
+
+  @override
+  String get formVehicleDefaultSub =>
+      'Starred and pinned first in the garage. The Add fuel shortcut opens this vehicle.';
+
+  @override
+  String get garageDefaultVehicle => 'Default vehicle';
+
+  @override
+  String get formFuelVehicle => 'Vehicle';
+
+  @override
+  String get quickActionAllSoldHidden =>
+      'No vehicles to choose from: all of them are sold and hidden.';
+
+  @override
+  String get usageSectionTitle => 'Usage statistics';
+
+  @override
+  String get usageSwitchTitle => 'Anonymous usage statistics';
+
+  @override
+  String get usageSwitchDesc =>
+      'Once a day: which screens and buttons you use. No vehicle names, plates, records or keys. Off: nothing is sent.';
+
+  @override
+  String get usageDetailsTitle => 'What is sent';
+
+  @override
+  String get usageDetailsSubtitle => 'The list and an example';
+
+  @override
+  String get usagePromptTitle => 'Help improve the app?';
+
+  @override
+  String get usagePromptBody =>
+      'Once a day we send an anonymous record of the screens and buttons that are used. No vehicle names, plates, records or keys.';
+
+  @override
+  String get usagePromptDetails => 'What exactly is sent';
+
+  @override
+  String get usagePromptAllow => 'I agree';
+
+  @override
+  String get usagePromptDecline => 'No, thanks';
+
+  @override
+  String get usageSentHeader => 'Sent';
+
+  @override
+  String get usageSentScreens => 'Opened screens';
+
+  @override
+  String get usageSentScreensEx => 'e.g., Garage';
+
+  @override
+  String get usageSentTaps => 'Pressed buttons';
+
+  @override
+  String get usageSentTapsEx => 'e.g., Add vehicle';
+
+  @override
+  String get usageSentWrites => 'Writes the server accepted';
+
+  @override
+  String get usageSentWritesEx => 'e.g., Add fuel record';
+
+  @override
+  String get usageSentSystem => 'App and Android version, language';
+
+  @override
+  String get usageSentNote =>
+      'Once a day at most, with no count or time of use.';
+
+  @override
+  String get usageExampleHeader => 'Example: one day';
+
+  @override
+  String get usageNotSentHeader => 'Not sent';
+
+  @override
+  String get usageNotSentNames => 'Vehicle names, plates and record contents';
+
+  @override
+  String get usageNotSentSecrets => 'Server address, API keys and files';
+
+  @override
+  String get usageNotSentDevice => 'Phone model';
+
+  @override
+  String get usageSentServer =>
+      'Version of your LubeLogger server, numbers only';
+
+  @override
+  String get usageServerNote =>
+      'Counted with Aptabase, open-source software, on the developer\'s own server.';
+
+  @override
+  String get newsTitle => 'DoYouHost news';
+
+  @override
+  String get newsDesc =>
+      'Announcements about the app, fetched from news.doyouhost.dev. Off: the app does not contact that server.';
+
+  @override
+  String get newsTurnOff => 'Turn off DoYouHost news';
+
+  @override
+  String get newsOffNote => 'DoYouHost news is off.';
+
+  @override
+  String get newsTurnOn => 'Turn on';
+
+  @override
+  String get newsLoadFailed => 'Could not load this post';
+
+  @override
+  String get newsVideoFailed => 'Could not download the video';
+
+  @override
+  String newsDownloading(String received, String total) {
+    return '$received of $total';
+  }
+
+  @override
+  String get newsPostGone => 'This post is no longer available.';
+
+  @override
+  String get newsNew => 'New';
+
+  @override
+  String get newsLevelImportant => 'Important';
+
+  @override
+  String get newsLevelCritical => 'Critical';
+
+  @override
+  String get newsReadMore => 'Read more';
+
+  @override
+  String get newsEmpty => 'No announcements right now.';
+
+  @override
+  String newsEarlier(int count) {
+    return 'Earlier ($count)';
+  }
+
+  @override
+  String get newsMarkAllRead => 'Mark all as read';
 }

@@ -63,6 +63,10 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
 
   bool get _isEditing => widget.existing != null;
 
+  /// The vehicle the record goes to: the one the form opened for, unless a
+  /// new record switches it with the vehicle select.
+  late int _vehicleId = widget.vehicleId;
+
   @override
   void initState() {
     super.initState();
@@ -94,6 +98,11 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
     super.dispose();
   }
 
+  void _changeVehicle(int id) => setState(() {
+    _vehicleId = id;
+    _error = null;
+  });
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -110,6 +119,13 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
       onDelete: _confirmDelete,
       error: _error,
       fields: [
+        if (!_isEditing)
+          VehicleSelectField(
+            vehicleId: _vehicleId,
+            openedForId: widget.vehicleId,
+            enabled: !_submitting,
+            onChanged: _changeVehicle,
+          ),
         DateField(
           text: units.formatDate(_date),
           onPick: _submitting ? null : _pickDate,
@@ -228,7 +244,7 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
     try {
       if (existing == null) {
         await repo.addSupplyRecord(
-          vehicleId: widget.vehicleId,
+          vehicleId: _vehicleId,
           date: _date,
           description: _description.text.trim(),
           partQuantity: parseUserDecimal(_quantity.text)!,
@@ -255,7 +271,7 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
           extraFields: _extraFields,
         );
       }
-      ref.invalidate(supplyRecordsProvider(widget.vehicleId));
+      ref.invalidate(supplyRecordsProvider(_vehicleId));
       if (!mounted) return;
       Navigator.pop(context, true);
       messenger.showSnackBar(
@@ -296,7 +312,7 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
       await ref
           .read(vehiclesRepositoryProvider)
           .deleteSupplyRecord(widget.existing!.id);
-      ref.invalidate(supplyRecordsProvider(widget.vehicleId));
+      ref.invalidate(supplyRecordsProvider(_vehicleId));
       if (!mounted) return;
       Navigator.pop(context, true);
       messenger.showSnackBar(SnackBar(content: Text(l10n.recordDeleted)));

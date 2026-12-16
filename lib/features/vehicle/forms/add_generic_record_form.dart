@@ -96,6 +96,10 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
   String? _error;
 
   bool get _isEditing => widget.existing != null;
+
+  /// The vehicle the record goes to: the one the form opened for, unless a
+  /// new record switches it with the vehicle select.
+  late int _vehicleId = widget.vehicleId;
   bool get _hasOdometer => widget.kind.hasOdometer;
 
   @override
@@ -107,7 +111,7 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
       final o = e.odometer;
       if (o != null) {
         _odometer.text = formatFormNumber(
-          ref.read(vehicleUnitsProvider(widget.vehicleId)).toDisplayOdometer(o),
+          ref.read(vehicleUnitsProvider(_vehicleId)).toDisplayOdometer(o),
         );
       }
       _description.text = e.description;
@@ -129,11 +133,17 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
     super.dispose();
   }
 
+  void _changeVehicle(int id) => setState(() {
+    _vehicleId = id;
+    _error = null;
+    _odometer.clear();
+  });
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = DashTokens.of(context);
-    final units = ref.watch(vehicleUnitsProvider(widget.vehicleId));
+    final units = ref.watch(vehicleUnitsProvider(_vehicleId));
     final titles = _titlesFor(widget.kind, l10n);
 
     return RecordFormScaffold(
@@ -146,6 +156,13 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
       onDelete: _isEditing ? _confirmDelete : null,
       error: _error,
       fields: [
+        if (!_isEditing)
+          VehicleSelectField(
+            vehicleId: _vehicleId,
+            openedForId: widget.vehicleId,
+            enabled: !_submitting,
+            onChanged: _changeVehicle,
+          ),
         DateField(
           text: units.formatDate(_date),
           onPick: _submitting ? null : _pickDate,
@@ -256,14 +273,14 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
     // odometer-bearing kinds; tax sends none.
     final odometer = _hasOdometer
         ? ref
-              .read(vehicleUnitsProvider(widget.vehicleId))
+              .read(vehicleUnitsProvider(_vehicleId))
               .toStoredDistance(parseUserDecimal(_odometer.text)!.toDouble())
         : null;
     try {
       if (existing == null) {
         await repo.addRecord(
           kind: widget.kind,
-          vehicleId: widget.vehicleId,
+          vehicleId: _vehicleId,
           date: _date,
           description: _description.text.trim(),
           cost: parseUserDecimal(_cost.text)!,
@@ -352,8 +369,8 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
   /// monthly expense breakdown watches the tab list, so it follows.
   void _invalidateProviders() {
     ref.invalidate(
-      vehicleRecordsProvider((vehicleId: widget.vehicleId, kind: widget.kind)),
+      vehicleRecordsProvider((vehicleId: _vehicleId, kind: widget.kind)),
     );
-    ref.invalidate(vehicleInfoProvider(widget.vehicleId));
+    ref.invalidate(vehicleInfoProvider(_vehicleId));
   }
 }
