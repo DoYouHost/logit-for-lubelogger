@@ -715,6 +715,25 @@ class AppLocalizationsPl extends AppLocalizations {
   String get extraFieldsLabel => 'Pola własne';
 
   @override
+  String get extraFieldLocationTooltip => 'Użyj mojej bieżącej lokalizacji';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'Lokalizacja jest wyłączona na tym telefonie. Włącz ją i spróbuj ponownie.';
+
+  @override
+  String get extraFieldLocationDenied =>
+      'Nie przyznano uprawnienia do lokalizacji.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'Uprawnienie do lokalizacji jest zablokowane. Zezwól na nie w ustawieniach aplikacji w Androidzie.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'Nie udało się ustalić lokalizacji. Spróbuj ponownie.';
+
+  @override
   String get formStateOfCharge => 'Stan naładowania';
 
   @override

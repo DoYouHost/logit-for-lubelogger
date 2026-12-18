@@ -1346,6 +1346,36 @@ abstract class AppLocalizations {
   /// **'Custom fields'**
   String get extraFieldsLabel;
 
+  /// No description provided for @extraFieldLocationTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get extraFieldLocationTooltip;
+
+  /// No description provided for @extraFieldLocationServicesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off on this phone. Turn it on and try again.'**
+  String get extraFieldLocationServicesOff;
+
+  /// No description provided for @extraFieldLocationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was not granted.'**
+  String get extraFieldLocationDenied;
+
+  /// No description provided for @extraFieldLocationDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is blocked. Allow it in the app\'s settings in Android.'**
+  String get extraFieldLocationDeniedForever;
+
+  /// No description provided for @extraFieldLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location. Try again.'**
+  String get extraFieldLocationUnavailable;
+
   /// No description provided for @formStateOfCharge.
   ///
   /// In en, this message translates to:

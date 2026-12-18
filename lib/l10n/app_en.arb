@@ -374,6 +374,11 @@
   "attachmentOpenError": "Couldn't open the file.",
 
   "extraFieldsLabel": "Custom fields",
+  "extraFieldLocationTooltip": "Use my current location",
+  "extraFieldLocationServicesOff": "Location is turned off on this phone. Turn it on and try again.",
+  "extraFieldLocationDenied": "Location permission was not granted.",
+  "extraFieldLocationDeniedForever": "Location permission is blocked. Allow it in the app's settings in Android.",
+  "extraFieldLocationUnavailable": "Couldn't get your location. Try again.",
 
   "formStateOfCharge": "State of charge",
   "formStateOfChargeRange": "{start}% → {end}%",

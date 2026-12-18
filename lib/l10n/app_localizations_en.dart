@@ -704,6 +704,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get extraFieldsLabel => 'Custom fields';
 
   @override
+  String get extraFieldLocationTooltip => 'Use my current location';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'Location is turned off on this phone. Turn it on and try again.';
+
+  @override
+  String get extraFieldLocationDenied => 'Location permission was not granted.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'Location permission is blocked. Allow it in the app\'s settings in Android.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'Couldn\'t get your location. Try again.';
+
+  @override
   String get formStateOfCharge => 'State of charge';
 
   @override

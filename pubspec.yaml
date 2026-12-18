@@ -102,6 +102,9 @@ dependencies:
   # than the pure-Dart `image` package: decoding a 12 MP JPEG in Dart blocks for
   # seconds, and this runs while the user waits on the form.
   flutter_image_compress: ^2.5.1
+  # One reading for the pin button of a Location extra field, taken only when it
+  # is tapped. No background or continuous location.
+  geolocator: ^14.0.1
 
 dev_dependencies:
   flutter_test:

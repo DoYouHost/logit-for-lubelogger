@@ -24,6 +24,7 @@ import 'core/diagnostics/diagnostics_wiring.dart';
 import 'core/diagnostics/report_config.dart';
 import 'core/diagnostics/session_facts.dart';
 import 'core/format/chart_range.dart';
+import 'core/location/location_service.dart';
 import 'core/models/dashboard_chart.dart';
 import 'core/format/expense_timeline.dart';
 import 'core/format/fuel_entry_mode.dart';
@@ -416,6 +417,11 @@ class HideSoldVehiclesNotifier extends Notifier<bool> {
     state = hide;
   }
 }
+
+/// The phone's position, for the pin button of a Location extra field.
+final locationServiceProvider = Provider<LocationService>(
+  (ref) => const GeolocatorLocationService(),
+);
 
 /// Whether the app closes after a record added from a launcher shortcut is
 /// saved (Settings > Shortcuts).

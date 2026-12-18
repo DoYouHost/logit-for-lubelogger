@@ -714,6 +714,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get extraFieldsLabel => 'Benutzerdefinierte Felder';
 
   @override
+  String get extraFieldLocationTooltip => 'Meinen aktuellen Standort verwenden';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'Der Standort ist auf diesem Telefon ausgeschaltet. Schalte ihn ein und versuche es erneut.';
+
+  @override
+  String get extraFieldLocationDenied =>
+      'Die Standortberechtigung wurde nicht erteilt.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'Die Standortberechtigung ist gesperrt. Erlaube sie in den App-Einstellungen von Android.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'Der Standort konnte nicht ermittelt werden. Versuche es erneut.';
+
+  @override
   String get formStateOfCharge => 'Ladestand';
 
   @override

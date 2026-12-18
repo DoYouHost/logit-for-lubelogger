@@ -222,6 +222,11 @@
   "attachmentOpenError": "Die Datei konnte nicht geöffnet werden.",
 
   "extraFieldsLabel": "Benutzerdefinierte Felder",
+  "extraFieldLocationTooltip": "Meinen aktuellen Standort verwenden",
+  "extraFieldLocationServicesOff": "Der Standort ist auf diesem Telefon ausgeschaltet. Schalte ihn ein und versuche es erneut.",
+  "extraFieldLocationDenied": "Die Standortberechtigung wurde nicht erteilt.",
+  "extraFieldLocationDeniedForever": "Die Standortberechtigung ist gesperrt. Erlaube sie in den App-Einstellungen von Android.",
+  "extraFieldLocationUnavailable": "Der Standort konnte nicht ermittelt werden. Versuche es erneut.",
 
   "formStateOfCharge": "Ladestand",
   "formStateOfChargeRange": "{start} % → {end} %",

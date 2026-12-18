@@ -222,6 +222,11 @@
   "attachmentOpenError": "Impossible d’ouvrir le fichier.",
 
   "extraFieldsLabel": "Champs personnalisés",
+  "extraFieldLocationTooltip": "Utiliser ma position actuelle",
+  "extraFieldLocationServicesOff": "La localisation est désactivée sur ce téléphone. Activez-la et réessayez.",
+  "extraFieldLocationDenied": "L’autorisation de localisation n’a pas été accordée.",
+  "extraFieldLocationDeniedForever": "L’autorisation de localisation est bloquée. Autorisez-la dans les paramètres de l’application dans Android.",
+  "extraFieldLocationUnavailable": "Impossible d’obtenir votre position. Réessayez.",
 
   "formStateOfCharge": "Niveau de charge",
   "formStateOfChargeRange": "{start} % → {end} %",

@@ -23,7 +23,7 @@
     <div class="container">
       <h1 class="page-title">Privacy Policy</h1>
       <div class="card">
-        <p class="updated">Last updated: 15 December 2026</p>
+        <p class="updated">Last updated: 18 December 2026</p>
 
         <p>Logit is an unofficial, open-source Android companion app for a
         <strong>self-hosted LubeLogger server</strong> that manages vehicle maintenance records.
@@ -122,6 +122,14 @@
           report.</li>
           <li><strong>Notifications</strong> — used only if you opt in to reminder notifications, so
           the app can alert you when a maintenance reminder is due or overdue.</li>
+          <li><strong>Location</strong> — used only when you tap the pin button next to a Location
+          field of a record. The app then reads your position once and writes it into that field, and
+          it is saved with the record on your LubeLogger server like anything else you type. Android
+          asks for the permission at that moment, and you may allow approximate location only. The app
+          never reads your location otherwise: not in the background, not for statistics and not for a
+          report, and the position is not written to the diagnostic log. If you refuse or later
+          withdraw the permission in Android's settings, everything else keeps working and you can
+          still type the field by hand.</li>
           <li><strong>Background scheduling / run at startup</strong> — when reminder notifications are
           enabled, the app periodically checks your server for due reminders in the background and
           re-registers that check after a device restart. No data leaves your device beyond the

@@ -283,6 +283,11 @@
   "attachmentOpenError": "Nie udało się otworzyć pliku.",
 
   "extraFieldsLabel": "Pola własne",
+  "extraFieldLocationTooltip": "Użyj mojej bieżącej lokalizacji",
+  "extraFieldLocationServicesOff": "Lokalizacja jest wyłączona na tym telefonie. Włącz ją i spróbuj ponownie.",
+  "extraFieldLocationDenied": "Nie przyznano uprawnienia do lokalizacji.",
+  "extraFieldLocationDeniedForever": "Uprawnienie do lokalizacji jest zablokowane. Zezwól na nie w ustawieniach aplikacji w Androidzie.",
+  "extraFieldLocationUnavailable": "Nie udało się ustalić lokalizacji. Spróbuj ponownie.",
 
   "formStateOfCharge": "Stan naładowania",
   "formStateOfChargeRange": "{start}% → {end}%",

@@ -712,6 +712,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get extraFieldsLabel => 'Champs personnalisés';
 
   @override
+  String get extraFieldLocationTooltip => 'Utiliser ma position actuelle';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'La localisation est désactivée sur ce téléphone. Activez-la et réessayez.';
+
+  @override
+  String get extraFieldLocationDenied =>
+      'L’autorisation de localisation n’a pas été accordée.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'L’autorisation de localisation est bloquée. Autorisez-la dans les paramètres de l’application dans Android.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'Impossible d’obtenir votre position. Réessayez.';
+
+  @override
   String get formStateOfCharge => 'Niveau de charge';
 
   @override

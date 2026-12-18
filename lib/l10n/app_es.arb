@@ -222,6 +222,11 @@
   "attachmentOpenError": "No se pudo abrir el archivo.",
 
   "extraFieldsLabel": "Campos personalizados",
+  "extraFieldLocationTooltip": "Usar mi ubicación actual",
+  "extraFieldLocationServicesOff": "La ubicación está desactivada en este teléfono. Actívala e inténtalo de nuevo.",
+  "extraFieldLocationDenied": "No se concedió el permiso de ubicación.",
+  "extraFieldLocationDeniedForever": "El permiso de ubicación está bloqueado. Permítelo en los ajustes de la aplicación en Android.",
+  "extraFieldLocationUnavailable": "No se pudo obtener tu ubicación. Inténtalo de nuevo.",
 
   "formStateOfCharge": "Nivel de carga",
   "formStateOfChargeRange": "{start} % → {end} %",

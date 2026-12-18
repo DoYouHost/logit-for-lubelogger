@@ -715,6 +715,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get extraFieldsLabel => 'Campos personalizados';
 
   @override
+  String get extraFieldLocationTooltip => 'Usar mi ubicación actual';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'La ubicación está desactivada en este teléfono. Actívala e inténtalo de nuevo.';
+
+  @override
+  String get extraFieldLocationDenied =>
+      'No se concedió el permiso de ubicación.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'El permiso de ubicación está bloqueado. Permítelo en los ajustes de la aplicación en Android.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'No se pudo obtener tu ubicación. Inténtalo de nuevo.';
+
+  @override
   String get formStateOfCharge => 'Nivel de carga';
 
   @override
