@@ -194,6 +194,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             ),
             if (state.error != null)
               ScrollIntoView(
+                // The controller sets a new state for every answer, even a
+                // refusal identical to the last one.
+                trigger: state,
                 child: Padding(
                   padding: const EdgeInsets.only(top: DashSpace.lg),
                   child: Text(

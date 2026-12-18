@@ -213,4 +213,55 @@ void main() {
     expect(error.top, greaterThanOrEqualTo(viewport.top));
     expect(error.bottom, lessThanOrEqualTo(viewport.bottom));
   });
+
+  testWidgets('a repeated sign-in error is scrolled into view again', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 3;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 280 * 3);
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: MaterialApp(
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const SetupScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final connect = find.byType(FilledButton).first;
+    final page = find.byType(SingleChildScrollView).first;
+
+    await tester.ensureVisible(connect);
+    await tester.pumpAndSettle();
+    await tester.tap(connect);
+    await tester.pumpAndSettle();
+
+    // Back to the top, then down until the button sits at the bottom edge: the
+    // same refusal arrives again without the error ever having gone away.
+    await tester.drag(page, const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    final edge = tester.getRect(page).bottom;
+    await tester.drag(
+      page,
+      Offset(0, -(tester.getRect(connect).bottom - edge + 4)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(connect);
+    await tester.pumpAndSettle();
+
+    final error = tester.getRect(find.text(en.errMissingUrl));
+    final viewport = tester.getRect(page);
+    expect(error.top, greaterThanOrEqualTo(viewport.top));
+    expect(error.bottom, lessThanOrEqualTo(viewport.bottom));
+  });
 }
