@@ -26,6 +26,7 @@ class SettingsRepository {
   static const _chartRangeKey = 'chart_default_range';
   static const _fuelEntryModeKey = 'fuel_entry_mode';
   static const _hideSoldKey = 'hide_sold_vehicles';
+  static const _closeAfterShortcutKey = 'close_after_shortcut';
   static const _defaultVehicleKey = 'default_vehicle_id';
   static const _usageStatsKey = 'usage_stats';
   static const _newsEnabledKey = 'news_enabled';
@@ -182,6 +183,16 @@ class SettingsRepository {
   Future<void> saveHideSoldVehicles(bool hide) {
     _logChange('hide_sold', hide);
     return _prefs.setBool(_hideSoldKey, hide);
+  }
+
+  /// Whether the app closes once a record started from a launcher shortcut is
+  /// saved. Off by default: closing is a choice, not what the app always did.
+  bool loadCloseAfterShortcut() =>
+      _prefs.getBool(_closeAfterShortcutKey) ?? false;
+
+  Future<void> saveCloseAfterShortcut(bool close) {
+    _logChange('close_after_shortcut', close);
+    return _prefs.setBool(_closeAfterShortcutKey, close);
   }
 
   /// The vehicle the garage stars and the Add fuel shortcut opens, or null.

@@ -566,6 +566,9 @@
   "settingsGarage": "Garage",
   "settingsHideSold": "Hide sold vehicles",
   "settingsHideSoldNote": "Hides vehicles that have a sold date. LubeLogger's own setting can't be read over the API, so this one is kept on this phone.",
+  "settingsShortcuts": "Shortcuts",
+  "settingsCloseAfterShortcut": "Close after saving from a shortcut",
+  "settingsCloseAfterShortcutNote": "After a record added with the Add fuel or Add odometer shortcut is saved, the app closes at once. Records added inside the app are not affected.",
   "garageSoldBadge": "SOLD {date}",
   "@garageSoldBadge": {
     "placeholders": { "date": { "type": "String" } }

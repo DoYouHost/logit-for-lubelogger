@@ -1946,6 +1946,24 @@ abstract class AppLocalizations {
   /// **'Hides vehicles that have a sold date. LubeLogger\'s own setting can\'t be read over the API, so this one is kept on this phone.'**
   String get settingsHideSoldNote;
 
+  /// No description provided for @settingsShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get settingsShortcuts;
+
+  /// No description provided for @settingsCloseAfterShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Close after saving from a shortcut'**
+  String get settingsCloseAfterShortcut;
+
+  /// No description provided for @settingsCloseAfterShortcutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'After a record added with the Add fuel or Add odometer shortcut is saved, the app closes at once. Records added inside the app are not affected.'**
+  String get settingsCloseAfterShortcutNote;
+
   /// No description provided for @garageSoldBadge.
   ///
   /// In en, this message translates to:

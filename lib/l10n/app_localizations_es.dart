@@ -1093,6 +1093,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Oculta los vehículos que tienen fecha de venta. El ajuste propio de LubeLogger no se puede leer a través de la API, así que este se guarda en este teléfono.';
 
   @override
+  String get settingsShortcuts => 'Accesos directos';
+
+  @override
+  String get settingsCloseAfterShortcut =>
+      'Cerrar tras guardar desde un acceso directo';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'En cuanto se guarda un registro añadido con el acceso directo «Añadir repostaje» o «Añadir lectura», la aplicación se cierra. Los registros añadidos dentro de la aplicación no se ven afectados.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'VENDIDO $date';
   }

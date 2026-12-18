@@ -417,6 +417,24 @@ class HideSoldVehiclesNotifier extends Notifier<bool> {
   }
 }
 
+/// Whether the app closes after a record added from a launcher shortcut is
+/// saved (Settings > Shortcuts).
+final closeAfterShortcutProvider =
+    NotifierProvider<CloseAfterShortcutNotifier, bool>(
+      CloseAfterShortcutNotifier.new,
+    );
+
+class CloseAfterShortcutNotifier extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.watch(settingsRepositoryProvider).loadCloseAfterShortcut();
+
+  Future<void> set(bool close) async {
+    await ref.read(settingsRepositoryProvider).saveCloseAfterShortcut(close);
+    state = close;
+  }
+}
+
 /// The vehicle marked as default (starred in the garage, opened by the Add
 /// fuel shortcut), or null. A stale id is harmless: consumers look it up in the
 /// garage and ignore it when it is gone.

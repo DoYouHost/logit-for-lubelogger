@@ -1094,6 +1094,16 @@ class AppLocalizationsPl extends AppLocalizations {
       'Ukrywa pojazdy z datą sprzedaży. Własnego ustawienia LubeLogger nie da się odczytać przez API, dlatego to jest zapisane na tym telefonie.';
 
   @override
+  String get settingsShortcuts => 'Skróty';
+
+  @override
+  String get settingsCloseAfterShortcut => 'Zamykaj po zapisie ze skrótu';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'Po zapisaniu rekordu dodanego skrótem „Dodaj tankowanie” lub „Dodaj licznik” aplikacja zamyka się od razu. Rekordy dodawane w samej aplikacji nie są objęte.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'SPRZEDANY $date';
   }

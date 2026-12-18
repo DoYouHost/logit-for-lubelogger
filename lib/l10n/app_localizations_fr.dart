@@ -1091,6 +1091,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Masque les véhicules qui ont une date de vente. Le réglage propre à LubeLogger n’est pas lisible via l’API ; celui-ci est donc conservé sur ce téléphone.';
 
   @override
+  String get settingsShortcuts => 'Raccourcis';
+
+  @override
+  String get settingsCloseAfterShortcut =>
+      'Fermer après l’enregistrement depuis un raccourci';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'Dès qu’une entrée ajoutée avec le raccourci « Ajouter un plein » ou « Ajouter un relevé » est sauvegardée, l’application se ferme. Les entrées ajoutées directement dans l’application ne sont pas concernées.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'VENDU $date';
   }

@@ -1075,6 +1075,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hides vehicles that have a sold date. LubeLogger\'s own setting can\'t be read over the API, so this one is kept on this phone.';
 
   @override
+  String get settingsShortcuts => 'Shortcuts';
+
+  @override
+  String get settingsCloseAfterShortcut => 'Close after saving from a shortcut';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'After a record added with the Add fuel or Add odometer shortcut is saved, the app closes at once. Records added inside the app are not affected.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'SOLD $date';
   }

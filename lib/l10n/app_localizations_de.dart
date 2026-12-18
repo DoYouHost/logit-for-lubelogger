@@ -1092,6 +1092,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Blendet Fahrzeuge mit Verkaufsdatum aus. Die Einstellung von LubeLogger selbst lässt sich nicht über die API lesen, deshalb wird diese auf diesem Telefon gespeichert.';
 
   @override
+  String get settingsShortcuts => 'Verknüpfungen';
+
+  @override
+  String get settingsCloseAfterShortcut =>
+      'Nach dem Speichern über eine Verknüpfung schließen';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'Nach dem Speichern eines Eintrags, der mit der Verknüpfung „Tanken erfassen“ oder „Kilometer erfassen“ angelegt wurde, schließt sich die App sofort. Einträge, die in der App selbst angelegt werden, sind nicht betroffen.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'VERKAUFT $date';
   }
