@@ -7,15 +7,16 @@ import 'package:dio/dio.dart';
 enum AppErrorCode {
   serverUnreachable,
 
-  /// 401. LubeLogger OVERLOADS this: it means *either* missing/invalid
-  /// credentials *or* a valid key/user with insufficient scope (the server
-  /// returns 401 + a `{success:false}` body for both, never 403 for scope).
-  /// So a 401 must NOT trigger an automatic logout — the credentials may be
-  /// fine and only the permission is lacking. See docs/api-server.md.
+  /// 401. LubeLogger OVERLOADS this: up to 1.7.0 it means *either*
+  /// missing/invalid credentials *or* a valid key/user with insufficient scope
+  /// (401 + a `{success:false}` body for both). So a 401 must NOT trigger an
+  /// automatic logout — the credentials may be fine and only the permission
+  /// is lacking. See docs/api-server.md.
   unauthorized,
 
-  /// 403 — reserved. LubeLogger's API rarely uses it (scope denial comes back
-  /// as 401), but a reverse proxy in front of the server may return it.
+  /// 403. From LubeLogger 1.7.1 a key without the scope, or without access to
+  /// the vehicle, gets this instead of 401; a reverse proxy may return it too.
+  /// Never a logout either.
   forbidden,
   badResponse,
 

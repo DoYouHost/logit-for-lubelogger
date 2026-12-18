@@ -118,20 +118,29 @@ class RecordFormScaffold extends StatelessWidget {
                       const SizedBox(height: DashSpace.lg),
                     ],
                     ...fields,
-                    if (error != null) ...[
-                      const SizedBox(height: DashSpace.md),
-                      Text(
-                        error!,
-                        style: TextStyle(
-                          color: t.dangerInk,
-                          fontFamily: DashTokens.fontUi,
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
             ),
+            // Outside the scroll view, like the buttons: at the end of a long
+            // form it sat below the fold and a refused save or delete looked
+            // like nothing had happened.
+            if (error != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  DashSpace.xl,
+                  DashSpace.md,
+                  DashSpace.xl,
+                  0,
+                ),
+                child: Text(
+                  error!,
+                  style: TextStyle(
+                    color: t.dangerInk,
+                    fontFamily: DashTokens.fontUi,
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.all(DashSpace.xl),
               child: Row(
