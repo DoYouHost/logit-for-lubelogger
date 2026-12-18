@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:lubelogger_mobile/core/location/location_service.dart';
@@ -11,6 +12,9 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 /// does at each step.
 class _FakePlatform extends GeolocatorPlatform with MockPlatformInterfaceMixin {
   bool enabled = true;
+
+  /// What `isLocationServiceEnabled` throws instead of answering, if set.
+  Object? enabledThrows;
   LocationPermission check = LocationPermission.whileInUse;
   Future<LocationPermission> Function() request = () async =>
       LocationPermission.whileInUse;
@@ -29,7 +33,11 @@ class _FakePlatform extends GeolocatorPlatform with MockPlatformInterfaceMixin {
   int requests = 0;
 
   @override
-  Future<bool> isLocationServiceEnabled() async => enabled;
+  Future<bool> isLocationServiceEnabled() async {
+    final error = enabledThrows;
+    if (error != null) throw error;
+    return enabled;
+  }
 
   @override
   Future<LocationPermission> checkPermission() async => check;
@@ -86,6 +94,25 @@ void main() {
     platform.check = LocationPermission.denied;
     expect((await failure()).failure, LocationFailure.servicesOff);
     expect(platform.requests, 0);
+  });
+
+  test(
+    'a failed services check is servicesOff for the plugin\'s own code',
+    () async {
+      platform.enabledThrows = PlatformException(
+        code: 'LOCATION_SERVICES_DISABLED',
+      );
+      final e = await failure();
+      expect(e.failure, LocationFailure.servicesOff);
+      expect(e.cause, isA<PlatformException>());
+    },
+  );
+
+  test('any other platform error is unavailable', () async {
+    platform.enabledThrows = PlatformException(code: 'SOMETHING_ELSE');
+    final e = await failure();
+    expect(e.failure, LocationFailure.unavailable);
+    expect(e.cause, isA<PlatformException>());
   });
 
   test('a refused request is denied, a blocked one is deniedForever', () async {

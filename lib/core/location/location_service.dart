@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 
 /// Why the phone's position could not be read.
@@ -39,7 +40,9 @@ class GeolocatorLocationService implements LocationService {
 
   /// How long to wait for the permission dialog. On Android a request the system
   /// cancels (an empty result) never completes in geolocator_android 5.3.1, and
-  /// the pin would spin for good.
+  /// the pin would spin for good. The plugin has no way to cancel a request, so
+  /// a dialog still open after this is reported as a refusal; an Allow tapped
+  /// afterwards is honoured on the next tap.
   final Duration permissionWait;
 
   /// A cold GPS fix outdoors can take longer than the web's four seconds, and
@@ -87,6 +90,16 @@ class GeolocatorLocationService implements LocationService {
     } on PermissionDeniedException catch (e) {
       // Withdrawn between the check and the reading.
       throw LocationException(LocationFailure.denied, e);
+    } on PlatformException catch (e) {
+      // The plugin turns most platform errors into exceptions of its own, but
+      // not `isLocationServiceEnabled`'s, and it leaves unmapped codes (such as
+      // ERROR_WHILE_ACQUIRING_POSITION) as they are.
+      throw LocationException(
+        e.code == 'LOCATION_SERVICES_DISABLED'
+            ? LocationFailure.servicesOff
+            : LocationFailure.unavailable,
+        e,
+      );
     } on Object catch (e) {
       throw LocationException(LocationFailure.unavailable, e);
     }
