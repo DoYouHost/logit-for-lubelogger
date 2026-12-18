@@ -102,9 +102,9 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Delete'));
+    await tester.tap(find.byIcon(Icons.delete_outline));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.tap(find.widgetWithText(FilledButton, en.actionDelete));
     await tester.pumpAndSettle();
 
     final error = find.text(en.errForbidden);
@@ -117,7 +117,7 @@ void main() {
     expect(
       tester.getRect(error).bottom,
       lessThanOrEqualTo(
-        tester.getRect(find.widgetWithText(FilledButton, 'Save')).top,
+        tester.getRect(find.widgetWithText(FilledButton, en.actionSave)).top,
       ),
     );
   });
