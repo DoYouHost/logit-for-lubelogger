@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -41,6 +42,37 @@ class _CapturingAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// Holds every write until [gate] opens, to keep a form submitting.
+class _GatedAdapter extends _CapturingAdapter {
+  final gate = Completer<void>();
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (options.method != 'GET') await gate.future;
+    return super.fetch(options, requestStream, cancelFuture);
+  }
+}
+
+/// A reading that arrives when the test says so.
+class _SlowLocation implements LocationService {
+  final reading = Completer<String>();
+  int calls = 0;
+
+  @override
+  Future<String> current() {
+    calls++;
+    return reading.future;
+  }
+
+  /// Ends the reading with a refusal instead of a position.
+  void fail(LocationFailure failure) =>
+      reading.completeError(LocationException(failure));
+}
+
 /// Answers from a queue, so a test chooses what each tap on the pin gets.
 class _FakeLocation implements LocationService {
   _FakeLocation(this._answers);
@@ -70,8 +102,12 @@ void main() {
 
   late _CapturingAdapter adapter;
 
-  Future<void> pump(WidgetTester tester, _FakeLocation location) async {
-    adapter = _CapturingAdapter();
+  Future<void> pump(
+    WidgetTester tester,
+    LocationService location, {
+    _CapturingAdapter? using,
+  }) async {
+    adapter = using ?? _CapturingAdapter();
     final dio = Dio(BaseOptions(baseUrl: 'http://server'))
       ..httpClientAdapter = adapter;
     await tester.pumpWidget(
@@ -214,6 +250,94 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(en.extraFieldLocationServicesOff), findsNothing);
+  });
+
+  testWidgets('text typed while the reading is pending is kept', (
+    tester,
+  ) async {
+    final location = _SlowLocation();
+    await pump(tester, location);
+
+    await tester.ensureVisible(pins.at(0));
+    await tester.tap(pins.at(0));
+    await tester.pump();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Station'),
+      'Shell A4',
+    );
+    location.reading.complete('50.064700,19.945000');
+    await tester.pumpAndSettle();
+
+    expect(text(tester, 'Station'), 'Shell A4');
+  });
+
+  testWidgets('a failed reading is not shown under text typed meanwhile', (
+    tester,
+  ) async {
+    final location = _SlowLocation();
+    await pump(tester, location);
+
+    await tester.ensureVisible(pins.at(0));
+    await tester.tap(pins.at(0));
+    await tester.pump();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Station'),
+      'Shell A4',
+    );
+    location.fail(LocationFailure.denied);
+    await tester.pumpAndSettle();
+
+    expect(text(tester, 'Station'), 'Shell A4');
+    expect(find.text(en.extraFieldLocationDenied), findsNothing);
+  });
+
+  testWidgets('a reading that arrives after Save is not written', (
+    tester,
+  ) async {
+    final location = _SlowLocation();
+    final gated = _GatedAdapter();
+    await pump(tester, location, using: gated);
+
+    await tester.ensureVisible(pins.at(0));
+    await tester.tap(pins.at(0));
+    await tester.pump();
+    await tester.enterText(
+      find.widgetWithText(
+        TextFormField,
+        en.formOdometerLabel(units.distanceLabel),
+      ),
+      '1000',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, en.actionAdd));
+    await tester.pump();
+    location.reading.complete('50.064700,19.945000');
+    await tester.pump();
+
+    expect(text(tester, 'Station'), isEmpty);
+    gated.gate.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('one reading at a time: the other pins wait', (tester) async {
+    final location = _SlowLocation();
+    await pump(tester, location);
+
+    await tester.ensureVisible(pins.at(0));
+    await tester.tap(pins.at(0));
+    await tester.pump();
+
+    final second = tester.widget<IconButton>(
+      find.ancestor(of: pins.at(1), matching: find.byType(IconButton)),
+    );
+    expect(second.onPressed, isNull);
+    expect(location.calls, 1);
+
+    location.reading.complete('1.000000,2.000000');
+    await tester.pumpAndSettle();
+    final again = tester.widget<IconButton>(
+      find.ancestor(of: pins.at(1), matching: find.byType(IconButton)),
+    );
+    expect(again.onPressed, isNotNull);
   });
 
   group('formatCoordinates', () {

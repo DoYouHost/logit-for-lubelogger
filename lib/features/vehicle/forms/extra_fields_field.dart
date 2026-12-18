@@ -215,7 +215,9 @@ class _ExtraFieldsFieldState extends ConsumerState<ExtraFieldsField> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.location_on_outlined),
-                onPressed: widget.enabled && !locating
+                // One reading at a time on this form: a second permission request
+                // would replace the first one's callbacks inside the plugin.
+                onPressed: widget.enabled && _locating.isEmpty
                     ? () => _locate(field)
                     : null,
               ).tagged('form.extrafield.location'),
@@ -233,39 +235,56 @@ class _ExtraFieldsFieldState extends ConsumerState<ExtraFieldsField> {
   /// permission is asked for here, the first time, and nothing is read before.
   Future<void> _locate(ExtraField field) async {
     final l10n = AppLocalizations.of(context);
+    final before = _controllerFor(field).text;
     setState(() {
       _locating.add(field.name);
       _locationErrors.remove(field.name);
     });
+    String? coordinates;
     String? error;
+    Object? cause;
     LocationFailure? failure;
     try {
-      final coordinates = await ref.read(locationServiceProvider).current();
-      if (!mounted) return;
-      _controllerFor(field).text = coordinates;
-      _set(field.name, coordinates);
+      coordinates = await ref.read(locationServiceProvider).current();
     } on LocationException catch (e) {
       failure = e.failure;
+      cause = e.cause;
       error = switch (e.failure) {
         LocationFailure.servicesOff => l10n.extraFieldLocationServicesOff,
         LocationFailure.denied => l10n.extraFieldLocationDenied,
         LocationFailure.deniedForever => l10n.extraFieldLocationDeniedForever,
         LocationFailure.unavailable => l10n.extraFieldLocationUnavailable,
       };
-    } on Object {
+    } on Object catch (e) {
       failure = LocationFailure.unavailable;
+      cause = e;
       error = l10n.extraFieldLocationUnavailable;
     }
-    // The outcome only, never the coordinates: where the user was is theirs.
+    // The outcome and the kind of failure, never the coordinates: where the
+    // user was is theirs. Logged before the mounted check so a form closed
+    // mid-reading still leaves its record.
     DiagnosticRecorder.active?.add(
       LogSource.ui,
       'location_pin',
-      fields: {'reason': failure?.name ?? 'ok'},
+      fields: {
+        'reason': failure?.name ?? 'ok',
+        'type': ?cause?.runtimeType.toString(),
+      },
     );
     if (!mounted) return;
+    // The reading is what the user asked for only if nothing else has touched
+    // the field since: typed text is kept, and a form that went on to submit
+    // is not written to behind its back.
+    final stale = !widget.enabled || _controllerFor(field).text != before;
+    if (coordinates != null && !stale) {
+      _controllerFor(field).text = coordinates;
+      _set(field.name, coordinates);
+    }
     setState(() {
       _locating.remove(field.name);
-      if (error != null) _locationErrors[field.name] = error;
+      // A failure the user has already moved past is not shown under what they
+      // typed, nor on a form that went on to submit.
+      if (error != null && !stale) _locationErrors[field.name] = error;
     });
   }
 

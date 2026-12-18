@@ -6,9 +6,12 @@ import 'package:geolocator/geolocator.dart';
 enum LocationFailure { servicesOff, denied, deniedForever, unavailable }
 
 class LocationException implements Exception {
-  const LocationException(this.failure);
+  const LocationException(this.failure, [this.cause]);
 
   final LocationFailure failure;
+
+  /// What the platform threw, kept so the log can name its type.
+  final Object? cause;
 
   @override
   String toString() => 'LocationException(${failure.name})';
@@ -30,7 +33,14 @@ String formatCoordinates(double latitude, double longitude) =>
     '${latitude.toStringAsFixed(6)},${longitude.toStringAsFixed(6)}';
 
 class GeolocatorLocationService implements LocationService {
-  const GeolocatorLocationService();
+  const GeolocatorLocationService({
+    this.permissionWait = const Duration(seconds: 60),
+  });
+
+  /// How long to wait for the permission dialog. On Android a request the system
+  /// cancels (an empty result) never completes in geolocator_android 5.3.1, and
+  /// the pin would spin for good.
+  final Duration permissionWait;
 
   /// A cold GPS fix outdoors can take longer than the web's four seconds, and
   /// the form shows a spinner meanwhile.
@@ -38,22 +48,30 @@ class GeolocatorLocationService implements LocationService {
 
   @override
   Future<String> current() async {
-    if (!await Geolocator.isLocationServiceEnabled()) {
-      throw const LocationException(LocationFailure.servicesOff);
-    }
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-    switch (permission) {
-      case LocationPermission.deniedForever:
-        throw const LocationException(LocationFailure.deniedForever);
-      case LocationPermission.denied || LocationPermission.unableToDetermine:
-        throw const LocationException(LocationFailure.denied);
-      case LocationPermission.whileInUse || LocationPermission.always:
-        break;
-    }
     try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        throw const LocationException(LocationFailure.servicesOff);
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission().timeout(
+          permissionWait,
+          // Reported as a refusal, but with the timeout as its cause so the log
+          // can tell it from a tap on Deny.
+          onTimeout: () => throw LocationException(
+            LocationFailure.denied,
+            TimeoutException('permission dialog', permissionWait),
+          ),
+        );
+      }
+      switch (permission) {
+        case LocationPermission.deniedForever:
+          throw const LocationException(LocationFailure.deniedForever);
+        case LocationPermission.denied || LocationPermission.unableToDetermine:
+          throw const LocationException(LocationFailure.denied);
+        case LocationPermission.whileInUse || LocationPermission.always:
+          break;
+      }
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
@@ -61,8 +79,16 @@ class GeolocatorLocationService implements LocationService {
         ),
       );
       return formatCoordinates(position.latitude, position.longitude);
-    } on Object {
-      throw const LocationException(LocationFailure.unavailable);
+    } on LocationException {
+      rethrow;
+    } on LocationServiceDisabledException catch (e) {
+      // Turned off between the check and the reading.
+      throw LocationException(LocationFailure.servicesOff, e);
+    } on PermissionDeniedException catch (e) {
+      // Withdrawn between the check and the reading.
+      throw LocationException(LocationFailure.denied, e);
+    } on Object catch (e) {
+      throw LocationException(LocationFailure.unavailable, e);
     }
   }
 }
