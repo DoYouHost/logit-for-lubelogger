@@ -391,5 +391,11 @@
   "newsReadMore": "En savoir plus",
   "newsEmpty": "Aucune annonce pour le moment.",
   "newsEarlier": "Précédentes ({count})",
-  "newsMarkAllRead": "Tout marquer comme lu"
+  "newsMarkAllRead": "Tout marquer comme lu",
+  "appUpdateTitle": "Nouvelle version de l’application disponible",
+  "appUpdateBody": "Disponible sur Google Play.",
+  "appUpdateDownloading": "Téléchargement…",
+  "appUpdateButton": "Mettre à jour",
+  "appUpdateReady": "Mise à jour téléchargée",
+  "appUpdateRestart": "Redémarrer"
 }

@@ -1273,4 +1273,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newsMarkAllRead => 'Mark all as read';
+
+  @override
+  String get appUpdateTitle => 'New app version available';
+
+  @override
+  String get appUpdateBody => 'Available on Google Play.';
+
+  @override
+  String get appUpdateDownloading => 'Downloading…';
+
+  @override
+  String get appUpdateButton => 'Update';
+
+  @override
+  String get appUpdateReady => 'Update downloaded';
+
+  @override
+  String get appUpdateRestart => 'Restart';
 }

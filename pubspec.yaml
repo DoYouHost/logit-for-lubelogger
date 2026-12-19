@@ -71,6 +71,13 @@ dependencies:
       url: https://github.com/DoYouHost/app-shared.git
       ref: v0.16.4
       path: packages/app_news_ui
+  # Google Play's flexible in-app update (phone only), shared with
+  # bambuddy-mobile. Same ref as the rest of app-shared.
+  app_update:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.16.4
+      path: packages/app_update
   # The ambient clock the news windows and the usage days read, so a test can
   # move time.
   clock: ^1.1.2

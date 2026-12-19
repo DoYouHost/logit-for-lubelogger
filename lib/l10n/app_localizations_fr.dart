@@ -1292,4 +1292,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get newsMarkAllRead => 'Tout marquer comme lu';
+
+  @override
+  String get appUpdateTitle => 'Nouvelle version de l’application disponible';
+
+  @override
+  String get appUpdateBody => 'Disponible sur Google Play.';
+
+  @override
+  String get appUpdateDownloading => 'Téléchargement…';
+
+  @override
+  String get appUpdateButton => 'Mettre à jour';
+
+  @override
+  String get appUpdateReady => 'Mise à jour téléchargée';
+
+  @override
+  String get appUpdateRestart => 'Redémarrer';
 }

@@ -635,5 +635,11 @@
   "@newsEarlier": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "newsMarkAllRead": "Mark all as read"
+  "newsMarkAllRead": "Mark all as read",
+  "appUpdateTitle": "New app version available",
+  "appUpdateBody": "Available on Google Play.",
+  "appUpdateDownloading": "Downloading…",
+  "appUpdateButton": "Update",
+  "appUpdateReady": "Update downloaded",
+  "appUpdateRestart": "Restart"
 }

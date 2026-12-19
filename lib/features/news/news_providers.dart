@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/news/news_client_factory.dart';
 import '../../providers.dart';
+import 'app_update.dart';
 
 bool _isDemo(Ref ref) => ref.read(serverProfileProvider)?.isDemo ?? false;
 
@@ -137,12 +138,15 @@ class NewsReadNotifier extends Notifier<Set<String>> {
   }
 }
 
-/// Unread posts that are current: an archived one is history, never a dot.
+/// Unread posts that are current, and an unread app update: an archived post is
+/// history, never a dot. Watching it also starts the Play check, so the garage's
+/// dot finds an update without the inbox being opened.
 final newsUnreadCountProvider = Provider<int>((ref) {
   final read = ref.watch(newsReadProvider);
   final now = clock.now();
-  return ref
+  final posts = ref
       .watch(newsPostsProvider)
       .where((p) => !p.isArchived(now) && !read.contains(p.id))
       .length;
+  return posts + (ref.watch(appUpdateProvider).unread ? 1 : 0);
 });

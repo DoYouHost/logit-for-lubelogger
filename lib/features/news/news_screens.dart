@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:app_news_core/app_news_core.dart';
 import 'package:app_news_ui/app_news_ui.dart';
+import 'package:app_update/app_update.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +17,7 @@ import '../../core/news/news_config.dart';
 import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
+import 'app_update.dart';
 import 'news_providers.dart';
 import 'news_strings.dart';
 
@@ -59,6 +61,7 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
     final newsOn = ref.watch(newsEnabledProvider);
     final posts = ref.watch(newsPostsProvider);
     final unread = ref.watch(newsUnreadCountProvider);
+    final update = ref.watch(appUpdateProvider);
     final now = clock.now();
     final current = [
       for (final p in posts)
@@ -79,11 +82,14 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
               IconButton(
                 tooltip: l10n.newsMarkAllRead,
                 icon: const Icon(Icons.done_all),
-                onPressed: () => unawaited(
-                  ref.read(newsReadProvider.notifier).markRead([
-                    for (final p in posts) p.id,
-                  ]),
-                ),
+                onPressed: () {
+                  ref.read(appUpdateProvider.notifier).markRead();
+                  unawaited(
+                    ref.read(newsReadProvider.notifier).markRead([
+                      for (final p in posts) p.id,
+                    ]),
+                  );
+                },
               ).tagged('news.mark_all_read'),
             // The one switch of the channel: Settings has none, so it is turned
             // off, and back on, from the inbox.
@@ -117,7 +123,8 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
                 ),
               ),
               children: [
-                if (current.isEmpty && newsOn)
+                if (update.offered) _AppUpdateCard(update),
+                if (current.isEmpty && newsOn && !update.offered)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: DashSpace.xl),
                     child: Text(
@@ -203,6 +210,109 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
         unawaited(ref.read(newsReadProvider.notifier).markRead([post.id]));
         unawaited(context.push(newsPostPath(post.id)));
       },
+    );
+  }
+}
+
+/// The app's own entry, pinned above the posts. There is nothing to expand.
+class _AppUpdateCard extends ConsumerWidget {
+  const _AppUpdateCard(this.update);
+
+  final AppUpdate update;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final t = DashTokens.of(context);
+    final updates = ref.read(appUpdateProvider.notifier);
+    final (title, body, action) = switch (update.play.phase) {
+      PlayUpdatePhase.ready => (
+        l10n.appUpdateReady,
+        null,
+        TextButton(
+          onPressed: updates.install,
+          child: Text(l10n.appUpdateRestart),
+        ).tagged('news.app_update_restart'),
+      ),
+      PlayUpdatePhase.downloading => (
+        l10n.appUpdateTitle,
+        l10n.appUpdateDownloading,
+        null,
+      ),
+      _ => (
+        l10n.appUpdateTitle,
+        l10n.appUpdateBody,
+        TextButton(
+          onPressed: () => unawaited(updates.download()),
+          child: Text(l10n.appUpdateButton),
+        ).tagged('news.app_update_download'),
+      ),
+    };
+    TextStyle style(double size, FontWeight weight, Color color) => TextStyle(
+      fontFamily: DashTokens.fontUi,
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: DashSpace.xs),
+      child: logTag(
+        'news.app_update',
+        // The ripple needs a Material below the card's opaque fill: Ink paints
+        // the fill onto it, so the splash lands on top of the fill.
+        Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: t.cardBox,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(DashRadius.xl),
+              onTap: update.unread ? updates.markRead : null,
+              child: Padding(
+                padding: const EdgeInsets.all(DashSpace.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.smartphone,
+                          size: DashIcon.sm,
+                          color: t.accentInk,
+                        ),
+                        const SizedBox(width: DashSpace.sm),
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: style(15, FontWeight.w700, t.textPrimary),
+                          ),
+                        ),
+                        if (update.unread) ...[
+                          const SizedBox(width: DashSpace.sm),
+                          DashPill(
+                            label: l10n.newsNew,
+                            accent: t.accent,
+                            accentInk: t.accentInk,
+                            dense: true,
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (body != null) ...[
+                      const SizedBox(height: DashSpace.xs),
+                      Text(
+                        body,
+                        style: style(13, FontWeight.w400, t.textSecondary),
+                      ),
+                    ],
+                    if (action != null)
+                      Align(alignment: Alignment.centerLeft, child: action),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -31,6 +31,7 @@ class SettingsRepository {
   static const _usageStatsKey = 'usage_stats';
   static const _newsEnabledKey = 'news_enabled';
   static const _newsReadKey = 'news_read_ids';
+  static const _appUpdateSeenKey = 'app_update_seen_version';
 
   final SharedPreferences _prefs;
 
@@ -229,6 +230,12 @@ class SettingsRepository {
 
   Future<void> saveNewsRead(Set<String> ids) =>
       _prefs.setStringList(_newsReadKey, ids.toList()..sort());
+
+  /// The Google Play `versionCode` whose update entry was last marked read.
+  int? loadAppUpdateSeen() => _prefs.getInt(_appUpdateSeenKey);
+
+  Future<void> saveAppUpdateSeen(int versionCode) =>
+      _prefs.setInt(_appUpdateSeenKey, versionCode);
 
   /// The diagnostic recording in progress, over the preferences key both
   /// applications shipped. Written by the UI isolate and read by the
