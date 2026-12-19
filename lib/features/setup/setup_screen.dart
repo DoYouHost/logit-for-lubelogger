@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/demo/demo_config.dart';
 import '../../core/theme/dash_theme.dart';
+import '../common/scroll_into_view.dart';
 import '../../l10n/app_localizations.dart';
 import 'providers.dart';
 import 'setup_error_text.dart';
@@ -192,15 +193,20 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               ).tagged('setup.demo'),
             ),
             if (state.error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: DashSpace.lg),
-                child: Text(
-                  setupErrorText(l10n, state.error!),
-                  style: TextStyle(
-                    fontFamily: DashTokens.fontUi,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: t.dangerInk,
+              ScrollIntoView(
+                // The controller sets a new state for every answer, even a
+                // refusal identical to the last one.
+                trigger: state,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: DashSpace.lg),
+                  child: Text(
+                    setupErrorText(l10n, state.error!),
+                    style: TextStyle(
+                      fontFamily: DashTokens.fontUi,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: t.dangerInk,
+                    ),
                   ),
                 ),
               ),

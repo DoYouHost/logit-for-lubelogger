@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/location/location_service.dart';
 import '../../../core/models/extra_field.dart';
 import '../../../core/theme/dash_theme.dart';
 import '../../../l10n/app_localizations.dart';
@@ -47,6 +48,11 @@ class _ExtraFieldsFieldState extends ConsumerState<ExtraFieldsField> {
   };
 
   final Map<String, TextEditingController> _controllers = {};
+
+  /// Location fields waiting for a reading, and why the last one failed, both
+  /// keyed by field name.
+  final Set<String> _locating = {};
+  final Map<String, String> _locationErrors = {};
 
   /// Null until the template resolves — and permanently null on a server that
   /// has no `/api/extrafields`, which [mergeExtraFields] handles.
@@ -167,10 +173,11 @@ class _ExtraFieldsFieldState extends ConsumerState<ExtraFieldsField> {
       ),
       ExtraFieldType.number ||
       ExtraFieldType.decimal => _text(field, label, l10n, t, numeric: true),
-      // Location is a plain string here: the web's pick-my-position button
-      // fills the same field from the browser's geolocation API.
-      ExtraFieldType.text ||
-      ExtraFieldType.location => _text(field, label, l10n, t),
+      ExtraFieldType.text => _text(field, label, l10n, t),
+      // A plain string the user can type, with the web's pick-my-position
+      // button: it fills the field with the phone's position when tapped, and
+      // never on its own. What the place means is the field's name, the user's.
+      ExtraFieldType.location => _text(field, label, l10n, t, pin: true),
     };
   }
 
@@ -180,8 +187,10 @@ class _ExtraFieldsFieldState extends ConsumerState<ExtraFieldsField> {
     AppLocalizations l10n,
     DashTokens t, {
     bool numeric = false,
+    bool pin = false,
   }) {
     final decimal = field.fieldType == ExtraFieldType.decimal;
+    final locating = _locating.contains(field.name);
     return TextFormField(
       controller: _controllerFor(field),
       enabled: widget.enabled,
@@ -192,10 +201,91 @@ class _ExtraFieldsFieldState extends ConsumerState<ExtraFieldsField> {
           ? decimalInputFormatters
           : integerInputFormatters,
       style: numeric ? const TextStyle(fontFamily: DashTokens.fontMono) : null,
-      decoration: dashFieldDecoration(t, labelText: label),
+      decoration: dashFieldDecoration(t, labelText: label).copyWith(
+        // The form's own validation error, when there is one, wins over this.
+        errorText: _locationErrors[field.name],
+        suffixIcon: !pin
+            ? null
+            : IconButton(
+                tooltip: l10n.extraFieldLocationTooltip,
+                icon: locating
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.location_on_outlined),
+                // One reading at a time on this form: a second permission request
+                // would replace the first one's callbacks inside the plugin.
+                onPressed: widget.enabled && _locating.isEmpty
+                    ? () => _locate(field)
+                    : null,
+              ).tagged('form.extrafield.location'),
+      ),
       validator: (v) => _requiredError(field, v, l10n),
-      onChanged: (v) => _set(field.name, v),
+      onChanged: (v) {
+        _set(field.name, v);
+        // Typing over a failed reading ends the message about it.
+        if (_locationErrors.remove(field.name) != null) setState(() {});
+      },
     );
+  }
+
+  /// Writes the phone's position into [field]. Only ever from the button: the
+  /// permission is asked for here, the first time, and nothing is read before.
+  Future<void> _locate(ExtraField field) async {
+    final l10n = AppLocalizations.of(context);
+    final before = _controllerFor(field).text;
+    setState(() {
+      _locating.add(field.name);
+      _locationErrors.remove(field.name);
+    });
+    String? coordinates;
+    String? error;
+    Object? cause;
+    LocationFailure? failure;
+    try {
+      coordinates = await ref.read(locationServiceProvider).current();
+    } on LocationException catch (e) {
+      failure = e.failure;
+      cause = e.cause;
+      error = switch (e.failure) {
+        LocationFailure.servicesOff => l10n.extraFieldLocationServicesOff,
+        LocationFailure.denied => l10n.extraFieldLocationDenied,
+        LocationFailure.deniedForever => l10n.extraFieldLocationDeniedForever,
+        LocationFailure.unavailable => l10n.extraFieldLocationUnavailable,
+      };
+    } on Object catch (e) {
+      failure = LocationFailure.unavailable;
+      cause = e;
+      error = l10n.extraFieldLocationUnavailable;
+    }
+    // The outcome and the kind of failure, never the coordinates: where the
+    // user was is theirs. Logged before the mounted check so a form closed
+    // mid-reading still leaves its record.
+    DiagnosticRecorder.active?.add(
+      LogSource.ui,
+      'location_pin',
+      fields: {
+        'reason': failure?.name ?? 'ok',
+        'type': ?cause?.runtimeType.toString(),
+      },
+    );
+    if (!mounted) return;
+    // The reading is what the user asked for only if nothing else has touched
+    // the field since: typed text is kept, and a form that went on to submit
+    // is not written to behind its back.
+    final stale = !widget.enabled || _controllerFor(field).text != before;
+    if (coordinates != null && !stale) {
+      _controllerFor(field).text = coordinates;
+      _set(field.name, coordinates);
+    }
+    setState(() {
+      _locating.remove(field.name);
+      // A failure the user has already moved past is not shown under what they
+      // typed, nor on a form that went on to submit.
+      if (error != null && !stale) _locationErrors[field.name] = error;
+    });
   }
 
   String? _requiredError(

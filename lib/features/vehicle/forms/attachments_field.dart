@@ -12,6 +12,7 @@ import '../../../core/theme/dash_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/error_messages.dart';
 import '../../../providers.dart';
+import '../../common/scroll_into_view.dart';
 import '../attachments/attachment_viewer.dart';
 
 /// A record form's file-attachments editor: pick files, upload them right away
@@ -216,11 +217,13 @@ class _AttachmentsFieldState extends ConsumerState<AttachmentsField> {
           ),
           if (_error != null) ...[
             const SizedBox(height: DashSpace.sm),
-            Text(
-              _error!,
-              style: TextStyle(
-                color: t.dangerInk,
-                fontFamily: DashTokens.fontUi,
+            ScrollIntoView(
+              child: Text(
+                _error!,
+                style: TextStyle(
+                  color: t.dangerInk,
+                  fontFamily: DashTokens.fontUi,
+                ),
               ),
             ),
           ],

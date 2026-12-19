@@ -71,6 +71,13 @@ dependencies:
       url: https://github.com/DoYouHost/app-shared.git
       ref: v0.16.4
       path: packages/app_news_ui
+  # Google Play's flexible in-app update (phone only), shared with
+  # bambuddy-mobile. Same ref as the rest of app-shared.
+  app_update:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.16.4
+      path: packages/app_update
   # The ambient clock the news windows and the usage days read, so a test can
   # move time.
   clock: ^1.1.2
@@ -102,6 +109,9 @@ dependencies:
   # than the pure-Dart `image` package: decoding a 12 MP JPEG in Dart blocks for
   # seconds, and this runs while the user waits on the form.
   flutter_image_compress: ^2.5.1
+  # One reading for the pin button of a Location extra field, taken only when it
+  # is tapped. No background or continuous location.
+  geolocator: ^14.0.1
 
 dev_dependencies:
   flutter_test:

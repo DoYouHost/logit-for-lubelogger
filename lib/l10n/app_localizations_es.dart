@@ -145,6 +145,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chartRemindersByUrgency => 'Recordatorios por urgencia';
 
   @override
+  String get dashDragHint =>
+      'Mantén pulsada una tarjeta y arrástrala para moverla';
+
+  @override
   String get chartFuelMileage => 'Consumo de combustible';
 
   @override
@@ -711,6 +715,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get extraFieldsLabel => 'Campos personalizados';
 
   @override
+  String get extraFieldLocationTooltip => 'Usar mi ubicación actual';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'La ubicación está desactivada en este teléfono. Actívala e inténtalo de nuevo.';
+
+  @override
+  String get extraFieldLocationDenied =>
+      'No se concedió el permiso de ubicación.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'El permiso de ubicación está bloqueado. Permítelo en los ajustes de la aplicación en Android.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'No se pudo obtener tu ubicación. Inténtalo de nuevo.';
+
+  @override
   String get formStateOfCharge => 'Nivel de carga';
 
   @override
@@ -1089,6 +1112,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Oculta los vehículos que tienen fecha de venta. El ajuste propio de LubeLogger no se puede leer a través de la API, así que este se guarda en este teléfono.';
 
   @override
+  String get settingsShortcuts => 'Accesos directos';
+
+  @override
+  String get settingsCloseAfterShortcut =>
+      'Cerrar tras guardar desde un acceso directo';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'En cuanto se guarda un registro añadido con el acceso directo «Añadir repostaje» o «Añadir lectura», la aplicación se cierra. Los registros añadidos dentro de la aplicación no se ven afectados.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'VENDIDO $date';
   }
@@ -1260,4 +1294,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get newsMarkAllRead => 'Marcar todo como leído';
+
+  @override
+  String get appUpdateTitle => 'Nueva versión de la aplicación disponible';
+
+  @override
+  String get appUpdateBody => 'Disponible en Google Play.';
+
+  @override
+  String get appUpdateDownloading => 'Descargando…';
+
+  @override
+  String get appUpdateButton => 'Actualizar';
+
+  @override
+  String get appUpdateReady => 'Actualización descargada';
+
+  @override
+  String get appUpdateRestart => 'Reiniciar';
 }

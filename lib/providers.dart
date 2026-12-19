@@ -24,6 +24,8 @@ import 'core/diagnostics/diagnostics_wiring.dart';
 import 'core/diagnostics/report_config.dart';
 import 'core/diagnostics/session_facts.dart';
 import 'core/format/chart_range.dart';
+import 'core/location/location_service.dart';
+import 'core/models/dashboard_chart.dart';
 import 'core/format/expense_timeline.dart';
 import 'core/format/fuel_entry_mode.dart';
 import 'core/format/gas_stats.dart';
@@ -49,6 +51,8 @@ import 'core/settings/server_profile.dart';
 import 'core/settings/settings_repository.dart';
 import 'core/settings/units_settings.dart';
 import 'data/vehicles_repository.dart';
+
+export 'core/models/dashboard_chart.dart';
 
 /// Riverpod 3 retries a provider that throws an `Exception` up to ten times with
 /// a growing delay. Here a failed read is an answer to show (an error view with a
@@ -165,9 +169,6 @@ class ChartDefaultRangeNotifier extends Notifier<ChartRangePreset> {
   }
 }
 
-/// The dashboard charts whose range can be switched.
-enum DashboardChart { expensesByType, expensesDistance, economy }
-
 /// One chart on one vehicle's dashboard. Per vehicle because a custom range
 /// fitted to one vehicle's history is usually empty on another.
 typedef ChartKey = ({int vehicleId, DashboardChart chart});
@@ -228,6 +229,51 @@ class TabOrderNotifier extends Notifier<List<VehicleTab>> {
     next.insert(newIndex, next.removeAt(oldIndex));
     await ref.read(settingsRepositoryProvider).saveTabOrder(next);
     state = next;
+  }
+}
+
+/// The order of the cards under the dashboard's stat block.
+final chartOrderProvider =
+    NotifierProvider<ChartOrderNotifier, List<DashboardChart>>(
+      ChartOrderNotifier.new,
+    );
+
+class ChartOrderNotifier extends Notifier<List<DashboardChart>> {
+  @override
+  List<DashboardChart> build() =>
+      ref.watch(settingsRepositoryProvider).loadChartOrder();
+
+  /// Puts [chart] at [index], counted in the list with [chart] taken out.
+  Future<void> move(DashboardChart chart, int index) async {
+    final next = [...state]..remove(chart);
+    next.insert(index, chart);
+    await ref.read(settingsRepositoryProvider).saveChartOrder(next);
+    state = next;
+  }
+}
+
+/// Whether the dashboard should act out how cards are moved: once per install,
+/// and on every visit on the demo server, which leaves the install's one unused.
+final dragHintProvider = NotifierProvider.autoDispose<DragHintNotifier, bool>(
+  DragHintNotifier.new,
+);
+
+class DragHintNotifier extends Notifier<bool> {
+  bool get _isDemo => ref.read(serverProfileProvider)?.isDemo ?? false;
+
+  @override
+  bool build() {
+    ref.watch(serverProfileProvider);
+    return _isDemo ||
+        !ref.watch(settingsRepositoryProvider).loadDragHintShown();
+  }
+
+  /// The hint was seen through, or the user touched the dashboard. Nothing
+  /// replays it from here: not a card moved into first place either.
+  void done() {
+    if (!state) return;
+    if (!_isDemo) ref.read(settingsRepositoryProvider).saveDragHintShown();
+    state = false;
   }
 }
 
@@ -369,6 +415,29 @@ class HideSoldVehiclesNotifier extends Notifier<bool> {
   Future<void> set(bool hide) async {
     await ref.read(settingsRepositoryProvider).saveHideSoldVehicles(hide);
     state = hide;
+  }
+}
+
+/// The phone's position, for the pin button of a Location extra field.
+final locationServiceProvider = Provider<LocationService>(
+  (ref) => const GeolocatorLocationService(),
+);
+
+/// Whether the app closes after a record added from a launcher shortcut is
+/// saved (Settings > Shortcuts).
+final closeAfterShortcutProvider =
+    NotifierProvider<CloseAfterShortcutNotifier, bool>(
+      CloseAfterShortcutNotifier.new,
+    );
+
+class CloseAfterShortcutNotifier extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.watch(settingsRepositoryProvider).loadCloseAfterShortcut();
+
+  Future<void> set(bool close) async {
+    await ref.read(settingsRepositoryProvider).saveCloseAfterShortcut(close);
+    state = close;
   }
 }
 

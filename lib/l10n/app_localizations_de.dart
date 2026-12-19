@@ -145,6 +145,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chartRemindersByUrgency => 'Erinnerungen nach Dringlichkeit';
 
   @override
+  String get dashDragHint =>
+      'Halte eine Karte gedrückt und ziehe sie, um sie zu verschieben';
+
+  @override
   String get chartFuelMileage => 'Kraftstoffverbrauch';
 
   @override
@@ -710,6 +714,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get extraFieldsLabel => 'Benutzerdefinierte Felder';
 
   @override
+  String get extraFieldLocationTooltip => 'Meinen aktuellen Standort verwenden';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'Der Standort ist auf diesem Telefon ausgeschaltet. Schalte ihn ein und versuche es erneut.';
+
+  @override
+  String get extraFieldLocationDenied =>
+      'Die Standortberechtigung wurde nicht erteilt.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'Die Standortberechtigung ist gesperrt. Erlaube sie in den App-Einstellungen von Android.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'Der Standort konnte nicht ermittelt werden. Versuche es erneut.';
+
+  @override
   String get formStateOfCharge => 'Ladestand';
 
   @override
@@ -1088,6 +1111,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Blendet Fahrzeuge mit Verkaufsdatum aus. Die Einstellung von LubeLogger selbst lässt sich nicht über die API lesen, deshalb wird diese auf diesem Telefon gespeichert.';
 
   @override
+  String get settingsShortcuts => 'Verknüpfungen';
+
+  @override
+  String get settingsCloseAfterShortcut =>
+      'Nach dem Speichern über eine Verknüpfung schließen';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'Nach dem Speichern eines Eintrags, der mit der Verknüpfung „Tanken erfassen“ oder „Kilometer erfassen“ angelegt wurde, schließt sich die App sofort. Einträge, die in der App selbst angelegt werden, sind nicht betroffen.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'VERKAUFT $date';
   }
@@ -1259,4 +1293,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get newsMarkAllRead => 'Alle als gelesen markieren';
+
+  @override
+  String get appUpdateTitle => 'Neue App-Version verfügbar';
+
+  @override
+  String get appUpdateBody => 'Bei Google Play erhältlich.';
+
+  @override
+  String get appUpdateDownloading => 'Wird heruntergeladen…';
+
+  @override
+  String get appUpdateButton => 'Aktualisieren';
+
+  @override
+  String get appUpdateReady => 'Update heruntergeladen';
+
+  @override
+  String get appUpdateRestart => 'Neustart';
 }

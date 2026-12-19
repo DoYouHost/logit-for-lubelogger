@@ -2,11 +2,13 @@ import 'dart:convert';
 
 import 'package:app_news_core/app_news_core.dart';
 import 'package:clock/clock.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lubelogger_mobile/app.dart';
 import 'package:lubelogger_mobile/core/news/news_config.dart';
 import 'package:lubelogger_mobile/features/bug_report/report_wiring.dart';
+import 'package:lubelogger_mobile/features/news/app_update.dart';
 import 'package:lubelogger_mobile/features/news/news_providers.dart';
 import 'package:lubelogger_mobile/l10n/app_localizations_en.dart';
 import 'package:lubelogger_mobile/providers.dart';
@@ -19,6 +21,10 @@ import 'news_harness.dart';
 
 final en = AppLocalizationsEn();
 
+// The real app_update and in_app_update run over mocked channels.
+const _playMethods = MethodChannel('de.ffuf.in_app_update/methods');
+const _playEvents = EventChannel('de.ffuf.in_app_update/stateEvents');
+
 /// Where the news shows: a dot on the garage's news icon, the inbox itself, and
 /// the switch in its overflow menu.
 void main() {
@@ -30,6 +36,55 @@ void main() {
     requests = [];
     clientsBuilt = 0;
   });
+
+  /// Plays the part of Google Play: [installer] is who installed the app, and
+  /// [offer] the `versionCode` it has to give, if any. Returns the Play calls.
+  List<String> play(String installer, {int? offer, int installStatus = 0}) {
+    PackageInfo.setMockInitialValues(
+      appName: 'Logit',
+      packageName: 'test',
+      version: '1.0.0',
+      buildNumber: '1',
+      buildSignature: '',
+      installerStore: installer,
+    );
+    final calls = <String>[];
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(_playMethods, (call) async {
+      calls.add(call.method);
+      return call.method == 'checkForUpdate'
+          ? {
+              'updateAvailability': offer == null ? 1 : 2,
+              'immediateAllowed': false,
+              'immediateAllowedPreconditions': <int>[],
+              'flexibleAllowed': true,
+              'flexibleAllowedPreconditions': <int>[],
+              'availableVersionCode': offer,
+              'installStatus': installStatus,
+              'packageName': 'test',
+              'clientVersionStalenessDays': null,
+              'updatePriority': 0,
+            }
+          : null;
+    });
+    messenger.setMockStreamHandler(
+      _playEvents,
+      MockStreamHandler.inline(onListen: (_, _) {}),
+    );
+    addTearDown(() {
+      PackageInfo.setMockInitialValues(
+        appName: 'Logit',
+        packageName: 'test',
+        version: '1.0.0',
+        buildNumber: '1',
+        buildSignature: '',
+      );
+      messenger.setMockMethodCallHandler(_playMethods, null);
+      messenger.setMockStreamHandler(_playEvents, null);
+    });
+    return calls;
+  }
 
   Future<ProviderContainer> pump(
     WidgetTester tester, {
@@ -220,5 +275,149 @@ void main() {
     expect(find.text(en.newsPostGone), findsOneWidget);
     expect(clientsBuilt, 0);
     expect(requests, isEmpty);
+  });
+
+  group('app update', () {
+    const playStore = 'com.android.vending';
+
+    testWidgets('an offer from Play is a card in the inbox and a dot', (
+      tester,
+    ) async {
+      play(playStore, offer: 42);
+      await pump(tester);
+
+      expect(dotShown(tester), isTrue);
+      await openNews(tester);
+
+      expect(find.text(en.appUpdateTitle), findsOneWidget);
+      expect(find.text(en.appUpdateButton), findsOneWidget);
+      // The card stands in for the empty-inbox line.
+      expect(find.text(en.newsEmpty), findsNothing);
+    });
+
+    testWidgets('opening the card clears the dot for that version only', (
+      tester,
+    ) async {
+      play(playStore, offer: 42);
+      final c = await pump(tester);
+      await openNews(tester);
+
+      await tester.tap(find.text(en.appUpdateTitle));
+      await tester.pumpAndSettle();
+
+      expect(c.read(appUpdateProvider).unread, isFalse);
+      expect(c.read(newsUnreadCountProvider), 0);
+      expect(c.read(settingsRepositoryProvider).loadAppUpdateSeen(), 42);
+    });
+
+    testWidgets('Update starts the Play flow and counts as seen', (
+      tester,
+    ) async {
+      final calls = play(playStore, offer: 42);
+      final c = await pump(tester);
+      await openNews(tester);
+
+      await tester.tap(find.text(en.appUpdateButton));
+      await tester.pumpAndSettle();
+
+      expect(calls, contains('startFlexibleUpdate'));
+      expect(c.read(appUpdateProvider).unread, isFalse);
+      expect(c.read(settingsRepositoryProvider).loadAppUpdateSeen(), 42);
+    });
+
+    testWidgets('a version already seen is offered but not unread', (
+      tester,
+    ) async {
+      play(playStore, offer: 42);
+      final c = await pump(tester, prefs: {'app_update_seen_version': 42});
+      await openNews(tester);
+
+      expect(c.read(appUpdateProvider).offered, isTrue);
+      expect(c.read(appUpdateProvider).unread, isFalse);
+      expect(c.read(newsUnreadCountProvider), 0);
+      expect(find.text(en.appUpdateTitle), findsOneWidget);
+      expect(find.text(en.newsNew), findsNothing);
+    });
+
+    testWidgets('a download in progress shows no button', (tester) async {
+      play(playStore, offer: 42, installStatus: 2);
+      await pump(tester);
+      await openNews(tester);
+
+      expect(find.text(en.appUpdateDownloading), findsOneWidget);
+      expect(find.byType(TextButton), findsNothing);
+    });
+
+    testWidgets('a downloaded update offers a restart that installs it', (
+      tester,
+    ) async {
+      final calls = play(playStore, offer: 42, installStatus: 11);
+      await pump(tester);
+      await openNews(tester);
+
+      expect(find.text(en.appUpdateReady), findsOneWidget);
+      expect(find.text(en.appUpdateButton), findsNothing);
+      await tester.tap(find.text(en.appUpdateRestart));
+      await tester.pumpAndSettle();
+
+      expect(calls, contains('completeFlexibleUpdate'));
+    });
+
+    testWidgets('a newer version is unread again', (tester) async {
+      play(playStore, offer: 43);
+      final c = await pump(tester, prefs: {'app_update_seen_version': 42});
+
+      expect(c.read(appUpdateProvider).offered, isTrue);
+      expect(c.read(appUpdateProvider).unread, isTrue);
+    });
+
+    testWidgets('mark all as read clears the update as well', (tester) async {
+      play(playStore, offer: 42);
+      final c = await pump(tester);
+      await openNews(tester);
+
+      await tester.tap(find.byTooltip(en.newsMarkAllRead));
+      await tester.pumpAndSettle();
+
+      expect(c.read(newsUnreadCountProvider), 0);
+      expect(c.read(settingsRepositoryProvider).loadAppUpdateSeen(), 42);
+      // The card stays: it is an offer, not a post.
+      expect(find.text(en.appUpdateTitle), findsOneWidget);
+    });
+
+    testWidgets('a sideloaded build never asks Play and shows nothing', (
+      tester,
+    ) async {
+      final calls = play('dev.imranr.obtainium', offer: 42);
+      await pump(tester);
+
+      expect(dotShown(tester), isFalse);
+      await openNews(tester);
+
+      expect(find.text(en.appUpdateTitle), findsNothing);
+      expect(find.text(en.newsEmpty), findsOneWidget);
+      expect(calls, isEmpty);
+    });
+
+    testWidgets('Play with nothing newer shows nothing', (tester) async {
+      final calls = play(playStore);
+      await pump(tester);
+
+      expect(calls, contains('checkForUpdate'));
+      expect(dotShown(tester), isFalse);
+      await openNews(tester);
+
+      expect(find.text(en.appUpdateTitle), findsNothing);
+      expect(find.text(en.newsEmpty), findsOneWidget);
+    });
+
+    testWidgets('the update shows with the news switched off', (tester) async {
+      play(playStore, offer: 42);
+      await pump(tester, prefs: {'news_enabled': false});
+      await openNews(tester);
+
+      expect(find.text(en.appUpdateTitle), findsOneWidget);
+      expect(find.text(en.newsOffNote), findsOneWidget);
+    });
   });
 }

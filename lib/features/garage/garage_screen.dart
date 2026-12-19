@@ -101,7 +101,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
             titleWidget: const AppWordmark(),
             actions: [
               const SyncStatusAction(),
-              // The DoYouHost news, with a dot while a post is unread.
+              // The DoYouHost news, with a dot while a post or an app update is unread.
               Badge(
                 isLabelVisible: ref.watch(newsUnreadCountProvider) > 0,
                 smallSize: 8,

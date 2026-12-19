@@ -356,6 +356,12 @@ abstract class AppLocalizations {
   /// **'Reminders by Urgency'**
   String get chartRemindersByUrgency;
 
+  /// No description provided for @dashDragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a card and drag it to move it'**
+  String get dashDragHint;
+
   /// No description provided for @chartFuelMileage.
   ///
   /// In en, this message translates to:
@@ -1340,6 +1346,36 @@ abstract class AppLocalizations {
   /// **'Custom fields'**
   String get extraFieldsLabel;
 
+  /// No description provided for @extraFieldLocationTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get extraFieldLocationTooltip;
+
+  /// No description provided for @extraFieldLocationServicesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off on this phone. Turn it on and try again.'**
+  String get extraFieldLocationServicesOff;
+
+  /// No description provided for @extraFieldLocationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was not granted.'**
+  String get extraFieldLocationDenied;
+
+  /// No description provided for @extraFieldLocationDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is blocked. Allow it in the app\'s settings in Android.'**
+  String get extraFieldLocationDeniedForever;
+
+  /// No description provided for @extraFieldLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location. Try again.'**
+  String get extraFieldLocationUnavailable;
+
   /// No description provided for @formStateOfCharge.
   ///
   /// In en, this message translates to:
@@ -1940,6 +1976,24 @@ abstract class AppLocalizations {
   /// **'Hides vehicles that have a sold date. LubeLogger\'s own setting can\'t be read over the API, so this one is kept on this phone.'**
   String get settingsHideSoldNote;
 
+  /// No description provided for @settingsShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get settingsShortcuts;
+
+  /// No description provided for @settingsCloseAfterShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Close after saving from a shortcut'**
+  String get settingsCloseAfterShortcut;
+
+  /// No description provided for @settingsCloseAfterShortcutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'After a record added with the Add fuel or Add odometer shortcut is saved, the app closes at once. Records added inside the app are not affected.'**
+  String get settingsCloseAfterShortcutNote;
+
   /// No description provided for @garageSoldBadge.
   ///
   /// In en, this message translates to:
@@ -2239,6 +2293,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark all as read'**
   String get newsMarkAllRead;
+
+  /// No description provided for @appUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New app version available'**
+  String get appUpdateTitle;
+
+  /// No description provided for @appUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Available on Google Play.'**
+  String get appUpdateBody;
+
+  /// No description provided for @appUpdateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get appUpdateDownloading;
+
+  /// No description provided for @appUpdateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get appUpdateButton;
+
+  /// No description provided for @appUpdateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Update downloaded'**
+  String get appUpdateReady;
+
+  /// No description provided for @appUpdateRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get appUpdateRestart;
 }
 
 class _AppLocalizationsDelegate

@@ -142,6 +142,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartRemindersByUrgency => 'Reminders by Urgency';
 
   @override
+  String get dashDragHint => 'Hold a card and drag it to move it';
+
+  @override
   String get chartFuelMileage => 'Fuel Mileage';
 
   @override
@@ -701,6 +704,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get extraFieldsLabel => 'Custom fields';
 
   @override
+  String get extraFieldLocationTooltip => 'Use my current location';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'Location is turned off on this phone. Turn it on and try again.';
+
+  @override
+  String get extraFieldLocationDenied => 'Location permission was not granted.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'Location permission is blocked. Allow it in the app\'s settings in Android.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'Couldn\'t get your location. Try again.';
+
+  @override
   String get formStateOfCharge => 'State of charge';
 
   @override
@@ -1072,6 +1093,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hides vehicles that have a sold date. LubeLogger\'s own setting can\'t be read over the API, so this one is kept on this phone.';
 
   @override
+  String get settingsShortcuts => 'Shortcuts';
+
+  @override
+  String get settingsCloseAfterShortcut => 'Close after saving from a shortcut';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'After a record added with the Add fuel or Add odometer shortcut is saved, the app closes at once. Records added inside the app are not affected.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'SOLD $date';
   }
@@ -1242,4 +1273,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newsMarkAllRead => 'Mark all as read';
+
+  @override
+  String get appUpdateTitle => 'New app version available';
+
+  @override
+  String get appUpdateBody => 'Available on Google Play.';
+
+  @override
+  String get appUpdateDownloading => 'Downloading…';
+
+  @override
+  String get appUpdateButton => 'Update';
+
+  @override
+  String get appUpdateReady => 'Update downloaded';
+
+  @override
+  String get appUpdateRestart => 'Restart';
 }

@@ -62,6 +62,7 @@
   "chartExpensesByType": "Expenses by Type",
   "chartExpensesDistance": "Expenses and Distance",
   "chartRemindersByUrgency": "Reminders by Urgency",
+  "dashDragHint": "Hold a card and drag it to move it",
   "chartFuelMileage": "Fuel Mileage",
   "chartNoDataInRange": "No data in this period",
   "chartNoReminders": "No reminders",
@@ -373,6 +374,11 @@
   "attachmentOpenError": "Couldn't open the file.",
 
   "extraFieldsLabel": "Custom fields",
+  "extraFieldLocationTooltip": "Use my current location",
+  "extraFieldLocationServicesOff": "Location is turned off on this phone. Turn it on and try again.",
+  "extraFieldLocationDenied": "Location permission was not granted.",
+  "extraFieldLocationDeniedForever": "Location permission is blocked. Allow it in the app's settings in Android.",
+  "extraFieldLocationUnavailable": "Couldn't get your location. Try again.",
 
   "formStateOfCharge": "State of charge",
   "formStateOfChargeRange": "{start}% → {end}%",
@@ -565,6 +571,9 @@
   "settingsGarage": "Garage",
   "settingsHideSold": "Hide sold vehicles",
   "settingsHideSoldNote": "Hides vehicles that have a sold date. LubeLogger's own setting can't be read over the API, so this one is kept on this phone.",
+  "settingsShortcuts": "Shortcuts",
+  "settingsCloseAfterShortcut": "Close after saving from a shortcut",
+  "settingsCloseAfterShortcutNote": "After a record added with the Add fuel or Add odometer shortcut is saved, the app closes at once. Records added inside the app are not affected.",
   "garageSoldBadge": "SOLD {date}",
   "@garageSoldBadge": {
     "placeholders": { "date": { "type": "String" } }
@@ -626,5 +635,11 @@
   "@newsEarlier": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "newsMarkAllRead": "Mark all as read"
+  "newsMarkAllRead": "Mark all as read",
+  "appUpdateTitle": "New app version available",
+  "appUpdateBody": "Available on Google Play.",
+  "appUpdateDownloading": "Downloading…",
+  "appUpdateButton": "Update",
+  "appUpdateReady": "Update downloaded",
+  "appUpdateRestart": "Restart"
 }

@@ -48,6 +48,7 @@
   "chartExpensesByType": "Dépenses par type",
   "chartExpensesDistance": "Dépenses et distance",
   "chartRemindersByUrgency": "Rappels par urgence",
+  "dashDragHint": "Maintenez une carte et faites-la glisser pour la déplacer",
   "chartFuelMileage": "Consommation de carburant",
   "chartNoDataInRange": "Aucune donnée sur cette période",
   "chartNoReminders": "Aucun rappel",
@@ -221,6 +222,11 @@
   "attachmentOpenError": "Impossible d’ouvrir le fichier.",
 
   "extraFieldsLabel": "Champs personnalisés",
+  "extraFieldLocationTooltip": "Utiliser ma position actuelle",
+  "extraFieldLocationServicesOff": "La localisation est désactivée sur ce téléphone. Activez-la et réessayez.",
+  "extraFieldLocationDenied": "L’autorisation de localisation n’a pas été accordée.",
+  "extraFieldLocationDeniedForever": "L’autorisation de localisation est bloquée. Autorisez-la dans les paramètres de l’application dans Android.",
+  "extraFieldLocationUnavailable": "Impossible d’obtenir votre position. Réessayez.",
 
   "formStateOfCharge": "Niveau de charge",
   "formStateOfChargeRange": "{start} % → {end} %",
@@ -333,6 +339,9 @@
   "settingsGarage": "Garage",
   "settingsHideSold": "Masquer les véhicules vendus",
   "settingsHideSoldNote": "Masque les véhicules qui ont une date de vente. Le réglage propre à LubeLogger n’est pas lisible via l’API ; celui-ci est donc conservé sur ce téléphone.",
+  "settingsShortcuts": "Raccourcis",
+  "settingsCloseAfterShortcut": "Fermer après l’enregistrement depuis un raccourci",
+  "settingsCloseAfterShortcutNote": "Dès qu’une entrée ajoutée avec le raccourci « Ajouter un plein » ou « Ajouter un relevé » est sauvegardée, l’application se ferme. Les entrées ajoutées directement dans l’application ne sont pas concernées.",
   "garageSoldBadge": "VENDU {date}",
   "garageSoldHidden": "{count, plural, one{{count} véhicule vendu masqué · Afficher} other{{count} véhicules vendus masqués · Afficher}}",
   "garageSoldShown": "Véhicules vendus affichés · Masquer",
@@ -382,5 +391,11 @@
   "newsReadMore": "En savoir plus",
   "newsEmpty": "Aucune annonce pour le moment.",
   "newsEarlier": "Précédentes ({count})",
-  "newsMarkAllRead": "Tout marquer comme lu"
+  "newsMarkAllRead": "Tout marquer comme lu",
+  "appUpdateTitle": "Nouvelle version de l’application disponible",
+  "appUpdateBody": "Disponible sur Google Play.",
+  "appUpdateDownloading": "Téléchargement…",
+  "appUpdateButton": "Mettre à jour",
+  "appUpdateReady": "Mise à jour téléchargée",
+  "appUpdateRestart": "Redémarrer"
 }

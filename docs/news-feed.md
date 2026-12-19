@@ -11,7 +11,7 @@ to this app.
 ## What the user sees
 
 - **Where**: a megaphone icon on the garage's app bar opens the inbox (`/news`); it carries a
-  dot while a post is unread. There is **no Settings section**: the switch lives in the
+  dot while a post or an app update is unread. There is **no Settings section**: the switch lives in the
   inbox's overflow menu. Nothing is raised: no notification, ever, and no badge on the
   launcher.
 - **The inbox** ([news_screens.dart](../lib/features/news/news_screens.dart)): the posts for
@@ -60,6 +60,18 @@ An HTTPS GET for a file, `User-Agent: logit-for-lubelogger` (a library's default
 refused by Cloudflare). No version, no device, no identifier; the host, like any server,
 sees the IP address. The privacy policy and the Play Data safety row say exactly this;
 change one and the other two in the same commit.
+
+## The app update beside the posts
+
+The inbox also pins one entry of its own: the Google Play flexible in-app update
+([app_update.dart](../lib/features/news/app_update.dart), `app_update` in app-shared,
+the same one bambuddy-mobile uses). It never touches the news host, so the news switch
+does not govern it, and it is asked of Play, not of us. Only a Play install asks
+(`installerStore`): a sideloaded build never sees it, and a local build cannot try it
+(use [internal app sharing](https://developer.android.com/guide/playcore/in-app-updates/test)).
+Play is asked when the garage first watches the unread count and on every resume. The
+garage dot counts an unread update, per `versionCode` (`app_update_seen_version`).
+No diagnostic log record is written for it, unlike bambuddy-mobile.
 
 ## Left out on purpose
 

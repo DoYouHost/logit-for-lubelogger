@@ -48,6 +48,7 @@
   "chartExpensesByType": "Ausgaben nach Art",
   "chartExpensesDistance": "Ausgaben und Strecke",
   "chartRemindersByUrgency": "Erinnerungen nach Dringlichkeit",
+  "dashDragHint": "Halte eine Karte gedrückt und ziehe sie, um sie zu verschieben",
   "chartFuelMileage": "Kraftstoffverbrauch",
   "chartNoDataInRange": "Keine Daten in diesem Zeitraum",
   "chartNoReminders": "Keine Erinnerungen",
@@ -221,6 +222,11 @@
   "attachmentOpenError": "Die Datei konnte nicht geöffnet werden.",
 
   "extraFieldsLabel": "Benutzerdefinierte Felder",
+  "extraFieldLocationTooltip": "Meinen aktuellen Standort verwenden",
+  "extraFieldLocationServicesOff": "Der Standort ist auf diesem Telefon ausgeschaltet. Schalte ihn ein und versuche es erneut.",
+  "extraFieldLocationDenied": "Die Standortberechtigung wurde nicht erteilt.",
+  "extraFieldLocationDeniedForever": "Die Standortberechtigung ist gesperrt. Erlaube sie in den App-Einstellungen von Android.",
+  "extraFieldLocationUnavailable": "Der Standort konnte nicht ermittelt werden. Versuche es erneut.",
 
   "formStateOfCharge": "Ladestand",
   "formStateOfChargeRange": "{start} % → {end} %",
@@ -333,6 +339,9 @@
   "settingsGarage": "Garage",
   "settingsHideSold": "Verkaufte Fahrzeuge ausblenden",
   "settingsHideSoldNote": "Blendet Fahrzeuge mit Verkaufsdatum aus. Die Einstellung von LubeLogger selbst lässt sich nicht über die API lesen, deshalb wird diese auf diesem Telefon gespeichert.",
+  "settingsShortcuts": "Verknüpfungen",
+  "settingsCloseAfterShortcut": "Nach dem Speichern über eine Verknüpfung schließen",
+  "settingsCloseAfterShortcutNote": "Nach dem Speichern eines Eintrags, der mit der Verknüpfung „Tanken erfassen“ oder „Kilometer erfassen“ angelegt wurde, schließt sich die App sofort. Einträge, die in der App selbst angelegt werden, sind nicht betroffen.",
   "garageSoldBadge": "VERKAUFT {date}",
   "garageSoldHidden": "{count, plural, one{{count} verkauftes Fahrzeug ausgeblendet · Anzeigen} other{{count} verkaufte Fahrzeuge ausgeblendet · Anzeigen}}",
   "garageSoldShown": "Verkaufte Fahrzeuge werden angezeigt · Ausblenden",
@@ -382,5 +391,11 @@
   "newsReadMore": "Mehr erfahren",
   "newsEmpty": "Derzeit keine Ankündigungen.",
   "newsEarlier": "Frühere ({count})",
-  "newsMarkAllRead": "Alle als gelesen markieren"
+  "newsMarkAllRead": "Alle als gelesen markieren",
+  "appUpdateTitle": "Neue App-Version verfügbar",
+  "appUpdateBody": "Bei Google Play erhältlich.",
+  "appUpdateDownloading": "Wird heruntergeladen…",
+  "appUpdateButton": "Aktualisieren",
+  "appUpdateReady": "Update heruntergeladen",
+  "appUpdateRestart": "Neustart"
 }

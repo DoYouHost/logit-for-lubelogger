@@ -48,6 +48,7 @@
   "chartExpensesByType": "Wydatki wg typu",
   "chartExpensesDistance": "Wydatki i dystans",
   "chartRemindersByUrgency": "Przypomnienia wg pilności",
+  "dashDragHint": "Przytrzymaj kartę i przeciągnij, aby ją przenieść",
   "chartFuelMileage": "Spalanie",
   "chartNoDataInRange": "Brak danych w tym okresie",
   "chartRemindersTotal": "{count} łącznie",
@@ -282,6 +283,11 @@
   "attachmentOpenError": "Nie udało się otworzyć pliku.",
 
   "extraFieldsLabel": "Pola własne",
+  "extraFieldLocationTooltip": "Użyj mojej bieżącej lokalizacji",
+  "extraFieldLocationServicesOff": "Lokalizacja jest wyłączona na tym telefonie. Włącz ją i spróbuj ponownie.",
+  "extraFieldLocationDenied": "Nie przyznano uprawnienia do lokalizacji.",
+  "extraFieldLocationDeniedForever": "Uprawnienie do lokalizacji jest zablokowane. Zezwól na nie w ustawieniach aplikacji w Androidzie.",
+  "extraFieldLocationUnavailable": "Nie udało się ustalić lokalizacji. Spróbuj ponownie.",
 
   "formStateOfCharge": "Stan naładowania",
   "formStateOfChargeRange": "{start}% → {end}%",
@@ -394,6 +400,9 @@
   "settingsGarage": "Garaż",
   "settingsHideSold": "Ukrywaj sprzedane pojazdy",
   "settingsHideSoldNote": "Ukrywa pojazdy z datą sprzedaży. Własnego ustawienia LubeLogger nie da się odczytać przez API, dlatego to jest zapisane na tym telefonie.",
+  "settingsShortcuts": "Skróty",
+  "settingsCloseAfterShortcut": "Zamykaj po zapisie ze skrótu",
+  "settingsCloseAfterShortcutNote": "Po zapisaniu rekordu dodanego skrótem „Dodaj tankowanie” lub „Dodaj licznik” aplikacja zamyka się od razu. Rekordy dodawane w samej aplikacji nie są objęte.",
   "garageSoldBadge": "SPRZEDANY {date}",
   "garageSoldHidden": "{count, plural, =1{1 sprzedany pojazd ukryty · Pokaż} few{{count} sprzedane pojazdy ukryte · Pokaż} many{{count} sprzedanych pojazdów ukrytych · Pokaż} other{{count} sprzedanego pojazdu ukrytego · Pokaż}}",
   "garageSoldShown": "Sprzedane pojazdy widoczne · Ukryj",
@@ -443,5 +452,11 @@
   "newsReadMore": "Czytaj więcej",
   "newsEmpty": "Na razie nie ma żadnych ogłoszeń.",
   "newsEarlier": "Wcześniejsze ({count})",
-  "newsMarkAllRead": "Oznacz wszystkie jako przeczytane"
+  "newsMarkAllRead": "Oznacz wszystkie jako przeczytane",
+  "appUpdateTitle": "Dostępna nowa wersja aplikacji",
+  "appUpdateBody": "Do pobrania z Google Play.",
+  "appUpdateDownloading": "Pobieranie…",
+  "appUpdateButton": "Aktualizuj",
+  "appUpdateReady": "Aktualizacja pobrana",
+  "appUpdateRestart": "Restartuj"
 }

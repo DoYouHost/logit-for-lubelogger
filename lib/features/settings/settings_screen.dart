@@ -38,6 +38,7 @@ class SettingsScreen extends ConsumerWidget {
     final backgroundRefresh = ref.watch(backgroundRefreshProvider);
     final chartRange = ref.watch(chartDefaultRangeProvider);
     final hideSold = ref.watch(hideSoldVehiclesProvider);
+    final closeAfterShortcut = ref.watch(closeAfterShortcutProvider);
     final cacheBytes = ref.watch(cacheSizeProvider).value;
     final serverSymbol =
         ref.watch(serverInfoProvider).value?.currencySymbol ?? r'$';
@@ -74,6 +75,23 @@ class SettingsScreen extends ConsumerWidget {
                     label: l10n.settingsHideSold,
                     value: hideSold,
                     onChanged: ref.read(hideSoldVehiclesProvider.notifier).set,
+                  ),
+                ],
+              ),
+              const SizedBox(height: DashSpace.lg),
+              _Section(
+                id: 'shortcuts',
+                title: l10n.settingsShortcuts,
+                footnote: l10n.settingsCloseAfterShortcutNote,
+                children: [
+                  _ToggleRow(
+                    id: 'settings.closeAfterShortcut',
+                    icon: Icons.exit_to_app,
+                    label: l10n.settingsCloseAfterShortcut,
+                    value: closeAfterShortcut,
+                    onChanged: ref
+                        .read(closeAfterShortcutProvider.notifier)
+                        .set,
                   ),
                 ],
               ),

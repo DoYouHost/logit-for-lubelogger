@@ -4,6 +4,7 @@ import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../format/chart_range.dart';
+import '../models/dashboard_chart.dart';
 import '../format/fuel_entry_mode.dart';
 import '../models/vehicle_tab.dart';
 import 'server_profile.dart';
@@ -18,15 +19,19 @@ class SettingsRepository {
   static const _unitsKey = 'units_settings';
   static const _visibleTabsKey = 'visible_tabs';
   static const _tabOrderKey = 'tab_order';
+  static const _chartOrderKey = 'dashboard_chart_order';
+  static const _dragHintShownKey = 'dashboard_reorder_hint_shown';
   static const _remindersEnabledKey = 'reminder_notifications_enabled';
   static const _backgroundRefreshKey = 'background_refresh_enabled';
   static const _chartRangeKey = 'chart_default_range';
   static const _fuelEntryModeKey = 'fuel_entry_mode';
   static const _hideSoldKey = 'hide_sold_vehicles';
+  static const _closeAfterShortcutKey = 'close_after_shortcut';
   static const _defaultVehicleKey = 'default_vehicle_id';
   static const _usageStatsKey = 'usage_stats';
   static const _newsEnabledKey = 'news_enabled';
   static const _newsReadKey = 'news_read_ids';
+  static const _appUpdateSeenKey = 'app_update_seen_version';
 
   final SharedPreferences _prefs;
 
@@ -92,22 +97,39 @@ class SettingsRepository {
   /// Absent (never set) defaults to enum order; unknown persisted ids are
   /// dropped, and any tab missing from the stored order (e.g. one added in a
   /// newer app version) is appended so it can never disappear.
-  List<VehicleTab> loadTabOrder() {
-    final names = _prefs.getStringList(_tabOrderKey);
-    if (names == null) return VehicleTab.values.toList();
-    final ordered = [for (final n in names) ?VehicleTab.byName(n)];
-    final seen = ordered.toSet();
-    return [
-      ...ordered,
-      for (final t in VehicleTab.values)
-        if (!seen.contains(t)) t,
-    ];
+  List<VehicleTab> loadTabOrder() =>
+      _loadOrder(_tabOrderKey, VehicleTab.values);
+
+  /// The stored permutation of [values]: unknown names and repeats are dropped,
+  /// values missing from the store are appended.
+  List<T> _loadOrder<T extends Enum>(String key, List<T> values) {
+    final byName = values.asNameMap();
+    return {
+      for (final n in _prefs.getStringList(key) ?? const <String>[]) ?byName[n],
+      ...values,
+    }.toList();
   }
 
   Future<void> saveTabOrder(List<VehicleTab> order) {
     _logChange('tab_order', [for (final t in order) t.name]);
     return _prefs.setStringList(_tabOrderKey, [for (final t in order) t.name]);
   }
+
+  /// The order of the dashboard cards, with the same rules as [loadTabOrder].
+  List<DashboardChart> loadChartOrder() =>
+      _loadOrder(_chartOrderKey, DashboardChart.values);
+
+  Future<void> saveChartOrder(List<DashboardChart> order) {
+    final names = [for (final c in order) c.name];
+    _logChange('chart_order', names);
+    return _prefs.setStringList(_chartOrderKey, names);
+  }
+
+  /// Whether the one-time animation showing that dashboard cards can be dragged
+  /// has played.
+  bool loadDragHintShown() => _prefs.getBool(_dragHintShownKey) ?? false;
+
+  Future<void> saveDragHintShown() => _prefs.setBool(_dragHintShownKey, true);
 
   /// Whether the background check may post past-due reminder notifications.
   /// Opt-in (defaults off) since it needs the Android 13+ notification
@@ -164,6 +186,16 @@ class SettingsRepository {
     return _prefs.setBool(_hideSoldKey, hide);
   }
 
+  /// Whether the app closes once a record started from a launcher shortcut is
+  /// saved. Off by default: closing is a choice, not what the app always did.
+  bool loadCloseAfterShortcut() =>
+      _prefs.getBool(_closeAfterShortcutKey) ?? false;
+
+  Future<void> saveCloseAfterShortcut(bool close) {
+    _logChange('close_after_shortcut', close);
+    return _prefs.setBool(_closeAfterShortcutKey, close);
+  }
+
   /// The vehicle the garage stars and the Add fuel shortcut opens, or null.
   /// Kept on this phone: the server has no such notion.
   int? loadDefaultVehicleId() => _prefs.getInt(_defaultVehicleKey);
@@ -199,6 +231,12 @@ class SettingsRepository {
   Future<void> saveNewsRead(Set<String> ids) =>
       _prefs.setStringList(_newsReadKey, ids.toList()..sort());
 
+  /// The Google Play `versionCode` whose update entry was last marked read.
+  int? loadAppUpdateSeen() => _prefs.getInt(_appUpdateSeenKey);
+
+  Future<void> saveAppUpdateSeen(int versionCode) =>
+      _prefs.setInt(_appUpdateSeenKey, versionCode);
+
   /// The diagnostic recording in progress, over the preferences key both
   /// applications shipped. Written by the UI isolate and read by the
   /// WorkManager one, which is how a recording started in the app reaches an
@@ -229,12 +267,18 @@ class SettingsRepository {
     final hidden = _hiddenTabs(loadVisibleTabs());
     final order = [for (final t in loadTabOrder()) t.name];
     final defaultOrder = [for (final t in VehicleTab.values) t.name];
+    final charts = loadChartOrder();
     return {
       'units': _unitFacts(loadUnits()),
       if (hidden.isNotEmpty) 'tabs_hidden': hidden,
       // Only when the user moved something: the default permutation is twelve
       // names that say nothing, printed at the top of every report.
       if (!_sameOrder(order, defaultOrder)) 'tab_order': order,
+      if (!_sameOrder(
+        [for (final c in charts) c.name],
+        [for (final c in DashboardChart.values) c.name],
+      ))
+        'chart_order': [for (final c in charts) c.name],
       'reminders': loadRemindersEnabled(),
       'chart_range': loadChartDefaultRange().name,
     };

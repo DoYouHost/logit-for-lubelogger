@@ -145,6 +145,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chartRemindersByUrgency => 'Rappels par urgence';
 
   @override
+  String get dashDragHint =>
+      'Maintenez une carte et faites-la glisser pour la déplacer';
+
+  @override
   String get chartFuelMileage => 'Consommation de carburant';
 
   @override
@@ -708,6 +712,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get extraFieldsLabel => 'Champs personnalisés';
 
   @override
+  String get extraFieldLocationTooltip => 'Utiliser ma position actuelle';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'La localisation est désactivée sur ce téléphone. Activez-la et réessayez.';
+
+  @override
+  String get extraFieldLocationDenied =>
+      'L’autorisation de localisation n’a pas été accordée.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'L’autorisation de localisation est bloquée. Autorisez-la dans les paramètres de l’application dans Android.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'Impossible d’obtenir votre position. Réessayez.';
+
+  @override
   String get formStateOfCharge => 'Niveau de charge';
 
   @override
@@ -1087,6 +1110,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Masque les véhicules qui ont une date de vente. Le réglage propre à LubeLogger n’est pas lisible via l’API ; celui-ci est donc conservé sur ce téléphone.';
 
   @override
+  String get settingsShortcuts => 'Raccourcis';
+
+  @override
+  String get settingsCloseAfterShortcut =>
+      'Fermer après l’enregistrement depuis un raccourci';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'Dès qu’une entrée ajoutée avec le raccourci « Ajouter un plein » ou « Ajouter un relevé » est sauvegardée, l’application se ferme. Les entrées ajoutées directement dans l’application ne sont pas concernées.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'VENDU $date';
   }
@@ -1258,4 +1292,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get newsMarkAllRead => 'Tout marquer comme lu';
+
+  @override
+  String get appUpdateTitle => 'Nouvelle version de l’application disponible';
+
+  @override
+  String get appUpdateBody => 'Disponible sur Google Play.';
+
+  @override
+  String get appUpdateDownloading => 'Téléchargement…';
+
+  @override
+  String get appUpdateButton => 'Mettre à jour';
+
+  @override
+  String get appUpdateReady => 'Mise à jour téléchargée';
+
+  @override
+  String get appUpdateRestart => 'Redémarrer';
 }

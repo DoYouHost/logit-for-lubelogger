@@ -144,6 +144,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get chartRemindersByUrgency => 'Przypomnienia wg pilności';
 
   @override
+  String get dashDragHint =>
+      'Przytrzymaj kartę i przeciągnij, aby ją przenieść';
+
+  @override
   String get chartFuelMileage => 'Spalanie';
 
   @override
@@ -711,6 +715,25 @@ class AppLocalizationsPl extends AppLocalizations {
   String get extraFieldsLabel => 'Pola własne';
 
   @override
+  String get extraFieldLocationTooltip => 'Użyj mojej bieżącej lokalizacji';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'Lokalizacja jest wyłączona na tym telefonie. Włącz ją i spróbuj ponownie.';
+
+  @override
+  String get extraFieldLocationDenied =>
+      'Nie przyznano uprawnienia do lokalizacji.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'Uprawnienie do lokalizacji jest zablokowane. Zezwól na nie w ustawieniach aplikacji w Androidzie.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'Nie udało się ustalić lokalizacji. Spróbuj ponownie.';
+
+  @override
   String get formStateOfCharge => 'Stan naładowania';
 
   @override
@@ -1090,6 +1113,16 @@ class AppLocalizationsPl extends AppLocalizations {
       'Ukrywa pojazdy z datą sprzedaży. Własnego ustawienia LubeLogger nie da się odczytać przez API, dlatego to jest zapisane na tym telefonie.';
 
   @override
+  String get settingsShortcuts => 'Skróty';
+
+  @override
+  String get settingsCloseAfterShortcut => 'Zamykaj po zapisie ze skrótu';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'Po zapisaniu rekordu dodanego skrótem „Dodaj tankowanie” lub „Dodaj licznik” aplikacja zamyka się od razu. Rekordy dodawane w samej aplikacji nie są objęte.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'SPRZEDANY $date';
   }
@@ -1262,4 +1295,22 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get newsMarkAllRead => 'Oznacz wszystkie jako przeczytane';
+
+  @override
+  String get appUpdateTitle => 'Dostępna nowa wersja aplikacji';
+
+  @override
+  String get appUpdateBody => 'Do pobrania z Google Play.';
+
+  @override
+  String get appUpdateDownloading => 'Pobieranie…';
+
+  @override
+  String get appUpdateButton => 'Aktualizuj';
+
+  @override
+  String get appUpdateReady => 'Aktualizacja pobrana';
+
+  @override
+  String get appUpdateRestart => 'Restartuj';
 }
