@@ -1,9 +1,9 @@
+import 'package:app_util/app_util.dart';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lubelogger_mobile/core/api/custom_ca.dart';
 import 'package:lubelogger_mobile/core/auth/credentials_store.dart';
 import 'package:lubelogger_mobile/core/cache/http_cache.dart';
 import 'package:lubelogger_mobile/core/settings/server_profile.dart';

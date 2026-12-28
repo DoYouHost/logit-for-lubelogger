@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:app_util/app_util.dart';
 import 'package:dio/dio.dart';
@@ -13,7 +15,6 @@ import '../diagnostics/report_config.dart';
 import '../settings/server_profile.dart';
 import '../usage/usage_action_tracker.dart';
 import '../usage/usage_stats.dart';
-import 'custom_ca.dart';
 import 'retry_interceptor.dart';
 
 /// Header LubeLogger uses to return culture-invariant payloads: typed JSON and
@@ -47,7 +48,7 @@ Dio createBareDio({CustomCa? customCa}) {
   )..interceptors.add(HttpProbe(config: lubeloggerHttpProbe));
   if (customCa != null) {
     dio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: customCa.createClient,
+      createHttpClient: () => HttpClient(context: customCa.context),
     );
   }
   final usage = UsageStats.reporter;

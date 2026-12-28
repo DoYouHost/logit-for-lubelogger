@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lubelogger_mobile/features/bug_report/report_wiring.dart';
+import 'package:lubelogger_mobile/features/setup/providers.dart';
 // ignore: depend_on_referenced_packages
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -80,6 +81,15 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(find.text(l10n.customCaHttps), findsOneWidget);
+      // The same refusal again must be a new state, or nothing scrolls to it.
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SwitchListTile)),
+      );
+      final refused = container.read(setupControllerProvider);
+      await tester.showKeyboard(find.byType(TextField).last);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(container.read(setupControllerProvider), isNot(same(refused)));
       await tester.ensureVisible(find.text(l10n.tryDemo));
       await tester.tap(find.text(l10n.tryDemo));
       await tester.pumpAndSettle();

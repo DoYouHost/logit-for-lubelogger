@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 
 import '../api/api_client.dart';
 import '../api/api_exceptions.dart';
-import '../api/custom_ca.dart';
 import '../api/endpoints.dart';
 import '../settings/server_profile.dart';
 import 'credentials_store.dart';

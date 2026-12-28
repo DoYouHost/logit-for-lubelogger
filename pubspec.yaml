@@ -20,21 +20,21 @@ dependencies:
   app_report_client:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.16.4
+      ref: v0.17.29
       path: packages/app_report_client
   # The recording session, the log record and the probes. Same repository, same
   # pinning rule, and the same ref `app_report_ui` names for its own copy.
   app_diagnostics:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.16.4
+      ref: v0.17.29
       path: packages/app_diagnostics
   # The report screens — the guided flow, the recording bar and the review —
   # shared with bambuddy-mobile.
   app_report_ui:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.16.4
+      ref: v0.17.29
       path: packages/app_report_ui
   # The design system and the widgets that name themselves in the diagnostic
   # log, shared with bambuddy-mobile. `dash_kit` re-exports `dash_ui`, so this
@@ -43,40 +43,40 @@ dependencies:
   dash_kit:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.16.4
+      ref: v0.17.29
       path: packages/dash_kit
   # JSON coercion, user-typed numbers, the demo adapter, the server address and
   # the request-failure classification, shared with bambuddy-mobile.
   app_util:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.16.4
+      ref: v0.17.29
       path: packages/app_util
   # Opt-in, anonymous "which parts of the app are used", sent to a self-hosted
   # Aptabase; shared with bambuddy-mobile and pinned like the packages above.
   app_usage:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.16.4
+      ref: v0.17.29
       path: packages/app_usage
   # The DoYouHost news channel: the signed feed's trust and fetching, and the
   # cards and post screens. Shared with bambuddy-mobile, pinned like the rest.
   app_news_core:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.16.4
+      ref: v0.17.29
       path: packages/app_news_core
   app_news_ui:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.16.4
+      ref: v0.17.29
       path: packages/app_news_ui
   # Google Play's flexible in-app update (phone only), shared with
   # bambuddy-mobile. Same ref as the rest of app-shared.
   app_update:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.16.4
+      ref: v0.17.29
       path: packages/app_update
   # The ambient clock the news windows and the usage days read, so a test can
   # move time.
@@ -122,14 +122,14 @@ dev_dependencies:
   app_guards:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.16.4
+      ref: v0.17.29
       path: packages/app_guards
   # The request log, the exact-body mock server, the scripted adapter, the clock
   # and timer fakes. Shared with bambuddy-mobile, pinned like the packages above.
   app_test_kit:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.16.4
+      ref: v0.17.29
       path: packages/app_test_kit
   flutter_lints: ^6.0.0
   mocktail: ^1.0.4

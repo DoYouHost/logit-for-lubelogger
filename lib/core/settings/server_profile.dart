@@ -1,6 +1,6 @@
 import 'package:app_util/app_util.dart' as util;
+import 'package:app_util/app_util.dart' show CustomCa;
 
-import '../api/custom_ca.dart';
 import '../demo/demo_config.dart';
 
 /// Connection profile for a LubeLogger server. Holds no secrets — the API key

@@ -169,8 +169,11 @@ class _ImageViewerPage extends StatelessWidget {
             child: Image(
               image: image,
               fit: BoxFit.contain,
-              loadingBuilder: (context, child, progress) =>
-                  progress == null ? child : const CircularProgressIndicator(),
+              // Not `loadingBuilder`: CachedPhotoImage reports no progress.
+              frameBuilder: (context, child, frame, sync) =>
+                  sync || frame != null
+                  ? child
+                  : const CircularProgressIndicator(),
               errorBuilder: (context, error, stack) {
                 // Image downloads bypass Dio and its HTTP probe.
                 _log(

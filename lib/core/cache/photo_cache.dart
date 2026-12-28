@@ -1,3 +1,4 @@
+import 'package:app_util/app_util.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -5,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show NetworkImageLoadException;
 import 'package:path_provider/path_provider.dart';
 
-import '../api/custom_ca.dart';
 import 'http_cache.dart';
 
 /// One fetched photo: its bytes and what the server called them.
@@ -117,7 +117,7 @@ Future<FetchedPhoto> httpGetPhoto(
   Map<String, String> headers, {
   CustomCa? customCa,
 }) async {
-  final client = customCa?.createClient() ?? HttpClient();
+  final client = HttpClient(context: customCa?.context);
   client.connectionTimeout = const Duration(seconds: 8);
   try {
     final request = await client.getUrl(url);

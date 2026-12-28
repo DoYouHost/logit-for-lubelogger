@@ -1,10 +1,9 @@
-import 'dart:convert';
 import 'dart:io';
 
+import 'package:app_util/app_util.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lubelogger_mobile/core/api/api_client.dart';
 import 'package:lubelogger_mobile/core/api/api_exceptions.dart';
-import 'package:lubelogger_mobile/core/api/custom_ca.dart';
 import 'package:lubelogger_mobile/core/auth/auth_service.dart';
 import 'package:lubelogger_mobile/core/auth/credentials_store.dart';
 import 'package:lubelogger_mobile/core/cache/photo_cache.dart';
@@ -25,32 +24,7 @@ List<int> _fixture(String name) =>
     File('test/fixtures/private_ca/$name').readAsBytesSync();
 
 void main() {
-  final pem = ascii.decode(_fixture('ca.pem'));
   final ca = CustomCa.parse('ca.pem', _fixture('ca.pem'))!;
-
-  test('PEM bundles keep certificates only, DER imports the same root', () {
-    final bundle = CustomCa.parse('ca.pem', [
-      ..._fixture('server.key'),
-      ..._fixture('ca.pem'),
-    ]);
-    expect(bundle, ca);
-    final der = base64.decode(
-      pem.split('\n').where((line) => !line.startsWith('-')).join(),
-    );
-    expect(CustomCa.parse('ca.pem', der), ca);
-  });
-
-  test('rejects invalid and oversized certificates', () {
-    expect(CustomCa.parse('bad.pem', utf8.encode('not a certificate')), isNull);
-    expect(CustomCa.parse('key.pem', _fixture('server.key')), isNull);
-    expect(
-      CustomCa.parse('large.pem', [
-        ...List.filled(CustomCa.maxBytes, 0),
-        ..._fixture('ca.pem'),
-      ]),
-      isNull,
-    );
-  });
 
   test('old profiles and unreadable CA data keep the system trust store', () {
     final json = const ServerProfile(baseUrl: 'https://example.test').toJson();
@@ -92,7 +66,16 @@ void main() {
       Future<AuthProbeResult> login(CustomCa? root, String key) =>
           auth.verifyAndStoreApiKey(baseUrl: url, apiKey: key, customCa: root);
       await expectLater(login(ca, 'wrong'), throwsA(isA<AuthException>()));
-      await expectLater(login(null, 'test'), throwsA(isA<NetworkException>()));
+      await expectLater(
+        login(null, 'test'),
+        throwsA(
+          isA<NetworkException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.badCertificate,
+          ),
+        ),
+      );
       expect(credentials.key, isNull);
       final result = await login(ca, 'test');
       expect(result.who.username, 'driver');

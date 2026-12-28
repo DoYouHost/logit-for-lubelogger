@@ -1,8 +1,8 @@
+import 'package:app_util/app_util.dart';
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exceptions.dart';
-import '../../core/api/custom_ca.dart';
 import '../../core/auth/whoami.dart';
 import '../../core/demo/demo_config.dart';
 import '../../core/settings/server_profile.dart';
@@ -82,7 +82,8 @@ class SetupController extends Notifier<SetupState> {
       return;
     }
     if (customCa != null && Uri.tryParse(url)?.scheme != 'https') {
-      state = const SetupState(error: SetupErrorCode.caRequiresHttps);
+      state = state.copyWith(error: SetupErrorCode.caRequiresHttps);
+      _log('sign_in_rejected', fields: {'reason': 'caRequiresHttps'});
       return;
     }
     state = const SetupState(busy: true);
