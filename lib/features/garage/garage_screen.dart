@@ -81,8 +81,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final garage = ref.watch(garageProvider);
-    final baseUrl = ref.watch(serverProfileProvider)?.baseUrl ?? '';
-    final apiKey = ref.watch(apiKeyProvider).value;
+    final photos = ref.watch(photoCacheProvider);
     final currency = ref.watch(currencySymbolProvider);
     final units = ref.watch(unitsSettingsProvider);
     final hideSold = ref.watch(hideSoldVehiclesProvider);
@@ -232,8 +231,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
                                     'garage.card',
                                     VehicleCard(
                                       info: info,
-                                      baseUrl: baseUrl,
-                                      apiKey: apiKey,
+                                      photos: photos,
                                       currencySymbol: currency,
                                       units: units,
                                       isDefault: info.vehicle.id == defaultId,

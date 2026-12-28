@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 
 import '../api/api_client.dart';
 import '../api/api_exceptions.dart';
+import '../api/custom_ca.dart';
 import '../api/endpoints.dart';
 import '../settings/server_profile.dart';
 import 'credentials_store.dart';
@@ -31,9 +32,12 @@ class AuthService {
   Future<AuthProbeResult> verifyAndStoreApiKey({
     required String baseUrl,
     required String apiKey,
+    CustomCa? customCa,
   }) async {
+    // A failed probe must not leave its CA on the next login attempt.
+    final probe = customCa == null ? _dio : createBareDio(customCa: customCa);
     try {
-      final res = await _dio.get<Map<String, dynamic>>(
+      final res = await probe.get<Map<String, dynamic>>(
         '$baseUrl${Endpoints.whoami}',
         options: Options(
           headers: {kCultureInvariantHeader: 'true', 'x-api-key': apiKey},
@@ -58,6 +62,8 @@ class AuthService {
         throw const AuthException(AppErrorCode.apiKeyRejected);
       }
       throw mapDioException(e);
+    } finally {
+      if (customCa != null) probe.close();
     }
   }
 }

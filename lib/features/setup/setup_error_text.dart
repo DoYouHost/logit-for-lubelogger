@@ -11,6 +11,7 @@ String setupErrorText(AppLocalizations l10n, Object error) {
     return switch (error) {
       SetupErrorCode.missingUrl => l10n.errMissingUrl,
       SetupErrorCode.missingApiKey => l10n.errMissingApiKey,
+      SetupErrorCode.caRequiresHttps => l10n.customCaHttps,
     };
   }
   return error.toString();

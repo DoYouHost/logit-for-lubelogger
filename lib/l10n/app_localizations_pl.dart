@@ -1313,4 +1313,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get appUpdateRestart => 'Restartuj';
+
+  @override
+  String get customCaUse => 'Użyj własnego urzędu certyfikacji (CA)';
+
+  @override
+  String get customCaSelect => 'Wybierz certyfikat CA';
+
+  @override
+  String get customCaInvalid =>
+      'Wybierz certyfikat PEM lub DER o rozmiarze do 64 KiB.';
+
+  @override
+  String get customCaHttps => 'Aby użyć własnego CA, wpisz adres HTTPS.';
 }

@@ -15,6 +15,13 @@ void main() {
   );
 
   a11ySurface(
+    'setup: private CA enabled',
+    signedIn: false,
+    arrange: (tester) => a11yTap(tester, byLogId('setup.customCa')),
+    shows: find.text(pl.customCaSelect),
+  );
+
+  a11ySurface(
     'setup: both fields empty',
     signedIn: false,
     arrange: (tester) => a11yTap(tester, find.text(pl.connect)),
