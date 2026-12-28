@@ -159,7 +159,11 @@ Future<void> _pass(SharedPreferences prefs, SettingsRepository settings) async {
     // it from.
     photos: profile.isDemo
         ? null
-        : PhotoCache(baseUrl: profile.baseUrl, apiKey: apiKey),
+        : PhotoCache(
+            baseUrl: profile.baseUrl,
+            apiKey: apiKey,
+            customCa: profile.customCa,
+          ),
   );
 
   // Delivery first: a warm cache that predates the queue would show the user

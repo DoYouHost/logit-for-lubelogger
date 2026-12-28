@@ -509,6 +509,15 @@ final offlineStatusProvider = Provider<OfflineStatus>((ref) {
   return status;
 });
 
+final photoCacheProvider = Provider<PhotoCache>((ref) {
+  final profile = ref.watch(serverProfileProvider);
+  return PhotoCache(
+    baseUrl: profile?.baseUrl ?? '',
+    customCa: profile?.customCa,
+    apiKey: ref.watch(apiKeyProvider.future),
+  );
+});
+
 final syncServiceProvider = Provider<SyncService>((ref) {
   final profile = ref.watch(serverProfileProvider);
   return SyncService(
@@ -517,10 +526,7 @@ final syncServiceProvider = Provider<SyncService>((ref) {
     repository: ref.watch(vehiclesRepositoryProvider),
     photos: profile == null || profile.isDemo
         ? null
-        : PhotoCache(
-            baseUrl: profile.baseUrl,
-            apiKey: ref.watch(apiKeyProvider).value,
-          ),
+        : ref.watch(photoCacheProvider),
   );
 });
 
@@ -628,9 +634,10 @@ void invalidateAllData(Invalidate invalidate) {
 
 /// The active API key, for authenticating image requests (`Image.network`
 /// headers). Read once per profile.
-final apiKeyProvider = FutureProvider<String?>(
-  (ref) => ref.watch(credentialsStoreProvider).readApiKey(),
-);
+final apiKeyProvider = FutureProvider<String?>((ref) {
+  ref.watch(serverProfileProvider);
+  return ref.watch(credentialsStoreProvider).readApiKey();
+});
 
 /// App name/version/build number, for the Settings "About" section.
 final packageInfoProvider = FutureProvider<PackageInfo>(

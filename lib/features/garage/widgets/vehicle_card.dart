@@ -1,6 +1,7 @@
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/cache/photo_cache.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/models/vehicle_info.dart';
 import '../../../core/settings/units_settings.dart';
@@ -16,8 +17,7 @@ class VehicleCard extends StatelessWidget {
   const VehicleCard({
     super.key,
     required this.info,
-    required this.baseUrl,
-    required this.apiKey,
+    required this.photos,
     required this.currencySymbol,
     required this.units,
     this.isDefault = false,
@@ -25,8 +25,7 @@ class VehicleCard extends StatelessWidget {
   });
 
   final VehicleInfo info;
-  final String baseUrl;
-  final String? apiKey;
+  final PhotoCache photos;
   final String currencySymbol;
   final UnitsSettings units;
 
@@ -183,8 +182,7 @@ class VehicleCard extends StatelessWidget {
       builder: (context, constraints) => Image(
         image: vehicleImageProvider(
           imageLocation: info.vehicle.imageLocation,
-          baseUrl: baseUrl,
-          apiKey: apiKey,
+          cache: photos,
           cacheWidth:
               (constraints.maxWidth * MediaQuery.devicePixelRatioOf(context))
                   .round(),

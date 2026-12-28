@@ -1,3 +1,5 @@
+import 'package:app_util/app_util.dart';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -26,15 +28,18 @@ class PhotoCache {
   PhotoCache({
     required this.baseUrl,
     this.apiKey,
+    CustomCa? customCa,
     Future<Directory> Function()? supportDirectory,
     PhotoFetcher? fetch,
   }) : _supportDirectory = supportDirectory ?? getApplicationSupportDirectory,
-       _fetch = fetch ?? httpGetPhoto;
+       _fetch =
+           fetch ??
+           ((url, headers) => httpGetPhoto(url, headers, customCa: customCa));
 
   final String baseUrl;
 
   /// Photos sit behind the same auth as everything else.
-  final String? apiKey;
+  final FutureOr<String?> apiKey;
 
   final Future<Directory> Function() _supportDirectory;
   final PhotoFetcher _fetch;
@@ -42,20 +47,22 @@ class PhotoCache {
 
   /// The photo at server-relative [path], from disk when it is there and from
   /// the server otherwise. Throws what the fetch threw when neither has it.
-  Future<Uint8List> bytes(String path) async {
-    final file = await _fileFor(path);
-    if (file.existsSync()) {
+  Future<Uint8List> bytes(String path, {bool cacheOnDisk = true}) async {
+    final file = cacheOnDisk ? await _fileFor(path) : null;
+    if (file != null && file.existsSync()) {
       try {
         return await file.readAsBytes();
       } on IOException {
         // Unreadable entry: ask the server as if there had been none.
       }
     }
-    final photo = await _fetch(Uri.parse('$baseUrl$path'), _headers);
+    final photo = await _fetch(Uri.parse('$baseUrl$path'), {
+      'x-api-key': ?await apiKey,
+    });
     // Store only what is actually a picture. A proxy that answers a login page
     // with 200 would otherwise become that car's cover for good, and returning
     // the bytes anyway leaves the decode failure the bug report expects.
-    if (photo.contentType?.startsWith('image/') ?? false) {
+    if (file != null && (photo.contentType?.startsWith('image/') ?? false)) {
       await _store(file, photo.bytes);
     }
     return photo.bytes;
@@ -79,8 +86,6 @@ class PhotoCache {
       return false;
     }
   }
-
-  Map<String, String> get _headers => {'x-api-key': ?apiKey};
 
   Future<void> _store(File file, Uint8List bytes) async {
     await file.parent.create(recursive: true);
@@ -107,8 +112,13 @@ class PhotoCache {
 /// Photos are static files rather than API calls — nothing here wants the
 /// offline interceptor's caching or its write queue, and this runs on the image
 /// loading path, which the rest of the client knows nothing about.
-Future<FetchedPhoto> httpGetPhoto(Uri url, Map<String, String> headers) async {
-  final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+Future<FetchedPhoto> httpGetPhoto(
+  Uri url,
+  Map<String, String> headers, {
+  CustomCa? customCa,
+}) async {
+  final client = HttpClient(context: customCa?.context);
+  client.connectionTimeout = const Duration(seconds: 8);
   try {
     final request = await client.getUrl(url);
     for (final header in headers.entries) {

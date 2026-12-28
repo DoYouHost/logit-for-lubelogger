@@ -142,11 +142,8 @@ void main() {
   test('the image key holds across rebuilds', () {
     // Every rebuild hands the provider a fresh PhotoCache; a key that changed
     // with it would re-decode the whole garage frame after frame.
-    providerFor(String path) => vehicleImageProvider(
-      imageLocation: path,
-      baseUrl: 'https://one.example',
-      apiKey: 'key',
-    );
+    providerFor(String path) =>
+        vehicleImageProvider(imageLocation: path, cache: cacheFor());
 
     expect(providerFor(photo), providerFor(photo));
     expect(providerFor(photo), isNot(providerFor('/images/other.jpg')));
@@ -155,15 +152,14 @@ void main() {
       isNot(
         vehicleImageProvider(
           imageLocation: photo,
-          baseUrl: 'https://two.example',
-          apiKey: 'key',
+          cache: cacheFor(baseUrl: 'https://two.example'),
         ),
       ),
     );
     expect(
       vehicleImageProvider(
         imageLocation: 'assets/demo/car.jpg',
-        baseUrl: 'https://one.example',
+        cache: cacheFor(),
       ),
       isA<AssetImage>(),
     );

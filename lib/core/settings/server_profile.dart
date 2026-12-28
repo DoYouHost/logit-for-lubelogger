@@ -1,4 +1,5 @@
 import 'package:app_util/app_util.dart' as util;
+import 'package:app_util/app_util.dart' show CustomCa;
 
 import '../demo/demo_config.dart';
 
@@ -6,11 +7,12 @@ import '../demo/demo_config.dart';
 /// lives in [CredentialsStore] (secure storage). Authentication is always via
 /// the `x-api-key` header (the only method the app supports).
 class ServerProfile {
-  const ServerProfile({required this.baseUrl, this.label});
+  const ServerProfile({required this.baseUrl, this.label, this.customCa});
 
   factory ServerProfile.fromJson(Map<String, dynamic> json) => ServerProfile(
     baseUrl: json['baseUrl'] as String,
     label: json['label'] as String?,
+    customCa: CustomCa.fromJson(json['customCa']),
   );
 
   /// E.g. `https://lubelogger.example.com` — without a trailing `/` or `/api`.
@@ -19,6 +21,8 @@ class ServerProfile {
   /// Human label for the connection (e.g. the signed-in username). Optional.
   final String? label;
 
+  final CustomCa? customCa;
+
   /// Demo profile (store-review mode): all data comes from the in-process
   /// `DemoBackend`, no network traffic. See [DemoConfig].
   bool get isDemo => DemoConfig.isDemoUrl(baseUrl);
@@ -26,11 +30,13 @@ class ServerProfile {
   Map<String, dynamic> toJson() => {
     'baseUrl': baseUrl,
     if (label != null) 'label': label,
+    if (customCa != null) 'customCa': customCa!.toJson(),
   };
 
   ServerProfile copyWith({String? baseUrl, String? label}) => ServerProfile(
     baseUrl: baseUrl ?? this.baseUrl,
     label: label ?? this.label,
+    customCa: baseUrl == null || baseUrl == this.baseUrl ? customCa : null,
   );
 
   /// Normalizes raw user input: adds `https://` if no scheme, strips a trailing

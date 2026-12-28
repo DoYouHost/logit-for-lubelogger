@@ -2329,6 +2329,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart'**
   String get appUpdateRestart;
+
+  /// No description provided for @customCaUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a private CA'**
+  String get customCaUse;
+
+  /// No description provided for @customCaSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select CA certificate'**
+  String get customCaSelect;
+
+  /// No description provided for @customCaInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PEM or DER certificate up to 64 KiB.'**
+  String get customCaInvalid;
+
+  /// No description provided for @customCaHttps.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an HTTPS address for a private CA.'**
+  String get customCaHttps;
 }
 
 class _AppLocalizationsDelegate

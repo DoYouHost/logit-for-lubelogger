@@ -1312,4 +1312,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get appUpdateRestart => 'Reiniciar';
+
+  @override
+  String get customCaUse => 'Usar una CA privada';
+
+  @override
+  String get customCaSelect => 'Seleccionar certificado de CA';
+
+  @override
+  String get customCaInvalid =>
+      'Selecciona un certificado PEM o DER de hasta 64 KiB.';
+
+  @override
+  String get customCaHttps => 'Usa una dirección HTTPS para una CA privada.';
 }

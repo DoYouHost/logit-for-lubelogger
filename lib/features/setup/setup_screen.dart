@@ -1,4 +1,6 @@
+import 'package:app_util/app_util.dart';
 import 'package:app_diagnostics/app_diagnostics.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,6 +25,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   final _url = TextEditingController();
   final _apiKey = TextEditingController();
   bool _obscureKey = true;
+  bool _useCa = false;
+  bool _pickingCa = false;
+  CustomCa? _ca;
 
   @override
   void dispose() {
@@ -34,7 +39,38 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   void _submit() {
     ref
         .read(setupControllerProvider.notifier)
-        .connect(rawUrl: _url.text, apiKey: _apiKey.text);
+        .connect(
+          rawUrl: _url.text,
+          apiKey: _apiKey.text,
+          customCa: _useCa ? _ca : null,
+        );
+  }
+
+  Future<void> _pickCa() async {
+    setState(() => _pickingCa = true);
+    CustomCa? ca;
+    try {
+      final result = await FilePicker.platform.pickFiles();
+      if (!mounted || result == null) return;
+      final file = result.files.single;
+      if (file.bytes != null) {
+        ca = CustomCa.parse(file.name, file.bytes!);
+      } else if (file.path != null &&
+          await file.xFile.length() <= CustomCa.maxBytes) {
+        ca = CustomCa.parse(file.name, await file.xFile.readAsBytes());
+      }
+    } on Object {
+      // Picker and file errors use the same message as an invalid certificate.
+    } finally {
+      if (mounted) setState(() => _pickingCa = false);
+    }
+    if (!mounted) return;
+    setState(() => _ca = ca);
+    if (ca == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).customCaInvalid)),
+      );
+    }
   }
 
   /// Fill the fields with the demo credentials (store-review mode); revealing
@@ -44,6 +80,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       _url.text = 'demo';
       _apiKey.text = DemoConfig.token;
       _obscureKey = false;
+      _useCa = false;
+      _ca = null;
     });
   }
 
@@ -100,119 +138,138 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     );
   }
 
-  Widget _card(DashTokens t, AppLocalizations l10n, SetupState state) =>
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(DashSpace.lg),
-        decoration: BoxDecoration(
-          gradient: t.cardGradient,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: t.cardBorder),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: _url,
-              enabled: !state.busy,
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              textInputAction: TextInputAction.next,
-              style: _fieldStyle(t, mono: false),
-              decoration: dashFieldDecoration(
-                t,
-                labelText: l10n.serverAddressLabel,
-                hintText: l10n.serverAddressHint,
-                helperText: l10n.serverAddressHelper,
-                prefixIcon: Icon(Icons.dns_outlined, color: t.textTertiary),
-              ),
-            ).tagged('setup.url'),
-            const SizedBox(height: DashSpace.lg),
-            Text(
-              l10n.apiKeyExplain,
-              style: TextStyle(
-                fontFamily: DashTokens.fontUi,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
+  Widget _card(DashTokens t, AppLocalizations l10n, SetupState state) {
+    final busy = state.busy || _pickingCa;
+    final submit = busy || (_useCa && _ca == null) ? null : _submit;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(DashSpace.lg),
+      decoration: BoxDecoration(
+        gradient: t.cardGradient,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: t.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _url,
+            enabled: !state.busy,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            textInputAction: TextInputAction.next,
+            style: _fieldStyle(t, mono: false),
+            decoration: dashFieldDecoration(
+              t,
+              labelText: l10n.serverAddressLabel,
+              hintText: l10n.serverAddressHint,
+              helperText: l10n.serverAddressHelper,
+              prefixIcon: Icon(Icons.dns_outlined, color: t.textTertiary),
+            ),
+          ).tagged('setup.url'),
+          const SizedBox(height: DashSpace.lg),
+          Text(
+            l10n.apiKeyExplain,
+            style: TextStyle(
+              fontFamily: DashTokens.fontUi,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: t.textSecondary,
+            ),
+          ),
+          const SizedBox(height: DashSpace.md),
+          TextField(
+            controller: _apiKey,
+            enabled: !state.busy,
+            obscureText: _obscureKey,
+            autocorrect: false,
+            enableSuggestions: false,
+            style: _fieldStyle(t, mono: true),
+            onSubmitted: (_) => submit?.call(),
+            decoration: dashFieldDecoration(
+              t,
+              labelText: l10n.apiKeyLabel,
+              prefixIcon: Icon(Icons.key_outlined, color: t.textTertiary),
+              suffixIcon: IconButton(
+                tooltip: _obscureKey ? l10n.apiKeyShow : l10n.apiKeyHide,
+                icon: Icon(
+                  _obscureKey
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  color: t.textTertiary,
+                ),
+                onPressed: () => setState(() => _obscureKey = !_obscureKey),
+              ).tagged('setup.apiKey.reveal'),
+            ),
+          ).tagged('setup.apiKey'),
+          const SizedBox(height: DashSpace.lg),
+          SwitchListTile(
+            title: Text(l10n.customCaUse),
+            value: _useCa,
+            onChanged: busy
+                ? null
+                : (value) => setState(() {
+                    _useCa = value;
+                    if (!value) _ca = null;
+                  }),
+          ).tagged('setup.customCa'),
+          if (_useCa)
+            TextButton.icon(
+              onPressed: busy ? null : _pickCa,
+              icon: const Icon(Icons.upload_file),
+              label: Text(_ca?.name ?? l10n.customCaSelect),
+            ).tagged('setup.customCa.pick'),
+          FilledButton(
+            style: dashPrimaryButtonStyle(t),
+            onPressed: submit,
+            child: state.busy
+                ? _busyLabel(l10n.connecting)
+                : Text(l10n.connect),
+          ).tagged('setup.connect'),
+          const SizedBox(height: DashSpace.xs),
+          Center(
+            child: TextButton.icon(
+              onPressed: busy ? null : _fillDemo,
+              // Named because it is the store reviewer's way in, and a demo
+              // session that goes wrong is reported like any other.
+              icon: Icon(
+                Icons.play_circle_outline,
+                size: 18,
                 color: t.textSecondary,
               ),
-            ),
-            const SizedBox(height: DashSpace.md),
-            TextField(
-              controller: _apiKey,
-              enabled: !state.busy,
-              obscureText: _obscureKey,
-              autocorrect: false,
-              enableSuggestions: false,
-              style: _fieldStyle(t, mono: true),
-              onSubmitted: (_) => state.busy ? null : _submit(),
-              decoration: dashFieldDecoration(
-                t,
-                labelText: l10n.apiKeyLabel,
-                prefixIcon: Icon(Icons.key_outlined, color: t.textTertiary),
-                suffixIcon: IconButton(
-                  tooltip: _obscureKey ? l10n.apiKeyShow : l10n.apiKeyHide,
-                  icon: Icon(
-                    _obscureKey
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                    color: t.textTertiary,
-                  ),
-                  onPressed: () => setState(() => _obscureKey = !_obscureKey),
-                ).tagged('setup.apiKey.reveal'),
-              ),
-            ).tagged('setup.apiKey'),
-            const SizedBox(height: DashSpace.lg),
-            FilledButton(
-              style: dashPrimaryButtonStyle(t),
-              onPressed: state.busy ? null : _submit,
-              child: state.busy
-                  ? _busyLabel(l10n.connecting)
-                  : Text(l10n.connect),
-            ).tagged('setup.connect'),
-            const SizedBox(height: DashSpace.xs),
-            Center(
-              child: TextButton.icon(
-                onPressed: state.busy ? null : _fillDemo,
-                // Named because it is the store reviewer's way in, and a demo
-                // session that goes wrong is reported like any other.
-                icon: Icon(
-                  Icons.play_circle_outline,
-                  size: 18,
-                  color: t.textSecondary,
+              label: Text(l10n.tryDemo),
+              style: TextButton.styleFrom(
+                foregroundColor: t.textSecondary,
+                textStyle: const TextStyle(
+                  fontFamily: DashTokens.fontUi,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
-                label: Text(l10n.tryDemo),
-                style: TextButton.styleFrom(
-                  foregroundColor: t.textSecondary,
-                  textStyle: const TextStyle(
+              ),
+            ).tagged('setup.demo'),
+          ),
+          if (state.error != null)
+            ScrollIntoView(
+              // The controller sets a new state for every answer, even a
+              // refusal identical to the last one.
+              trigger: state,
+              child: Padding(
+                padding: const EdgeInsets.only(top: DashSpace.lg),
+                child: Text(
+                  setupErrorText(l10n, state.error!),
+                  style: TextStyle(
                     fontFamily: DashTokens.fontUi,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ).tagged('setup.demo'),
-            ),
-            if (state.error != null)
-              ScrollIntoView(
-                // The controller sets a new state for every answer, even a
-                // refusal identical to the last one.
-                trigger: state,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: DashSpace.lg),
-                  child: Text(
-                    setupErrorText(l10n, state.error!),
-                    style: TextStyle(
-                      fontFamily: DashTokens.fontUi,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: t.dangerInk,
-                    ),
+                    color: t.dangerInk,
                   ),
                 ),
               ),
-          ],
-        ),
-      );
+            ),
+        ],
+      ),
+    );
+  }
 
   Widget _busyLabel(String text) => Row(
     mainAxisAlignment: MainAxisAlignment.center,

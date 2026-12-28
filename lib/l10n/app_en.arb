@@ -641,5 +641,9 @@
   "appUpdateDownloading": "Downloading…",
   "appUpdateButton": "Update",
   "appUpdateReady": "Update downloaded",
-  "appUpdateRestart": "Restart"
+  "appUpdateRestart": "Restart",
+  "customCaUse": "Use a private CA",
+  "customCaSelect": "Select CA certificate",
+  "customCaInvalid": "Choose a PEM or DER certificate up to 64 KiB.",
+  "customCaHttps": "Use an HTTPS address for a private CA."
 }

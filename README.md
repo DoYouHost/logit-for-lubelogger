@@ -61,6 +61,11 @@ The app authenticates with a LubeLogger **API key** sent as the `x-api-key` head
 there is no username/password or Basic auth. Generate a key in LubeLogger under
 its **Settings**; a non-expiring, scoped key is recommended.
 
+If your server uses a private certificate authority, enter its HTTPS address,
+enable **Use a private CA** and select the CA certificate in PEM or DER format
+(up to 64 KiB). The app saves the certificate with the server profile and
+removes it on logout. The server name must still match its certificate.
+
 ## Server compatibility
 
 Built and tested against the LubeLogger REST API on **1.6.9 and 1.7.0**, whose API surfaces

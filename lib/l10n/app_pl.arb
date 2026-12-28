@@ -458,5 +458,9 @@
   "appUpdateDownloading": "Pobieranie…",
   "appUpdateButton": "Aktualizuj",
   "appUpdateReady": "Aktualizacja pobrana",
-  "appUpdateRestart": "Restartuj"
+  "appUpdateRestart": "Restartuj",
+  "customCaUse": "Użyj własnego urzędu certyfikacji (CA)",
+  "customCaSelect": "Wybierz certyfikat CA",
+  "customCaInvalid": "Wybierz certyfikat PEM lub DER o rozmiarze do 64 KiB.",
+  "customCaHttps": "Aby użyć własnego CA, wpisz adres HTTPS."
 }
