@@ -15,10 +15,9 @@ void main() {
   );
 
   a11ySurface(
-    'setup: private CA enabled',
+    'setup: certificate import',
     signedIn: false,
-    arrange: (tester) => a11yTap(tester, byLogId('setup.customCa')),
-    shows: find.text(pl.customCaSelect),
+    shows: find.text(pl.certificateImport),
   );
 
   a11ySurface(

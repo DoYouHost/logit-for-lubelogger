@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -61,24 +62,36 @@ class CachedPhotoImage extends ImageProvider<CachedPhotoImage> {
     CachedPhotoImage key,
     ImageDecoderCallback decode,
   ) => MultiFrameImageStreamCompleter(
-    codec: _load(decode),
+    codec: _load(key, decode),
     scale: 1,
     debugLabel: path,
     informationCollector: () => [DiagnosticsProperty('Photo', path)],
   );
 
-  Future<ui.Codec> _load(ImageDecoderCallback decode) async {
-    final bytes = await cache.bytes(path, cacheOnDisk: cacheOnDisk);
-    return decode(await ui.ImmutableBuffer.fromUint8List(bytes));
+  Future<ui.Codec> _load(
+    CachedPhotoImage key,
+    ImageDecoderCallback decode,
+  ) async {
+    try {
+      final bytes = await cache.bytes(path, cacheOnDisk: cacheOnDisk);
+      return await decode(await ui.ImmutableBuffer.fromUint8List(bytes));
+    } catch (_) {
+      // Flutter keeps a failed load under its key, so the next try would not
+      // ask again. A microtask, so the entry exists by then.
+      scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(key));
+      rethrow;
+    }
   }
 
-  /// Rebuilding the store must not force a re-decode of every garage photo.
+  /// Rebuilding the store must not force a re-decode of every garage photo, and
+  /// a new CA must, or a mounted `Image` would not resolve again.
   @override
   bool operator ==(Object other) =>
       other is CachedPhotoImage &&
       other.path == path &&
-      other.cache.baseUrl == cache.baseUrl;
+      other.cache.baseUrl == cache.baseUrl &&
+      other.cache.customCa == cache.customCa;
 
   @override
-  int get hashCode => Object.hash(path, cache.baseUrl);
+  int get hashCode => Object.hash(path, cache.baseUrl, cache.customCa);
 }

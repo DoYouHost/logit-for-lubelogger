@@ -398,8 +398,13 @@
   "appUpdateButton": "Mettre à jour",
   "appUpdateReady": "Mise à jour téléchargée",
   "appUpdateRestart": "Redémarrer",
-  "customCaUse": "Utiliser une autorité de certification privée",
-  "customCaSelect": "Choisir le certificat CA",
   "customCaInvalid": "Choisissez un certificat PEM ou DER de 64 Kio maximum.",
-  "customCaHttps": "Utilisez une adresse HTTPS pour une autorité de certification privée."
+  "customCaHttps": "Utilisez une adresse HTTPS pour une autorité de certification privée.",
+  "certificateImport": "Importer un certificat",
+  "customCaTrusted": "AC de confiance : {name}",
+  "customCaRemove": "Retirer le certificat d'AC",
+  "customCaRemoveTitle": "Retirer le certificat d'AC ?",
+  "customCaRemoveMessage": "L'application ne fera plus confiance aux serveurs qu'il a signés.",
+  "certificatesTitle": "Certificats",
+  "certificateRemoveConfirm": "Retirer"
 }

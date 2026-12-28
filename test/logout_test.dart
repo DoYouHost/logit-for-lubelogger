@@ -31,6 +31,21 @@ class _FakeWorkmanager extends WorkmanagerPlatform {
   @override
   Future<void> cancelByUniqueName(String uniqueName) async =>
       cancelled.add(uniqueName);
+
+  @override
+  Future<void> registerPeriodicTask(
+    String uniqueName,
+    String taskName, {
+    Duration? frequency,
+    Duration? flexInterval,
+    Map<String, dynamic>? inputData,
+    Duration? initialDelay,
+    Constraints? constraints,
+    ExistingPeriodicWorkPolicy? existingWorkPolicy,
+    BackoffPolicy? backoffPolicy,
+    Duration? backoffPolicyDelay,
+    String? tag,
+  }) async {}
 }
 
 void main() {
@@ -113,5 +128,23 @@ void main() {
     expect(cacheDir.existsSync(), isFalse);
     expect(workmanager.cancelled, isNotEmpty);
     expect(quickActionCalls, contains('clearShortcutItems'));
+  });
+
+  test('changing the CA keeps the session and what is cached', () async {
+    final c = await signedIn();
+    credentials.key = 'key';
+    final cacheDir = await serverCacheDirectory(
+      profile.baseUrl,
+      () async => support,
+    );
+    await cacheDir.create(recursive: true);
+
+    await c.read(serverProfileProvider.notifier).setCustomCa(null);
+
+    expect(c.read(serverProfileProvider)?.customCa, isNull);
+    expect(c.read(settingsRepositoryProvider).loadProfile()?.customCa, isNull);
+    expect(c.read(serverProfileProvider)?.baseUrl, profile.baseUrl);
+    expect(credentials.key, 'key');
+    expect(cacheDir.existsSync(), isTrue);
   });
 }

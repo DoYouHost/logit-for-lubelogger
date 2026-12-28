@@ -1313,16 +1313,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appUpdateRestart => 'Neustart';
 
   @override
-  String get customCaUse => 'Private CA verwenden';
-
-  @override
-  String get customCaSelect => 'CA-Zertifikat auswählen';
-
-  @override
   String get customCaInvalid =>
       'Wähle ein PEM- oder DER-Zertifikat mit höchstens 64 KiB aus.';
 
   @override
   String get customCaHttps =>
       'Verwende für eine private CA eine HTTPS-Adresse.';
+
+  @override
+  String get certificateImport => 'Zertifikat importieren';
+
+  @override
+  String customCaTrusted(String name) {
+    return 'Vertrauenswürdige CA: $name';
+  }
+
+  @override
+  String get customCaRemove => 'CA-Zertifikat entfernen';
+
+  @override
+  String get customCaRemoveTitle => 'CA-Zertifikat entfernen?';
+
+  @override
+  String get customCaRemoveMessage =>
+      'Die App vertraut dann keinen Servern mehr, die es signiert hat.';
+
+  @override
+  String get certificatesTitle => 'Zertifikate';
+
+  @override
+  String get certificateRemoveConfirm => 'Entfernen';
 }

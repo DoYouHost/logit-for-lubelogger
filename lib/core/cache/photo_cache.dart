@@ -28,7 +28,7 @@ class PhotoCache {
   PhotoCache({
     required this.baseUrl,
     this.apiKey,
-    CustomCa? customCa,
+    this.customCa,
     Future<Directory> Function()? supportDirectory,
     PhotoFetcher? fetch,
   }) : _supportDirectory = supportDirectory ?? getApplicationSupportDirectory,
@@ -37,6 +37,7 @@ class PhotoCache {
            ((url, headers) => httpGetPhoto(url, headers, customCa: customCa));
 
   final String baseUrl;
+  final CustomCa? customCa;
 
   /// Photos sit behind the same auth as everything else.
   final FutureOr<String?> apiKey;

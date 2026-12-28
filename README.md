@@ -62,9 +62,9 @@ there is no username/password or Basic auth. Generate a key in LubeLogger under
 its **Settings**; a non-expiring, scoped key is recommended.
 
 If your server uses a private certificate authority, enter its HTTPS address,
-enable **Use a private CA** and select the CA certificate in PEM or DER format
-(up to 64 KiB). The app saves the certificate with the server profile and
-removes it on logout. The server name must still match its certificate.
+tap **Import certificate** and pick the CA certificate in PEM or DER format
+(up to 64 KiB). The app saves it with the server profile; it can be replaced or
+removed in Settings, and logout removes it. The server name must still match its certificate.
 
 ## Server compatibility
 

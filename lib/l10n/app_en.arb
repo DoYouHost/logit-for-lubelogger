@@ -642,8 +642,14 @@
   "appUpdateButton": "Update",
   "appUpdateReady": "Update downloaded",
   "appUpdateRestart": "Restart",
-  "customCaUse": "Use a private CA",
-  "customCaSelect": "Select CA certificate",
   "customCaInvalid": "Choose a PEM or DER certificate up to 64 KiB.",
-  "customCaHttps": "Use an HTTPS address for a private CA."
+  "customCaHttps": "Use an HTTPS address for a private CA.",
+  "certificateImport": "Import certificate",
+  "customCaTrusted": "Trusted CA: {name}",
+  "customCaRemove": "Remove CA certificate",
+  "customCaRemoveTitle": "Remove the CA certificate?",
+  "customCaRemoveMessage": "The app will stop trusting servers it signed.",
+  "certificatesTitle": "Certificates",
+  "certificateRemoveConfirm": "Remove",
+  "@customCaTrusted": {"placeholders": {"name": {"type": "String"}}}
 }

@@ -2330,18 +2330,6 @@ abstract class AppLocalizations {
   /// **'Restart'**
   String get appUpdateRestart;
 
-  /// No description provided for @customCaUse.
-  ///
-  /// In en, this message translates to:
-  /// **'Use a private CA'**
-  String get customCaUse;
-
-  /// No description provided for @customCaSelect.
-  ///
-  /// In en, this message translates to:
-  /// **'Select CA certificate'**
-  String get customCaSelect;
-
   /// No description provided for @customCaInvalid.
   ///
   /// In en, this message translates to:
@@ -2353,6 +2341,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use an HTTPS address for a private CA.'**
   String get customCaHttps;
+
+  /// No description provided for @certificateImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import certificate'**
+  String get certificateImport;
+
+  /// No description provided for @customCaTrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted CA: {name}'**
+  String customCaTrusted(String name);
+
+  /// No description provided for @customCaRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove CA certificate'**
+  String get customCaRemove;
+
+  /// No description provided for @customCaRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the CA certificate?'**
+  String get customCaRemoveTitle;
+
+  /// No description provided for @customCaRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The app will stop trusting servers it signed.'**
+  String get customCaRemoveMessage;
+
+  /// No description provided for @certificatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get certificatesTitle;
+
+  /// No description provided for @certificateRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get certificateRemoveConfirm;
 }
 
 class _AppLocalizationsDelegate

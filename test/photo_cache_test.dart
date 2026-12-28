@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:app_util/app_util.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lubelogger_mobile/core/cache/http_cache.dart';
@@ -163,5 +165,44 @@ void main() {
       ),
       isA<AssetImage>(),
     );
+  });
+
+  test('a new CA is a new image key, so a failed picture is asked again', () {
+    final ca = CustomCa.parse(
+      'ca.pem',
+      File('test/fixtures/private_ca/ca.pem').readAsBytesSync(),
+    );
+    expect(
+      CachedPhotoImage(path: photo, cache: cacheFor()),
+      isNot(
+        CachedPhotoImage(
+          path: photo,
+          cache: PhotoCache(baseUrl: 'https://one.example', customCa: ca),
+        ),
+      ),
+    );
+  });
+
+  test('a picture that failed is asked for again', () async {
+    server.up = false;
+    final image = CachedPhotoImage(path: '/documents/a.png', cache: cacheFor());
+    Future<void> load() {
+      final done = Completer<void>();
+      image
+          .resolve(ImageConfiguration.empty)
+          .addListener(
+            ImageStreamListener(
+              (_, _) => done.complete(),
+              onError: (_, _) => done.complete(),
+            ),
+          );
+      return done.future;
+    }
+
+    await load();
+    await Future<void>.delayed(Duration.zero);
+    await load();
+
+    expect(server.requests, 2);
   });
 }

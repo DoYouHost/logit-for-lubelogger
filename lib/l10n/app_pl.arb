@@ -459,8 +459,13 @@
   "appUpdateButton": "Aktualizuj",
   "appUpdateReady": "Aktualizacja pobrana",
   "appUpdateRestart": "Restartuj",
-  "customCaUse": "Użyj własnego urzędu certyfikacji (CA)",
-  "customCaSelect": "Wybierz certyfikat CA",
   "customCaInvalid": "Wybierz certyfikat PEM lub DER o rozmiarze do 64 KiB.",
-  "customCaHttps": "Aby użyć własnego CA, wpisz adres HTTPS."
+  "customCaHttps": "Aby użyć własnego CA, wpisz adres HTTPS.",
+  "certificateImport": "Importuj certyfikat",
+  "customCaTrusted": "Zaufany CA: {name}",
+  "customCaRemove": "Usuń certyfikat CA",
+  "customCaRemoveTitle": "Usunąć certyfikat CA?",
+  "customCaRemoveMessage": "Aplikacja przestanie ufać serwerom, które podpisał.",
+  "certificatesTitle": "Certyfikaty",
+  "certificateRemoveConfirm": "Usuń"
 }

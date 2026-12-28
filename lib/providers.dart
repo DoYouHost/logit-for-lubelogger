@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:app_report_client/app_report_client.dart';
+import 'package:app_util/app_util.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -318,6 +319,20 @@ class ServerProfileNotifier extends Notifier<ServerProfile?> {
     await quickActionsService.setRecordShortcuts(
       fuelLabel: l10n.quickActionAddFuel,
       odometerLabel: l10n.quickActionAddOdometer,
+    );
+  }
+
+  /// Replaces or removes the trusted CA of the signed-in server. The session,
+  /// its cache and the queued writes stay.
+  Future<void> setCustomCa(CustomCa? ca) async {
+    final profile = state;
+    if (profile == null) return;
+    await save(
+      ServerProfile(
+        baseUrl: profile.baseUrl,
+        label: profile.label,
+        customCa: ca,
+      ),
     );
   }
 

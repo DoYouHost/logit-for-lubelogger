@@ -15,6 +15,7 @@ import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../common/vehicle_tab_ui.dart';
+import '../setup/certificate_rows.dart';
 import '../usage/usage_details_screen.dart';
 import '../dashboard/widgets/chart_range_sheet.dart';
 
@@ -429,6 +430,25 @@ class SettingsScreen extends ConsumerWidget {
                   ).tagged('settings.logout'),
                 ],
               ),
+              // Only HTTPS has a certificate to trust.
+              if (profile != null &&
+                  !profile.isDemo &&
+                  profile.baseUrl.startsWith('https://')) ...[
+                const SizedBox(height: DashSpace.lg),
+                _Section(
+                  id: 'certificates',
+                  title: l10n.certificatesTitle,
+                  children: [
+                    CaCertificateRows(
+                      area: 'settings',
+                      ca: profile.customCa,
+                      onChanged: (ca) => ref
+                          .read(serverProfileProvider.notifier)
+                          .setCustomCa(ca),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: DashSpace.lg),
               _Section(
                 id: 'about',

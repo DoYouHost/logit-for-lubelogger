@@ -17,8 +17,11 @@ import 'package:lubelogger_mobile/providers.dart';
 class _CaPicker extends Fake
     with MockPlatformInterfaceMixin
     implements FilePicker {
+  int picks = 0;
+
   @override
   dynamic noSuchMethod(Invocation invocation) {
+    picks++;
     final bytes = File('test/fixtures/private_ca/ca.pem').readAsBytesSync();
     return Future<FilePickerResult?>.value(
       FilePickerResult([
@@ -54,49 +57,54 @@ void main() {
     expect(find.text(l10n.connect), findsOneWidget);
   });
 
-  testWidgets(
-    'private CA requires a file for both keyboard and button submission',
-    (tester) async {
-      FilePicker.platform = _CaPicker();
-      final l10n = await openSetup(tester);
-      final connect = find.widgetWithText(FilledButton, l10n.connect);
-      await tester.ensureVisible(find.text(l10n.customCaUse));
-      await tester.tap(find.text(l10n.customCaUse));
-      await tester.pumpAndSettle();
-      expect(tester.widget<FilledButton>(connect).onPressed, isNull);
-      await tester.showKeyboard(find.byType(TextField).last);
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.errMissingUrl), findsNothing);
+  testWidgets('an imported CA is listed, refused over http and removable', (
+    tester,
+  ) async {
+    FilePicker.platform = _CaPicker();
+    final l10n = await openSetup(tester);
+    await tester.ensureVisible(find.text(l10n.certificateImport));
+    await tester.tap(find.text(l10n.certificateImport));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.customCaTrusted('root.pem')), findsOneWidget);
 
-      await tester.ensureVisible(find.text(l10n.customCaSelect));
-      await tester.tap(find.text(l10n.customCaSelect));
-      await tester.pumpAndSettle();
-      expect(tester.widget<FilledButton>(connect).onPressed, isNotNull);
-      await tester.enterText(
-        find.byType(TextField).first,
-        'http://example.test',
-      );
-      await tester.enterText(find.byType(TextField).last, 'test');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.customCaHttps), findsOneWidget);
-      // The same refusal again must be a new state, or nothing scrolls to it.
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(SwitchListTile)),
-      );
-      final refused = container.read(setupControllerProvider);
-      await tester.showKeyboard(find.byType(TextField).last);
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(container.read(setupControllerProvider), isNot(same(refused)));
-      await tester.ensureVisible(find.text(l10n.tryDemo));
-      await tester.tap(find.text(l10n.tryDemo));
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
-        isFalse,
-      );
-    },
-  );
+    await tester.enterText(find.byType(TextField).first, 'http://example.test');
+    await tester.enterText(find.byType(TextField).last, 'test');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.customCaHttps), findsOneWidget);
+    // The same refusal again must be a new state, or nothing scrolls to it.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TextField).first),
+    );
+    final refused = container.read(setupControllerProvider);
+    await tester.showKeyboard(find.byType(TextField).last);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(container.read(setupControllerProvider), isNot(same(refused)));
+
+    await tester.ensureVisible(find.byTooltip(l10n.customCaRemove));
+    await tester.tap(find.byTooltip(l10n.customCaRemove));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.certificateRemoveConfirm));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.customCaTrusted('root.pem')), findsNothing);
+  });
+
+  testWidgets('a double tap opens the picker once', (tester) async {
+    final picker = _CaPicker();
+    FilePicker.platform = picker;
+    final l10n = await openSetup(tester);
+    final button = find.ancestor(
+      of: find.text(l10n.certificateImport),
+      matching: find.byWidgetPredicate((widget) => widget is TextButton),
+    );
+
+    // Both presses before a frame has disabled the button.
+    final press = tester.widget<TextButton>(button).onPressed!;
+    press();
+    press();
+    await tester.pumpAndSettle();
+
+    expect(picker.picks, 1);
+  });
 }

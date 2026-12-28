@@ -398,8 +398,13 @@
   "appUpdateButton": "Aktualisieren",
   "appUpdateReady": "Update heruntergeladen",
   "appUpdateRestart": "Neustart",
-  "customCaUse": "Private CA verwenden",
-  "customCaSelect": "CA-Zertifikat auswählen",
   "customCaInvalid": "Wähle ein PEM- oder DER-Zertifikat mit höchstens 64 KiB aus.",
-  "customCaHttps": "Verwende für eine private CA eine HTTPS-Adresse."
+  "customCaHttps": "Verwende für eine private CA eine HTTPS-Adresse.",
+  "certificateImport": "Zertifikat importieren",
+  "customCaTrusted": "Vertrauenswürdige CA: {name}",
+  "customCaRemove": "CA-Zertifikat entfernen",
+  "customCaRemoveTitle": "CA-Zertifikat entfernen?",
+  "customCaRemoveMessage": "Die App vertraut dann keinen Servern mehr, die es signiert hat.",
+  "certificatesTitle": "Zertifikate",
+  "certificateRemoveConfirm": "Entfernen"
 }
