@@ -18,6 +18,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// test rather than a mock of every failure mode.
 class _Server implements HttpClientAdapter {
   bool up = true;
+
+  /// Thrown instead of answering, as the real adapter does for a TLS failure.
+  Object? failure;
   int status = 200;
   Object body = const <Object>[];
 
@@ -33,6 +36,7 @@ class _Server implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     calls.add(options);
+    if (failure case final failure?) throw failure;
     if (!up) {
       throw DioException.connectionError(
         requestOptions: options,
@@ -397,6 +401,24 @@ void main() {
       expect(outcome.stopped, isTrue);
       expect(outcome.remaining, 1);
       expect(queue.pending.single.attempts, 1);
+    });
+
+    test('a certificate the app does not trust keeps it queued', () async {
+      server.up = false;
+      final c = client();
+      await addFuel(c.repo, 1000);
+
+      server.up = true;
+      server.failure = const HandshakeException('CERTIFICATE_VERIFY_FAILED');
+      final outcome = await SyncService(
+        dio: c.dio,
+        queue: queue,
+        repository: c.repo,
+      ).drain();
+
+      expect(outcome.refused, 0);
+      expect(outcome.stopped, isTrue);
+      expect(queue.pending, hasLength(1));
     });
 
     test('an attachment upload is never queued', () async {

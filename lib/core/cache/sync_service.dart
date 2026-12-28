@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:dio/dio.dart';
 
@@ -51,7 +53,11 @@ class SyncService {
       try {
         refusal = _refusal(await _send(write));
       } on DioException catch (error) {
-        if (isUnreachable(error)) {
+        // A TLS failure is no answer either: the write never left, and the CA
+        // or the server's certificate can be put right.
+        if (isUnreachable(error) ||
+            error.error is TlsException ||
+            error.type == DioExceptionType.badCertificate) {
           await queue.recordAttempt(write, error.message ?? error.type.name);
           stopped = true;
           break;
