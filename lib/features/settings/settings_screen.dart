@@ -1,6 +1,7 @@
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:app_report_ui/app_report_ui.dart' show bugReportRoute;
 import 'package:app_usage/app_usage.dart' show UsageConsent;
+import 'package:app_usage_ui/app_usage_ui.dart';
 import 'package:app_util/app_util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,14 +10,12 @@ import 'package:go_router/go_router.dart';
 import '../../core/format/chart_range.dart';
 import '../../core/format/fuel_entry_mode.dart';
 import '../../core/layout/responsive.dart';
-import '../../core/usage/usage_providers.dart';
 import '../../core/settings/units_settings.dart';
 import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../common/vehicle_tab_ui.dart';
 import '../setup/certificate_rows.dart';
-import '../usage/usage_details_screen.dart';
 import '../dashboard/widgets/chart_range_sheet.dart';
 
 /// Basic settings: display units (currency / distance / fuel economy) and the
@@ -322,13 +321,13 @@ class SettingsScreen extends ConsumerWidget {
               if (ref.watch(usageAvailableProvider)) ...[
                 _Section(
                   id: 'usage',
-                  title: l10n.usageSectionTitle,
+                  title: UsageLocalizations.of(context).usageSectionTitle,
                   footnote: l10n.usageSwitchDesc,
                   children: [
                     _ToggleRow(
                       id: 'settings.usageStats',
                       icon: Icons.bar_chart_outlined,
-                      label: l10n.usageSwitchTitle,
+                      label: UsageLocalizations.of(context).usageSwitchTitle,
                       value:
                           ref.watch(usageControllerProvider) ==
                           UsageConsent.granted,
@@ -340,7 +339,7 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     _LinkRow(
                       id: 'settings.usageDetails',
-                      label: l10n.usageDetailsTitle,
+                      label: UsageLocalizations.of(context).usageDetailsTitle,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const UsageDetailsScreen(),

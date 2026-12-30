@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/demo/demo_config.dart';
 import '../../core/theme/dash_theme.dart';
-import '../common/scroll_into_view.dart';
 import 'certificate_rows.dart';
 import '../../l10n/app_localizations.dart';
 import 'providers.dart';

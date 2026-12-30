@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:app_news_core/app_news_core.dart';
+import 'package:app_news_ui/app_news_ui.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/news/news_client_factory.dart';
+import '../../core/news/news_config.dart';
 import '../../providers.dart';
 import 'app_update.dart';
 
@@ -30,7 +31,7 @@ class NewsEnabledNotifier extends Notifier<bool> {
 /// The client of the feed: the check of its signatures, the fetch from the host
 /// and the last good feed kept in a file.
 final newsClientProvider = FutureProvider<NewsClient>(
-  (ref) => openNewsClient(),
+  (ref) => openNewsClient(newsAppId),
 );
 
 /// The last accepted feed: what is stored at once, then what the host has. `null`

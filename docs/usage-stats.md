@@ -2,10 +2,10 @@
 
 Opt-in, anonymous counts of **which parts of the app are used**, sent to a
 self-hosted [Aptabase](https://github.com/aptabase/aptabase). The mechanism lives
-in `app_usage` (shared with bambuddy-mobile, see [shared-packages.md](shared-packages.md));
-this file is what only this app decides. Nothing is sent until the user agrees, and
+in `app_usage`, the question, the details page and the controller in `app_usage_ui` (shared
+with bambuddy-mobile, see [shared-packages.md](shared-packages.md)); this file is what only this app decides. Nothing is sent until the user agrees, and
 a build without a server cannot send at all. **Read it before touching
-`lib/core/usage/`, `lib/features/usage/`, the usage section of Settings, the HTTP
+`lib/core/usage/`, the usage section of Settings, the HTTP
 client's interceptors or the usage paragraphs of the privacy policy.**
 
 ## What leaves the phone
@@ -41,10 +41,11 @@ Ids carry no user data by construction:
 
 | where | what |
 |---|---|
-| `main.dart` | `UsageStats.open(prefs)` reads the stored consent before the first frame, before the router and any HTTP client are made, and is the `usageReporterProvider` override |
+| `main.dart` | `UsageStats.open` reads the stored consent (`PrefsUsageStorage`) before the first frame, before the router and any HTTP client are made, and is the `usageReporterProvider` override; `usageBindingsOverride` beside it |
+| `usage_bindings.dart` | what `app_usage_ui` takes from this app: the demo flag, the server's version, the texts that name this app's data, the example day |
 | `router.dart` | `UsageRouteTracker` beside the diagnostic `NavigationProbe` |
 | `createBareDio()` | `UsageActionTracker`, only where `UsageStats.reporter` is set |
-| `usage_providers.dart` | `usageControllerProvider`: consent, the tap probe and the server version while consent is granted, the flush at launch and on resume |
+| `app_usage_ui` | `usageControllerProvider`: consent, the tap probe and the server version while consent is granted, the flush at launch and on resume |
 | `app.dart` | reads the controller once |
 | `garage_screen.dart` | asks the question on its first frame |
 
@@ -87,14 +88,14 @@ controller does nothing and the switch is not shown. The tests rely on that.
 
 ## What the user sees
 
-- **The question** (`usage_prompt.dart`): one dialog, once, on the garage's first frame.
+- **The question** (`askForUsageStats`): one dialog, once, on the garage's first frame.
   Neither the barrier nor the back button answers it, and "No, thanks" is as near as "I
   agree". The details open over the dialog, so reading them never costs the question.
 - **Not asked** where an answer would be wrong: a build with no server, a consent
   already given or refused, a demo.
 - **Settings**: a section with the switch (off is "refused", so the question is not
   asked again) and a row opening the details, both only in a build that can send.
-- **What is sent** (`usage_details_screen.dart`): what is sent, what is not, and an
+- **What is sent** (`UsageDetailsScreen`): what is sent, what is not, and an
   example day *last*. The example is built from the trackers' own id builders.
 
 ## Play Data safety and the store listing

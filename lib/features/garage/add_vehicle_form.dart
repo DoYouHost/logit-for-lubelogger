@@ -12,7 +12,6 @@ import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/error_messages.dart';
 import '../../providers.dart';
-import '../common/form_submission.dart';
 import '../vehicle/forms/extra_fields_field.dart';
 import '../vehicle/forms/record_form_scaffold.dart';
 

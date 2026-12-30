@@ -1,11 +1,11 @@
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:app_report_ui/app_report_ui.dart' show bugReportRoute;
+import 'package:app_usage_ui/app_usage_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/layout/responsive.dart';
 import '../../core/models/vehicle.dart';
 import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -13,7 +13,6 @@ import '../../providers.dart';
 import '../news/news_providers.dart';
 import '../news/news_screens.dart';
 import '../sync/sync_sheet.dart';
-import '../usage/usage_prompt.dart';
 import 'add_vehicle_form.dart';
 import 'widgets/vehicle_card.dart';
 

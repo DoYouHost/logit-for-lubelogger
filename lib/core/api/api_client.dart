@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:app_diagnostics/app_diagnostics.dart';
+import 'package:app_usage/app_usage.dart' show UsageStats;
 import 'package:app_util/app_util.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
@@ -14,8 +15,7 @@ import '../demo/demo_backend.dart';
 import '../diagnostics/report_config.dart';
 import '../settings/server_profile.dart';
 import '../usage/usage_action_tracker.dart';
-import '../usage/usage_stats.dart';
-import 'retry_interceptor.dart';
+import '../usage/usage_bindings.dart';
 
 /// Header LubeLogger uses to return culture-invariant payloads: typed JSON and
 /// ISO-8601 dates instead of locale-formatted strings. Sent on every request so
@@ -90,7 +90,7 @@ class ApiClient {
     // Ahead of the offline interceptor on purpose: a transient failure gets its
     // second attempt before it is allowed to count as the server being gone.
     this.dio.interceptors.add(
-      RetryInterceptor(dio: this.dio, status: this.status),
+      RetryInterceptor(dio: this.dio, isOffline: () => this.status.offline),
     );
     // The demo backend cannot fail and its data lives in memory already, so
     // caching it would only leave a real server's directory shape on disk for a

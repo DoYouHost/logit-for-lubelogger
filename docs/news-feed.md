@@ -35,10 +35,10 @@ feed (none) and the inbox is empty.
 
 ## How it is judged
 
-- **Keys**: `lib/core/news/news_keys.dart` holds the publisher's main key and its spare, both
+- **Keys**: `newsTrustedKeys` in `app_news_ui` holds the publisher's main key and its spare, both
   public halves, each an Ed25519 and an ML-DSA-87 key that count only together. They are the
-  publisher's, not the app's: the same file, byte for byte, as in bambuddy-mobile
-  (`news_keys_test.dart` pins their ids). The spare is there from the first release on
+  publisher's, not the app's, so bambuddy-mobile trusts the same two (a test in the
+  package pins their ids). The spare is there from the first release on
   purpose: the app trusts only what it was built with, so a key introduced after a leak
   would reach nobody.
 - **Targeting**: a post names an app version range and a window (`not_before`,

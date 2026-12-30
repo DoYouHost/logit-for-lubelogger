@@ -61,4 +61,4 @@ tool/scroll_bench.sh <label> [serial]      # one run
 asserts that scrolling builds each card once, not once per frame: a frame spent
 rebuilding unchanged rows is a frame the scroll does not get. It was added with
 the fix for scroll jank caused by a `SliverLayoutBuilder` and the floating tab
-strip ([`responsive.dart`](../lib/core/layout/responsive.dart)).
+strip (`SliverResponsiveCards`, now in `dash_kit`).
