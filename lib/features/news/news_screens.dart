@@ -396,7 +396,7 @@ class NewsPostScreen extends ConsumerWidget {
     if (post == null) return const _Gone();
     final client = ref.watch(newsClientProvider).value;
     if (client == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: DashLoading());
     }
     return NewsPostPage(
       client: client,
@@ -427,7 +427,7 @@ class NewsVideoScreen extends ConsumerWidget {
     final client = ref.watch(newsClientProvider).value;
     final cache = ref.watch(newsVideoCacheProvider).value;
     if (client == null || cache == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: DashLoading());
     }
     return NewsVideoPage(
       client: client,

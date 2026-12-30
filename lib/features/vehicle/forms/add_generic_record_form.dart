@@ -12,6 +12,7 @@ import '../../../core/theme/dash_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/error_messages.dart';
 import '../../../providers.dart';
+import '../../common/form_submission.dart';
 import 'attachments_field.dart';
 import 'extra_fields_field.dart';
 import 'form_fields.dart';
@@ -81,7 +82,8 @@ class _AddGenericRecordForm extends ConsumerStatefulWidget {
       _AddGenericRecordFormState();
 }
 
-class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
+class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm>
+    with FormSubmission {
   final _formKey = GlobalKey<FormState>();
   final _odometer = TextEditingController();
   final _description = TextEditingController();
@@ -92,8 +94,6 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
   late DateTime _date;
   List<Attachment> _files = const [];
   List<ExtraField> _extraFields = const [];
-  bool _submitting = false;
-  String? _error;
 
   bool get _isEditing => widget.existing != null;
 
@@ -135,7 +135,7 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
 
   void _changeVehicle(int id) => setState(() {
     _vehicleId = id;
-    _error = null;
+    error = null;
     _odometer.clear();
   });
 
@@ -150,27 +150,27 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
       formKey: _formKey,
       title: _isEditing ? titles.edit : titles.add,
       isEditing: _isEditing,
-      submitting: _submitting,
+      submitting: submitting,
       onCancel: () => Navigator.pop(context),
       onSubmit: _submit,
       onDelete: _isEditing ? _confirmDelete : null,
-      error: _error,
+      error: error,
       fields: [
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
             openedForId: widget.vehicleId,
-            enabled: !_submitting,
+            enabled: !submitting,
             onChanged: _changeVehicle,
           ),
         DateField(
           text: units.formatDate(_date),
-          onPick: _submitting ? null : _pickDate,
+          onPick: submitting ? null : _pickDate,
         ),
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _description,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(t, labelText: l10n.colDescription),
           validator: (raw) => (raw == null || raw.trim().isEmpty)
               ? l10n.validationRequired
@@ -189,13 +189,13 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _tags,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(t, labelText: l10n.formTagsOptional),
         ),
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _notes,
-          enabled: !_submitting,
+          enabled: !submitting,
           minLines: 2,
           maxLines: 4,
           decoration: dashFieldDecoration(t, labelText: l10n.formNotesOptional),
@@ -204,13 +204,13 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
         ExtraFieldsField(
           recordType: widget.kind.extraFieldType,
           initial: _extraFields,
-          enabled: !_submitting,
+          enabled: !submitting,
           onChanged: (fields) => _extraFields = fields,
         ),
         const SizedBox(height: DashSpace.lg),
         AttachmentsField(
           initial: _files,
-          enabled: !_submitting,
+          enabled: !submitting,
           onChanged: (files) => _files = files,
         ),
       ],
@@ -227,7 +227,7 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
     final t = DashTokens.of(context);
     return TextFormField(
       controller: controller,
-      enabled: !_submitting,
+      enabled: !submitting,
       keyboardType: numberKeyboard(decimal: decimal),
       inputFormatters: decimal
           ? decimalInputFormatters
@@ -263,9 +263,10 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
     if (!_formKey.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     final repo = ref.read(vehiclesRepositoryProvider);
     final existing = widget.existing;
@@ -304,30 +305,16 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
           extraFields: _extraFields,
         );
       }
-      _invalidateProviders();
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            existing == null ? l10n.recordAdded : l10n.recordUpdated,
-          ),
-        ),
-      );
+      _invalidateProviders(container);
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(existing == null ? l10n.recordAdded : l10n.recordUpdated);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = existing == null
-            ? l10n.recordAddError
-            : l10n.recordUpdateError;
-      });
+      refuse(
+        messenger,
+        existing == null ? l10n.recordAddError : l10n.recordUpdateError,
+      );
     }
   }
 
@@ -337,40 +324,32 @@ class _AddGenericRecordFormState extends ConsumerState<_AddGenericRecordForm> {
     if (!confirmed || !mounted) return;
 
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     try {
       await ref
           .read(vehiclesRepositoryProvider)
           .deleteRecord(widget.kind, widget.existing!.id);
-      _invalidateProviders();
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.recordDeleted)));
+      _invalidateProviders(container);
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(l10n.recordDeleted);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = l10n.recordDeleteError;
-      });
+      refuse(messenger, l10n.recordDeleteError);
     }
   }
 
   /// Refreshes every view derived from this record type after a write: its own
   /// tab list and the vehicle's aggregated info (record counts/costs). The
   /// monthly expense breakdown watches the tab list, so it follows.
-  void _invalidateProviders() {
-    ref.invalidate(
+  void _invalidateProviders(ProviderContainer container) {
+    container.invalidate(
       vehicleRecordsProvider((vehicleId: _vehicleId, kind: widget.kind)),
     );
-    ref.invalidate(vehicleInfoProvider(_vehicleId));
+    container.invalidate(vehicleInfoProvider(_vehicleId));
   }
 }

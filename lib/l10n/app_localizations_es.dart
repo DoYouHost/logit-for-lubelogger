@@ -355,9 +355,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recordsSearchHint => 'Buscar';
 
   @override
-  String get recordsSearchClear => 'Borrar búsqueda';
-
-  @override
   String get recordsSortBy => 'Ordenar por';
 
   @override

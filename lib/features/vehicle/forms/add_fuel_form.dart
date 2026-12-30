@@ -14,6 +14,7 @@ import '../../../core/theme/dash_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/error_messages.dart';
 import '../../../providers.dart';
+import '../../common/form_submission.dart';
 import 'attachments_field.dart';
 import 'extra_fields_field.dart';
 import 'form_fields.dart';
@@ -47,7 +48,8 @@ class _AddFuelForm extends ConsumerStatefulWidget {
   ConsumerState<_AddFuelForm> createState() => _AddFuelFormState();
 }
 
-class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
+class _AddFuelFormState extends ConsumerState<_AddFuelForm>
+    with FormSubmission {
   final _formKey = GlobalKey<FormState>();
   final _odometer = TextEditingController();
   final _price = TextEditingController();
@@ -62,8 +64,6 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
   late bool _missedFuelUp;
   List<Attachment> _files = const [];
   List<ExtraField> _extraFields = const [];
-  bool _submitting = false;
-  String? _error;
 
   /// The two of price, fuel and cost the third is calculated from: the
   /// Settings pair on a new record, the stored pair on an existing one. Always
@@ -175,22 +175,22 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
       formKey: _formKey,
       title: _isEditing ? l10n.formFuelEditTitle : l10n.formFuelTitle,
       isEditing: _isEditing,
-      submitting: _submitting,
+      submitting: submitting,
       onCancel: () => Navigator.pop(context),
       onSubmit: _submit,
       onDelete: _isEditing ? _confirmDelete : null,
-      error: _error,
+      error: error,
       fields: [
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
             openedForId: widget.vehicleId,
-            enabled: !_submitting,
+            enabled: !submitting,
             onChanged: _changeVehicle,
           ),
         DateField(
           text: units.formatDate(_date),
-          onPick: _submitting ? null : _pickDate,
+          onPick: submitting ? null : _pickDate,
         ),
         const SizedBox(height: DashSpace.lg),
         _numberField(
@@ -208,7 +208,7 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
           const SizedBox(height: DashSpace.lg),
           _SocField(
             values: _soc,
-            enabled: !_submitting,
+            enabled: !submitting,
             onChanged: (v) => setState(() => _soc = v),
           ),
         ],
@@ -218,7 +218,7 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
           title: Text(l10n.formFillToFull),
           value: _fillToFull,
           // A missed fuel-up has no meaningful "filled to full" state.
-          onChanged: _submitting || _missedFuelUp
+          onChanged: submitting || _missedFuelUp
               ? null
               : (v) => setState(() => _fillToFull = v),
         ),
@@ -227,20 +227,20 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
           controlAffinity: ListTileControlAffinity.leading,
           title: Text(l10n.formMissedFuelUp),
           value: _missedFuelUp,
-          onChanged: _submitting
+          onChanged: submitting
               ? null
               : (v) => setState(() => _missedFuelUp = v ?? false),
         ),
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _tags,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(t, labelText: l10n.formTagsOptional),
         ),
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _notes,
-          enabled: !_submitting,
+          enabled: !submitting,
           minLines: 2,
           maxLines: 4,
           decoration: dashFieldDecoration(t, labelText: l10n.formNotesOptional),
@@ -249,13 +249,13 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
         ExtraFieldsField(
           recordType: ExtraFieldRecordType.gas,
           initial: _extraFields,
-          enabled: !_submitting,
+          enabled: !submitting,
           onChanged: (fields) => _extraFields = fields,
         ),
         const SizedBox(height: DashSpace.lg),
         AttachmentsField(
           initial: _files,
-          enabled: !_submitting,
+          enabled: !submitting,
           onChanged: (files) => _files = files,
         ),
       ],
@@ -270,7 +270,7 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
         ref.read(vehicleUnitsProvider(id)).consumptionLabel !=
         ref.read(vehicleUnitsProvider(_vehicleId)).consumptionLabel;
     _vehicleId = id;
-    _error = null;
+    error = null;
     _odometer.clear();
     if (unitChanged) {
       _fuel.clear();
@@ -327,7 +327,7 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
       controller: controller,
       // The calculated field is greyed out; a disabled field still validates,
       // which matters when its value comes out as zero.
-      enabled: !_submitting && controller != _locked,
+      enabled: !submitting && controller != _locked,
       keyboardType: numberKeyboard(decimal: decimal),
       // A disabled field cannot take focus, so next skips the calculated one.
       textInputAction: TextInputAction.next,
@@ -367,9 +367,10 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
     if (!_formKey.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     final repo = ref.read(vehiclesRepositoryProvider);
     final odometer = ref
@@ -411,30 +412,16 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
           extraFields: _extraFields,
         );
       }
-      _invalidateFuelProviders();
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            existing == null ? l10n.recordAdded : l10n.recordUpdated,
-          ),
-        ),
-      );
+      _invalidateFuelProviders(container);
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(existing == null ? l10n.recordAdded : l10n.recordUpdated);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = existing == null
-            ? l10n.recordAddError
-            : l10n.recordUpdateError;
-      });
+      refuse(
+        messenger,
+        existing == null ? l10n.recordAddError : l10n.recordUpdateError,
+      );
     }
   }
 
@@ -444,39 +431,31 @@ class _AddFuelFormState extends ConsumerState<_AddFuelForm> {
     if (!confirmed || !mounted) return;
 
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     try {
       await ref
           .read(vehiclesRepositoryProvider)
           .deleteGasRecord(widget.existing!.id);
-      _invalidateFuelProviders();
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.recordDeleted)));
+      _invalidateFuelProviders(container);
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(l10n.recordDeleted);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = l10n.recordDeleteError;
-      });
+      refuse(messenger, l10n.recordDeleteError);
     }
   }
 
   /// Refreshes every view derived from the refuel log after an add/update/delete.
   /// The fuel statistics and the monthly breakdown watch the log, so dropping it
   /// is enough for them.
-  void _invalidateFuelProviders() {
-    ref.invalidate(gasRecordsProvider(_vehicleId));
-    ref.invalidate(vehicleInfoProvider(_vehicleId));
+  void _invalidateFuelProviders(ProviderContainer container) {
+    container.invalidate(gasRecordsProvider(_vehicleId));
+    container.invalidate(vehicleInfoProvider(_vehicleId));
   }
 }
 

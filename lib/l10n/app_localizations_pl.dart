@@ -355,9 +355,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get recordsSearchHint => 'Szukaj';
 
   @override
-  String get recordsSearchClear => 'Wyczyść wyszukiwanie';
-
-  @override
   String get recordsSortBy => 'Sortuj według';
 
   @override

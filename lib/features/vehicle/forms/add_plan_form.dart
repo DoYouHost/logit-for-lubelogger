@@ -12,6 +12,7 @@ import '../../../core/theme/dash_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/error_messages.dart';
 import '../../../providers.dart';
+import '../../common/form_submission.dart';
 import 'attachments_field.dart';
 import 'extra_fields_field.dart';
 import 'form_fields.dart';
@@ -45,7 +46,8 @@ class _AddPlanForm extends ConsumerStatefulWidget {
   ConsumerState<_AddPlanForm> createState() => _AddPlanFormState();
 }
 
-class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
+class _AddPlanFormState extends ConsumerState<_AddPlanForm>
+    with FormSubmission {
   final _formKey = GlobalKey<FormState>();
   final _description = TextEditingController();
   final _cost = TextEditingController();
@@ -56,8 +58,6 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
   late PlanProgress _progress;
   List<Attachment> _files = const [];
   List<ExtraField> _extraFields = const [];
-  bool _submitting = false;
-  String? _error;
 
   bool get _isEditing => widget.existing != null;
 
@@ -70,7 +70,7 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
   /// letting a save look like it worked.
   bool get _readOnly => widget.existing?.progress == PlanProgress.done;
 
-  bool get _enabled => !_submitting && !_readOnly;
+  bool get _enabled => !submitting && !_readOnly;
 
   @override
   void initState() {
@@ -108,7 +108,7 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
 
   void _changeVehicle(int id) => setState(() {
     _vehicleId = id;
-    _error = null;
+    error = null;
   });
 
   @override
@@ -120,18 +120,18 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
       formKey: _formKey,
       title: _isEditing ? l10n.formPlanEditTitle : l10n.formPlanTitle,
       isEditing: _isEditing,
-      submitting: _submitting,
+      submitting: submitting,
       onCancel: () => Navigator.pop(context),
       onSubmit: _readOnly ? null : _submit,
       onDelete: _confirmDelete,
-      error: _error,
+      error: error,
       notice: _readOnly ? _DoneNotice(message: l10n.planDoneReadOnly) : null,
       fields: [
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
             openedForId: widget.vehicleId,
-            enabled: !_submitting,
+            enabled: !submitting,
             onChanged: _changeVehicle,
           ),
         TextFormField(
@@ -239,9 +239,10 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
     if (_readOnly || !_formKey.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     final repo = ref.read(vehiclesRepositoryProvider);
     final existing = widget.existing;
@@ -271,31 +272,17 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
           extraFields: _extraFields,
         );
       }
-      ref.invalidate(planRecordsProvider(_vehicleId));
-      ref.invalidate(vehicleInfoProvider(_vehicleId));
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            existing == null ? l10n.recordAdded : l10n.recordUpdated,
-          ),
-        ),
-      );
+      container.invalidate(planRecordsProvider(_vehicleId));
+      container.invalidate(vehicleInfoProvider(_vehicleId));
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(existing == null ? l10n.recordAdded : l10n.recordUpdated);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = existing == null
-            ? l10n.recordAddError
-            : l10n.recordUpdateError;
-      });
+      refuse(
+        messenger,
+        existing == null ? l10n.recordAddError : l10n.recordUpdateError,
+      );
     }
   }
 
@@ -305,31 +292,23 @@ class _AddPlanFormState extends ConsumerState<_AddPlanForm> {
     if (!confirmed || !mounted) return;
 
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     try {
       await ref
           .read(vehiclesRepositoryProvider)
           .deletePlanRecord(widget.existing!.id);
-      ref.invalidate(planRecordsProvider(_vehicleId));
-      ref.invalidate(vehicleInfoProvider(_vehicleId));
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.recordDeleted)));
+      container.invalidate(planRecordsProvider(_vehicleId));
+      container.invalidate(vehicleInfoProvider(_vehicleId));
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(l10n.recordDeleted);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = l10n.recordDeleteError;
-      });
+      refuse(messenger, l10n.recordDeleteError);
     }
   }
 }

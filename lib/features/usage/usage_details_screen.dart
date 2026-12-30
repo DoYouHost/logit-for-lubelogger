@@ -111,17 +111,14 @@ class _Header extends StatelessWidget {
     final t = DashTokens.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: DashSpace.sm),
-      child: Semantics(
-        header: true,
-        child: Text(
-          text,
-          style: TextStyle(
-            fontFamily: DashTokens.fontUi,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.2,
-            color: t.textSecondary,
-          ),
+      child: SectionHeading(
+        text,
+        style: TextStyle(
+          fontFamily: DashTokens.fontUi,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.2,
+          color: t.textSecondary,
         ),
       ),
     );

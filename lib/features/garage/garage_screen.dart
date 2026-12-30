@@ -132,7 +132,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
           body: RefreshIndicator(
             onRefresh: _refresh,
             child: garage.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const DashLoading(),
               error: (_, _) => AsyncErrorView(
                 // Its own scroll view, so the enclosing RefreshIndicator still
                 // has something to pull.

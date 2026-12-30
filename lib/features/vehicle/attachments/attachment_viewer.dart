@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,11 +102,12 @@ Future<void> _downloadAndOpen(
   final nav = Navigator.of(context, rootNavigator: true);
 
   // Blocking spinner while the file downloads.
-  showDialog<void>(
+  final spinner = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const Center(child: CircularProgressIndicator()),
+    builder: (_) => const DashLoading(),
   );
+  unawaited(nav.push(spinner));
 
   String? savePath;
   try {
@@ -122,10 +125,12 @@ Future<void> _downloadAndOpen(
     );
   }
 
-  nav.pop(); // dismiss the spinner
+  // Back may have closed the spinner already; a bare pop would then take the
+  // screen under it.
+  if (spinner.isActive) nav.removeRoute(spinner);
 
   if (savePath == null) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.attachmentOpenError)));
+    messenger.snack(l10n.attachmentOpenError);
     return;
   }
   final result = await OpenFilex.open(savePath);
@@ -138,7 +143,7 @@ Future<void> _downloadAndOpen(
       lvl: LogLevel.warn,
       fields: {'reason': result.type.name},
     );
-    messenger.showSnackBar(SnackBar(content: Text(l10n.attachmentOpenError)));
+    messenger.snack(l10n.attachmentOpenError);
   }
 }
 

@@ -158,11 +158,7 @@ class RecordFormScaffold extends StatelessWidget {
                           ? null
                           : () => _submit(context),
                       child: submitting
-                          ? const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
+                          ? const DashSpinner()
                           : Text(isEditing ? l10n.actionSave : l10n.actionAdd),
                     ).tagged('form.submit'),
                   ),

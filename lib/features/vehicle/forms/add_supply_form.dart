@@ -12,6 +12,7 @@ import '../../../core/theme/dash_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/error_messages.dart';
 import '../../../providers.dart';
+import '../../common/form_submission.dart';
 import 'attachments_field.dart';
 import 'extra_fields_field.dart';
 import 'form_fields.dart';
@@ -45,7 +46,8 @@ class _AddSupplyForm extends ConsumerStatefulWidget {
   ConsumerState<_AddSupplyForm> createState() => _AddSupplyFormState();
 }
 
-class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
+class _AddSupplyFormState extends ConsumerState<_AddSupplyForm>
+    with FormSubmission {
   final _formKey = GlobalKey<FormState>();
   final _description = TextEditingController();
   final _partNumber = TextEditingController();
@@ -58,8 +60,6 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
   late DateTime _date;
   List<Attachment> _files = const [];
   List<ExtraField> _extraFields = const [];
-  bool _submitting = false;
-  String? _error;
 
   bool get _isEditing => widget.existing != null;
 
@@ -100,7 +100,7 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
 
   void _changeVehicle(int id) => setState(() {
     _vehicleId = id;
-    _error = null;
+    error = null;
   });
 
   @override
@@ -113,27 +113,27 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
       formKey: _formKey,
       title: _isEditing ? l10n.formSupplyEditTitle : l10n.formSupplyTitle,
       isEditing: _isEditing,
-      submitting: _submitting,
+      submitting: submitting,
       onCancel: () => Navigator.pop(context),
       onSubmit: _submit,
       onDelete: _confirmDelete,
-      error: _error,
+      error: error,
       fields: [
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
             openedForId: widget.vehicleId,
-            enabled: !_submitting,
+            enabled: !submitting,
             onChanged: _changeVehicle,
           ),
         DateField(
           text: units.formatDate(_date),
-          onPick: _submitting ? null : _pickDate,
+          onPick: submitting ? null : _pickDate,
         ),
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _description,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(t, labelText: l10n.colDescription),
           validator: (raw) => (raw == null || raw.trim().isEmpty)
               ? l10n.validationRequired
@@ -142,7 +142,7 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _partNumber,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(
             t,
             labelText: l10n.formSupplyPartNumber,
@@ -151,7 +151,7 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _partSupplier,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(
             t,
             labelText: l10n.formSupplyPartSupplier,
@@ -164,7 +164,7 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _notes,
-          enabled: !_submitting,
+          enabled: !submitting,
           minLines: 2,
           maxLines: 4,
           decoration: dashFieldDecoration(t, labelText: l10n.formNotesOptional),
@@ -172,20 +172,20 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _tags,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(t, labelText: l10n.formTagsOptional),
         ),
         const SizedBox(height: DashSpace.lg),
         ExtraFieldsField(
           recordType: ExtraFieldRecordType.supply,
           initial: _extraFields,
-          enabled: !_submitting,
+          enabled: !submitting,
           onChanged: (fields) => _extraFields = fields,
         ),
         const SizedBox(height: DashSpace.lg),
         AttachmentsField(
           initial: _files,
-          enabled: !_submitting,
+          enabled: !submitting,
           onChanged: (files) => _files = files,
         ),
       ],
@@ -201,7 +201,7 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
     final t = DashTokens.of(context);
     return TextFormField(
       controller: controller,
-      enabled: !_submitting,
+      enabled: !submitting,
       keyboardType: numberKeyboard(decimal: true),
       inputFormatters: decimalInputFormatters,
       style: const TextStyle(fontFamily: DashTokens.fontMono),
@@ -235,9 +235,10 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
     if (!_formKey.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     final repo = ref.read(vehiclesRepositoryProvider);
     final existing = widget.existing;
@@ -271,30 +272,16 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
           extraFields: _extraFields,
         );
       }
-      ref.invalidate(supplyRecordsProvider(_vehicleId));
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            existing == null ? l10n.recordAdded : l10n.recordUpdated,
-          ),
-        ),
-      );
+      container.invalidate(supplyRecordsProvider(_vehicleId));
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(existing == null ? l10n.recordAdded : l10n.recordUpdated);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = existing == null
-            ? l10n.recordAddError
-            : l10n.recordUpdateError;
-      });
+      refuse(
+        messenger,
+        existing == null ? l10n.recordAddError : l10n.recordUpdateError,
+      );
     }
   }
 
@@ -304,30 +291,22 @@ class _AddSupplyFormState extends ConsumerState<_AddSupplyForm> {
     if (!confirmed || !mounted) return;
 
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     try {
       await ref
           .read(vehiclesRepositoryProvider)
           .deleteSupplyRecord(widget.existing!.id);
-      ref.invalidate(supplyRecordsProvider(_vehicleId));
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.recordDeleted)));
+      container.invalidate(supplyRecordsProvider(_vehicleId));
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(l10n.recordDeleted);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = l10n.recordDeleteError;
-      });
+      refuse(messenger, l10n.recordDeleteError);
     }
   }
 }

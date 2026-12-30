@@ -42,8 +42,8 @@ Future<void> askForUsageStats(BuildContext context, WidgetRef ref) async {
 Future<void> _ask(BuildContext context, UsageController controller) async {
   final l10n = AppLocalizations.of(context);
   final t = DashTokens.of(context);
-  final answer = await showDialog<UsageConsent>(
-    context: context,
+  final answer = await dashDialog<UsageConsent>(
+    context,
     barrierDismissible: false,
     builder: (dialogContext) => logSurface(
       'usage_prompt',

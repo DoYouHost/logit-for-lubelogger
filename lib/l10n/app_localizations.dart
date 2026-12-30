@@ -734,12 +734,6 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get recordsSearchHint;
 
-  /// No description provided for @recordsSearchClear.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear search'**
-  String get recordsSearchClear;
-
   /// No description provided for @recordsSortBy.
   ///
   /// In en, this message translates to:

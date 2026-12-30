@@ -55,9 +55,9 @@ class _CaCertificateRowsState extends State<CaCertificateRows> {
       // Disabled meanwhile: a sign-in started without this certificate.
       if (!mounted || !widget.enabled) return;
       if (ca == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).customCaInvalid)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).snack(AppLocalizations.of(context).customCaInvalid);
         return;
       }
       await widget.onChanged(ca);

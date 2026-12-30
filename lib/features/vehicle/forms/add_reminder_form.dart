@@ -10,6 +10,7 @@ import '../../../core/theme/dash_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/error_messages.dart';
 import '../../../providers.dart';
+import '../../common/form_submission.dart';
 import 'form_fields.dart';
 import 'record_form_scaffold.dart';
 
@@ -49,7 +50,8 @@ class _AddReminderForm extends ConsumerStatefulWidget {
   ConsumerState<_AddReminderForm> createState() => _AddReminderFormState();
 }
 
-class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
+class _AddReminderFormState extends ConsumerState<_AddReminderForm>
+    with FormSubmission {
   final _formKey = GlobalKey<FormState>();
   final _description = TextEditingController();
   final _odometer = TextEditingController();
@@ -58,8 +60,6 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
 
   late ReminderMetric _metric;
   late DateTime _dueDate;
-  bool _submitting = false;
-  String? _error;
 
   bool get _isEditing => widget.existing != null;
 
@@ -101,7 +101,7 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
 
   void _changeVehicle(int id) => setState(() {
     _vehicleId = id;
-    _error = null;
+    error = null;
     _odometer.clear();
   });
 
@@ -115,22 +115,22 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
       formKey: _formKey,
       title: _isEditing ? l10n.formReminderEditTitle : l10n.formReminderTitle,
       isEditing: _isEditing,
-      submitting: _submitting,
+      submitting: submitting,
       onCancel: () => Navigator.pop(context),
       onSubmit: _submit,
       onDelete: _confirmDelete,
-      error: _error,
+      error: error,
       fields: [
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
             openedForId: widget.vehicleId,
-            enabled: !_submitting,
+            enabled: !submitting,
             onChanged: _changeVehicle,
           ),
         TextFormField(
           controller: _description,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(t, labelText: l10n.colDescription),
           validator: (raw) => (raw == null || raw.trim().isEmpty)
               ? l10n.validationRequired
@@ -142,7 +142,7 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
           id: 'form.reminder_metric',
           label: Text(l10n.formReminderMetric),
           initialSelection: _metric,
-          enabled: !_submitting,
+          enabled: !submitting,
           entries: [
             for (final m in _selectableMetrics)
               DropdownMenuEntry(
@@ -161,14 +161,14 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
           DateField(
             text: units.formatDate(_dueDate),
             label: l10n.formReminderDueDate,
-            onPick: _submitting ? null : _pickDate,
+            onPick: submitting ? null : _pickDate,
           ),
         ],
         if (_needsOdometer) ...[
           const SizedBox(height: DashSpace.lg),
           TextFormField(
             controller: _odometer,
-            enabled: !_submitting,
+            enabled: !submitting,
             keyboardType: numberKeyboard(decimal: false),
             inputFormatters: integerInputFormatters,
             style: const TextStyle(fontFamily: DashTokens.fontMono),
@@ -192,7 +192,7 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _notes,
-          enabled: !_submitting,
+          enabled: !submitting,
           minLines: 2,
           maxLines: 4,
           decoration: dashFieldDecoration(t, labelText: l10n.formNotesOptional),
@@ -200,7 +200,7 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _tags,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(t, labelText: l10n.formTagsOptional),
         ),
       ],
@@ -221,9 +221,10 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
     if (!_formKey.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     final repo = ref.read(vehiclesRepositoryProvider);
     final existing = widget.existing;
@@ -255,31 +256,17 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
           tags: _tags.text.trim(),
         );
       }
-      ref.invalidate(remindersProvider(_vehicleId));
-      ref.invalidate(vehicleInfoProvider(_vehicleId));
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            existing == null ? l10n.recordAdded : l10n.recordUpdated,
-          ),
-        ),
-      );
+      container.invalidate(remindersProvider(_vehicleId));
+      container.invalidate(vehicleInfoProvider(_vehicleId));
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(existing == null ? l10n.recordAdded : l10n.recordUpdated);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = existing == null
-            ? l10n.recordAddError
-            : l10n.recordUpdateError;
-      });
+      refuse(
+        messenger,
+        existing == null ? l10n.recordAddError : l10n.recordUpdateError,
+      );
     }
   }
 
@@ -289,31 +276,23 @@ class _AddReminderFormState extends ConsumerState<_AddReminderForm> {
     if (!confirmed || !mounted) return;
 
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     try {
       await ref
           .read(vehiclesRepositoryProvider)
           .deleteReminder(widget.existing!.id);
-      ref.invalidate(remindersProvider(_vehicleId));
-      ref.invalidate(vehicleInfoProvider(_vehicleId));
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.recordDeleted)));
+      container.invalidate(remindersProvider(_vehicleId));
+      container.invalidate(vehicleInfoProvider(_vehicleId));
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(l10n.recordDeleted);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = l10n.recordDeleteError;
-      });
+      refuse(messenger, l10n.recordDeleteError);
     }
   }
 }

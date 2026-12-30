@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/vehicle_info.dart';
 import '../../core/quick_actions_service.dart';
+import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
@@ -101,7 +102,7 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
       try {
         all = await ref.read(garageProvider.future);
       } catch (error) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.garageLoadError)));
+        messenger.snack(l10n.garageLoadError);
         _log(
           'quick_action_dropped',
           lvl: LogLevel.warn,
@@ -114,7 +115,7 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
         return;
       }
       if (all.isEmpty) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.garageEmpty)));
+        messenger.snack(l10n.garageEmpty);
         _log(
           'quick_action_dropped',
           lvl: LogLevel.warn,
@@ -132,9 +133,7 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
             ]
           : all;
       if (vehicles.isEmpty) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.quickActionAllSoldHidden)),
-        );
+        messenger.snack(l10n.quickActionAllSoldHidden);
         _log(
           'quick_action_dropped',
           lvl: LogLevel.warn,

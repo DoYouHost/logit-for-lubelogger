@@ -209,11 +209,7 @@ class _ExtraFieldsFieldState extends ConsumerState<ExtraFieldsField> {
             : IconButton(
                 tooltip: l10n.extraFieldLocationTooltip,
                 icon: locating
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const DashSpinner()
                     : const Icon(Icons.location_on_outlined),
                 // One reading at a time on this form: a second permission request
                 // would replace the first one's callbacks inside the plugin.

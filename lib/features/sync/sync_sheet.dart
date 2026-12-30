@@ -139,11 +139,7 @@ class _SyncSheet extends ConsumerWidget {
                   child: FilledButton.icon(
                     onPressed: sync.syncing ? null : () => _send(context, ref),
                     icon: sync.syncing
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const DashSpinner(size: 16)
                         : const Icon(Icons.cloud_upload_outlined),
                     label: Text(
                       sync.syncing ? l10n.syncSending : l10n.syncSendNow,
@@ -204,15 +200,10 @@ class _SyncSheet extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final outcome = await ref.read(syncStateProvider.notifier).syncNow();
-    if (!context.mounted) return;
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          outcome.stopped
-              ? l10n.syncStillOffline
-              : l10n.syncSentResult(outcome.delivered),
-        ),
-      ),
+    messenger.snack(
+      outcome.stopped
+          ? l10n.syncStillOffline
+          : l10n.syncSentResult(outcome.delivered),
     );
   }
 

@@ -228,14 +228,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Widget _busyLabel(String text) => Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      const SizedBox(
-        width: 16,
-        height: 16,
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          color: Color(0xFF1A1206),
-        ),
-      ),
+      const DashSpinner(size: 16, color: Color(0xFF1A1206)),
       const SizedBox(width: DashSpace.md),
       Flexible(child: Text(text)),
     ],

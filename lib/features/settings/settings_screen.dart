@@ -269,9 +269,9 @@ class SettingsScreen extends ConsumerWidget {
                     onChanged: (v) async {
                       final ok = await remindersCtl.setEnabled(v);
                       if (!ok && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(l10n.notifPermissionDenied)),
-                        );
+                        ScaffoldMessenger.of(
+                          context,
+                        ).snack(l10n.notifPermissionDenied);
                       }
                     },
                   ),
@@ -400,8 +400,20 @@ class SettingsScreen extends ConsumerWidget {
                         spacing: DashSpace.sm,
                         runSpacing: DashSpace.sm,
                         children: [
-                          if (who.isRoot) _roleChip(t, l10n.roleRoot),
-                          if (who.isAdmin) _roleChip(t, l10n.roleAdmin),
+                          if (who.isRoot)
+                            DashPill(
+                              label: l10n.roleRoot,
+                              accent: t.accent,
+                              accentInk: t.accentInk,
+                              dense: true,
+                            ),
+                          if (who.isAdmin)
+                            DashPill(
+                              label: l10n.roleAdmin,
+                              accent: t.accent,
+                              accentInk: t.accentInk,
+                              dense: true,
+                            ),
                         ],
                       ),
                     ),
@@ -549,32 +561,8 @@ class SettingsScreen extends ConsumerWidget {
     await ref.read(apiClientProvider).cache.clear();
     invalidateAllData(ref.invalidate);
     ref.invalidate(cacheSizeProvider);
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.settingsStoredDataCleared)),
-    );
+    messenger.snack(l10n.settingsStoredDataCleared);
   }
-
-  /// A small pill labelling an account role (Admin / Root).
-  Widget _roleChip(DashTokens t, String label) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: DashSpace.sm,
-      vertical: DashSpace.xs,
-    ),
-    decoration: BoxDecoration(
-      color: t.accentGold.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: t.accentGold.withValues(alpha: 0.5)),
-    ),
-    child: Text(
-      label,
-      style: TextStyle(
-        fontFamily: DashTokens.fontUi,
-        fontSize: 11,
-        fontWeight: FontWeight.w700,
-        color: t.accentGoldInk,
-      ),
-    ),
-  );
 }
 
 /// Root-only "create backup" button that triggers a server-side backup and
@@ -595,9 +583,9 @@ class _BackupButtonState extends ConsumerState<_BackupButton> {
     setState(() => _busy = true);
     try {
       await ref.read(vehiclesRepositoryProvider).makeBackup();
-      messenger.showSnackBar(SnackBar(content: Text(l10n.backupCreated)));
+      messenger.snack(l10n.backupCreated);
     } on Object {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.backupError)));
+      messenger.snack(l10n.backupError);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -609,11 +597,7 @@ class _BackupButtonState extends ConsumerState<_BackupButton> {
     return OutlinedButton.icon(
       onPressed: _busy ? null : _run,
       icon: _busy
-          ? const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+          ? const DashSpinner(size: 16)
           : const Icon(Icons.backup_outlined, size: 18),
       label: Text(l10n.settingsBackup),
     ).tagged('settings.backup');
@@ -653,7 +637,7 @@ class _Section extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            SectionHeading(
               title,
               style: TextStyle(
                 fontFamily: DashTokens.fontUi,
