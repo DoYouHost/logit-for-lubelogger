@@ -1,3 +1,4 @@
+import 'package:app_util/app_util.dart';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -30,11 +31,32 @@ class _FakeWorkmanager extends WorkmanagerPlatform {
   @override
   Future<void> cancelByUniqueName(String uniqueName) async =>
       cancelled.add(uniqueName);
+
+  @override
+  Future<void> registerPeriodicTask(
+    String uniqueName,
+    String taskName, {
+    Duration? frequency,
+    Duration? flexInterval,
+    Map<String, dynamic>? inputData,
+    Duration? initialDelay,
+    Constraints? constraints,
+    ExistingPeriodicWorkPolicy? existingWorkPolicy,
+    BackoffPolicy? backoffPolicy,
+    Duration? backoffPolicyDelay,
+    String? tag,
+  }) async {}
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const profile = ServerProfile(baseUrl: 'https://one.example');
+  final profile = ServerProfile(
+    baseUrl: 'https://one.example',
+    customCa: CustomCa.parse(
+      'ca.pem',
+      File('test/fixtures/private_ca/ca.pem').readAsBytesSync(),
+    )!,
+  );
 
   late Directory support;
   late _MemoryCredentials credentials;
@@ -89,6 +111,8 @@ void main() {
     final c = await signedIn();
     // The client is alive, as it is on any screen that offers logout.
     c.read(apiClientProvider);
+    expect(c.read(serverProfileProvider)?.customCa, profile.customCa);
+    expect(await c.read(photoCacheProvider).apiKey, credentials.key);
     final cacheDir = await serverCacheDirectory(
       profile.baseUrl,
       () async => support,
@@ -100,8 +124,27 @@ void main() {
     expect(c.read(serverProfileProvider), isNull);
     expect(c.read(settingsRepositoryProvider).loadProfile(), isNull);
     expect(credentials.key, isNull);
+    expect(await c.read(photoCacheProvider).apiKey, isNull);
     expect(cacheDir.existsSync(), isFalse);
     expect(workmanager.cancelled, isNotEmpty);
     expect(quickActionCalls, contains('clearShortcutItems'));
+  });
+
+  test('changing the CA keeps the session and what is cached', () async {
+    final c = await signedIn();
+    credentials.key = 'key';
+    final cacheDir = await serverCacheDirectory(
+      profile.baseUrl,
+      () async => support,
+    );
+    await cacheDir.create(recursive: true);
+
+    await c.read(serverProfileProvider.notifier).setCustomCa(null);
+
+    expect(c.read(serverProfileProvider)?.customCa, isNull);
+    expect(c.read(settingsRepositoryProvider).loadProfile()?.customCa, isNull);
+    expect(c.read(serverProfileProvider)?.baseUrl, profile.baseUrl);
+    expect(credentials.key, 'key');
+    expect(cacheDir.existsSync(), isTrue);
   });
 }

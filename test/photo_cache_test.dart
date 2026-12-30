@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:app_util/app_util.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lubelogger_mobile/core/cache/http_cache.dart';
@@ -142,11 +144,8 @@ void main() {
   test('the image key holds across rebuilds', () {
     // Every rebuild hands the provider a fresh PhotoCache; a key that changed
     // with it would re-decode the whole garage frame after frame.
-    providerFor(String path) => vehicleImageProvider(
-      imageLocation: path,
-      baseUrl: 'https://one.example',
-      apiKey: 'key',
-    );
+    providerFor(String path) =>
+        vehicleImageProvider(imageLocation: path, cache: cacheFor());
 
     expect(providerFor(photo), providerFor(photo));
     expect(providerFor(photo), isNot(providerFor('/images/other.jpg')));
@@ -155,17 +154,55 @@ void main() {
       isNot(
         vehicleImageProvider(
           imageLocation: photo,
-          baseUrl: 'https://two.example',
-          apiKey: 'key',
+          cache: cacheFor(baseUrl: 'https://two.example'),
         ),
       ),
     );
     expect(
       vehicleImageProvider(
         imageLocation: 'assets/demo/car.jpg',
-        baseUrl: 'https://one.example',
+        cache: cacheFor(),
       ),
       isA<AssetImage>(),
     );
+  });
+
+  test('a new CA is a new image key, so a failed picture is asked again', () {
+    final ca = CustomCa.parse(
+      'ca.pem',
+      File('test/fixtures/private_ca/ca.pem').readAsBytesSync(),
+    );
+    expect(
+      CachedPhotoImage(path: photo, cache: cacheFor()),
+      isNot(
+        CachedPhotoImage(
+          path: photo,
+          cache: PhotoCache(baseUrl: 'https://one.example', customCa: ca),
+        ),
+      ),
+    );
+  });
+
+  test('a picture that failed is asked for again', () async {
+    server.up = false;
+    final image = CachedPhotoImage(path: '/documents/a.png', cache: cacheFor());
+    Future<void> load() {
+      final done = Completer<void>();
+      image
+          .resolve(ImageConfiguration.empty)
+          .addListener(
+            ImageStreamListener(
+              (_, _) => done.complete(),
+              onError: (_, _) => done.complete(),
+            ),
+          );
+      return done.future;
+    }
+
+    await load();
+    await Future<void>.delayed(Duration.zero);
+    await load();
+
+    expect(server.requests, 2);
   });
 }

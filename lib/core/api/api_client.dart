@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:app_diagnostics/app_diagnostics.dart';
+import 'package:app_usage/app_usage.dart' show UsageStats;
 import 'package:app_util/app_util.dart';
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 
 import '../auth/credentials_store.dart';
@@ -11,8 +15,7 @@ import '../demo/demo_backend.dart';
 import '../diagnostics/report_config.dart';
 import '../settings/server_profile.dart';
 import '../usage/usage_action_tracker.dart';
-import '../usage/usage_stats.dart';
-import 'retry_interceptor.dart';
+import '../usage/usage_bindings.dart';
 
 /// Header LubeLogger uses to return culture-invariant payloads: typed JSON and
 /// ISO-8601 dates instead of locale-formatted strings. Sent on every request so
@@ -35,7 +38,7 @@ const Duration kUploadReceiveTimeout = Duration(minutes: 1);
 /// [LubeLoggerUsageActionTracker] is added only where [UsageStats.reporter] is set, which
 /// is the UI isolate with a build that can send: the WorkManager isolate never
 /// runs `main`, so a write it replays is the one action not counted.
-Dio createBareDio() {
+Dio createBareDio({CustomCa? customCa}) {
   final dio = Dio(
     BaseOptions(
       connectTimeout: const Duration(seconds: 8),
@@ -43,6 +46,11 @@ Dio createBareDio() {
       sendTimeout: const Duration(seconds: 15),
     ),
   )..interceptors.add(HttpProbe(config: lubeloggerHttpProbe));
+  if (customCa != null) {
+    dio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: () => HttpClient(context: customCa.context),
+    );
+  }
   final usage = UsageStats.reporter;
   if (usage != null) {
     dio.interceptors.add(
@@ -60,7 +68,7 @@ class ApiClient {
     WriteQueue? queue,
     OfflineStatus? status,
     Dio? dio,
-  }) : dio = dio ?? createBareDio(),
+  }) : dio = dio ?? createBareDio(customCa: profile.customCa),
        cache = HttpCache(baseUrl: profile.baseUrl),
        status = status ?? OfflineStatus() {
     this.dio.options.baseUrl = profile.baseUrl;
@@ -82,7 +90,7 @@ class ApiClient {
     // Ahead of the offline interceptor on purpose: a transient failure gets its
     // second attempt before it is allowed to count as the server being gone.
     this.dio.interceptors.add(
-      RetryInterceptor(dio: this.dio, status: this.status),
+      RetryInterceptor(dio: this.dio, isOffline: () => this.status.offline),
     );
     // The demo backend cannot fail and its data lives in memory already, so
     // caching it would only leave a real server's directory shape on disk for a

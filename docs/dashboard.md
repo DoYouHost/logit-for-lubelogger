@@ -12,6 +12,20 @@ Code: [`dashboard_screen.dart`](../lib/features/dashboard/dashboard_screen.dart)
 state is in [`providers.dart`](../lib/providers.dart)
 (`chartDefaultRangeProvider`, `chartRangeOverridesProvider`, `chartRangeProvider`).
 
+## Card order
+
+The cards under the stat block are one column in portrait. In landscape they are
+two independent columns, filled in turn (first and third on the left), so a short
+card leaves no gap under itself. They are reordered by holding one and dropping it on
+another ([`widgets/reorderable_card.dart`](../lib/features/dashboard/widgets/reorderable_card.dart));
+there is no Settings list. The order is one for all vehicles, stored under
+`dashboard_chart_order` as `DashboardChart` names (absent means enum order,
+unknown names are dropped, missing ones appended). Screen readers get "move
+up/down" actions instead of the drag. A one-time animation over the first card,
+flagged under `dashboard_reorder_hint_shown`, acts out the hold and drag with a
+caption; a touch anywhere on the dashboard ends it and it is skipped when animations are disabled. On the demo
+server it plays on every visit and leaves the flag alone.
+
 ## Ranges
 
 - **Presets are 1, 3, 6 and 12 months, plus a custom range.** The default is
@@ -67,8 +81,8 @@ could not do gaps between segments or swatch tooltips.
   odometer's date under its label) with a gold glow in the corner; two columns
   only once each has room for a long label beside a long value.
 - Slots are tappable and show a tooltip with the breakdown.
-- Off-screen charts are left unbuilt; a chart is expensive to lay out and paint,
-  and on a phone at most two are in view.
+- In portrait, off-screen charts are left unbuilt; a chart is expensive to lay
+  out and paint. The two landscape columns are built whole.
 
 ## Colours
 

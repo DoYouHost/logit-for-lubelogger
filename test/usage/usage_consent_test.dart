@@ -4,10 +4,10 @@ import 'package:app_usage/app_usage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lubelogger_mobile/app.dart';
-import 'package:lubelogger_mobile/core/usage/usage_providers.dart';
+import 'package:lubelogger_mobile/core/usage/usage_bindings.dart';
 import 'package:lubelogger_mobile/features/bug_report/report_wiring.dart';
-import 'package:lubelogger_mobile/features/usage/usage_details_screen.dart';
-import 'package:lubelogger_mobile/l10n/app_localizations_en.dart';
+import 'package:app_usage_ui/app_usage_ui.dart';
+import 'package:app_usage_ui/l10n/usage_localizations_en.dart';
 import 'package:lubelogger_mobile/providers.dart';
 import 'package:lubelogger_mobile/router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'usage_fakes.dart';
 
-final en = AppLocalizationsEn();
+final en = UsageLocalizationsEn();
 
 /// The question, the switch and the page that says what is sent.
 void main() {
@@ -43,6 +43,7 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(prefs),
         reportBindingsOverride,
         usageReporterProvider.overrideWithValue(reporter),
+        usageBindingsOverride,
         usageAvailableProvider.overrideWithValue(available),
         garageProvider.overrideWith((ref) async => const []),
       ],
@@ -226,7 +227,7 @@ void main() {
       await tester.tap(row);
       await tester.pumpAndSettle();
 
-      expect(find.text(en.usageSentHeader), findsOneWidget);
+      expect(find.text(en.usageSentScreens), findsOneWidget);
       await close(tester, c);
     });
 
@@ -242,7 +243,9 @@ void main() {
 
   group('the details', () {
     test('every example line is something the ledger would accept', () {
-      for (final id in usageExampleIds) {
+      final c = ProviderContainer(overrides: [usageBindingsOverride]);
+      addTearDown(c.dispose);
+      for (final id in c.read(usageBindingsProvider).exampleIds) {
         expect(UsageLedger.isValidId(id), isTrue, reason: id);
       }
     });

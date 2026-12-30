@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import '../../../core/models/attachment.dart';
 import '../../../core/theme/dash_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers.dart';
+import '../../common/vehicle_image.dart';
 
 const _imageExtensions = {
   'jpg',
@@ -66,14 +69,25 @@ Future<void> _openImage(
   if (profile == null) return;
   final apiKey = await ref.read(apiKeyProvider.future);
   if (!context.mounted) return;
+  final ImageProvider image;
+  if (file.location.startsWith('assets/')) {
+    image = AssetImage(file.location);
+  } else if (profile.customCa != null) {
+    // NetworkImage shares one client across profiles. Keep attachments off disk.
+    image = CachedPhotoImage(
+      path: file.location,
+      cache: ref.read(photoCacheProvider),
+      cacheOnDisk: false,
+    );
+  } else {
+    image = NetworkImage(
+      '${profile.baseUrl}${file.location}',
+      headers: apiKey == null ? null : {'x-api-key': apiKey},
+    );
+  }
   await Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute<void>(
-      builder: (_) => _ImageViewerPage(
-        location: file.location,
-        baseUrl: profile.baseUrl,
-        apiKey: apiKey,
-        title: file.name,
-      ),
+      builder: (_) => _ImageViewerPage(image: image, title: file.name),
     ),
   );
 }
@@ -88,11 +102,12 @@ Future<void> _downloadAndOpen(
   final nav = Navigator.of(context, rootNavigator: true);
 
   // Blocking spinner while the file downloads.
-  showDialog<void>(
+  final spinner = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const Center(child: CircularProgressIndicator()),
+    builder: (_) => const DashLoading(),
   );
+  unawaited(nav.push(spinner));
 
   String? savePath;
   try {
@@ -110,10 +125,12 @@ Future<void> _downloadAndOpen(
     );
   }
 
-  nav.pop(); // dismiss the spinner
+  // Back may have closed the spinner already; a bare pop would then take the
+  // screen under it.
+  if (spinner.isActive) nav.removeRoute(spinner);
 
   if (savePath == null) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.attachmentOpenError)));
+    messenger.snack(l10n.attachmentOpenError);
     return;
   }
   final result = await OpenFilex.open(savePath);
@@ -126,26 +143,16 @@ Future<void> _downloadAndOpen(
       lvl: LogLevel.warn,
       fields: {'reason': result.type.name},
     );
-    messenger.showSnackBar(SnackBar(content: Text(l10n.attachmentOpenError)));
+    messenger.snack(l10n.attachmentOpenError);
   }
 }
 
 /// Full-screen, pinch-to-zoom image viewer. Loads the image with the auth
 /// header so the API key stays out of the URL.
 class _ImageViewerPage extends StatelessWidget {
-  const _ImageViewerPage({
-    required this.location,
-    required this.baseUrl,
-    required this.apiKey,
-    required this.title,
-  });
+  const _ImageViewerPage({required this.image, required this.title});
 
-  /// Server path (`/documents/<uuid>.jpg`) — or, in demo mode, a bundled asset.
-  /// A server location always starts with `/`, so the prefix tells them apart
-  /// (same discriminator as `vehicleImageProvider`).
-  final String location;
-  final String baseUrl;
-  final String? apiKey;
+  final ImageProvider image;
   final String title;
 
   @override
@@ -165,19 +172,15 @@ class _ImageViewerPage extends StatelessWidget {
             minScale: 1,
             maxScale: 5,
             child: Image(
-              image: location.startsWith('assets/')
-                  ? AssetImage(location)
-                  : NetworkImage(
-                      '$baseUrl$location',
-                      headers: apiKey == null ? null : {'x-api-key': apiKey!},
-                    ),
+              image: image,
               fit: BoxFit.contain,
-              loadingBuilder: (context, child, progress) =>
-                  progress == null ? child : const CircularProgressIndicator(),
+              // Not `loadingBuilder`: CachedPhotoImage reports no progress.
+              frameBuilder: (context, child, frame, sync) =>
+                  sync || frame != null
+                  ? child
+                  : const CircularProgressIndicator(),
               errorBuilder: (context, error, stack) {
-                // This request goes out through `Image.network`, not through dio,
-                // so the HTTP probe never sees it: without this, a picture that
-                // will not load leaves no trace at all.
+                // Image downloads bypass Dio and its HTTP probe.
                 _log(
                   'attachment_image_failed',
                   lvl: LogLevel.warn,

@@ -1,6 +1,7 @@
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:app_report_ui/app_report_ui.dart' show bugReportRoute;
 import 'package:app_usage/app_usage.dart' show UsageConsent;
+import 'package:app_usage_ui/app_usage_ui.dart';
 import 'package:app_util/app_util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,13 +10,12 @@ import 'package:go_router/go_router.dart';
 import '../../core/format/chart_range.dart';
 import '../../core/format/fuel_entry_mode.dart';
 import '../../core/layout/responsive.dart';
-import '../../core/usage/usage_providers.dart';
 import '../../core/settings/units_settings.dart';
 import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../common/vehicle_tab_ui.dart';
-import '../usage/usage_details_screen.dart';
+import '../setup/certificate_rows.dart';
 import '../dashboard/widgets/chart_range_sheet.dart';
 
 /// Basic settings: display units (currency / distance / fuel economy) and the
@@ -38,6 +38,7 @@ class SettingsScreen extends ConsumerWidget {
     final backgroundRefresh = ref.watch(backgroundRefreshProvider);
     final chartRange = ref.watch(chartDefaultRangeProvider);
     final hideSold = ref.watch(hideSoldVehiclesProvider);
+    final closeAfterShortcut = ref.watch(closeAfterShortcutProvider);
     final cacheBytes = ref.watch(cacheSizeProvider).value;
     final serverSymbol =
         ref.watch(serverInfoProvider).value?.currencySymbol ?? r'$';
@@ -74,6 +75,23 @@ class SettingsScreen extends ConsumerWidget {
                     label: l10n.settingsHideSold,
                     value: hideSold,
                     onChanged: ref.read(hideSoldVehiclesProvider.notifier).set,
+                  ),
+                ],
+              ),
+              const SizedBox(height: DashSpace.lg),
+              _Section(
+                id: 'shortcuts',
+                title: l10n.settingsShortcuts,
+                footnote: l10n.settingsCloseAfterShortcutNote,
+                children: [
+                  _ToggleRow(
+                    id: 'settings.closeAfterShortcut',
+                    icon: Icons.exit_to_app,
+                    label: l10n.settingsCloseAfterShortcut,
+                    value: closeAfterShortcut,
+                    onChanged: ref
+                        .read(closeAfterShortcutProvider.notifier)
+                        .set,
                   ),
                 ],
               ),
@@ -250,9 +268,9 @@ class SettingsScreen extends ConsumerWidget {
                     onChanged: (v) async {
                       final ok = await remindersCtl.setEnabled(v);
                       if (!ok && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(l10n.notifPermissionDenied)),
-                        );
+                        ScaffoldMessenger.of(
+                          context,
+                        ).snack(l10n.notifPermissionDenied);
                       }
                     },
                   ),
@@ -303,13 +321,13 @@ class SettingsScreen extends ConsumerWidget {
               if (ref.watch(usageAvailableProvider)) ...[
                 _Section(
                   id: 'usage',
-                  title: l10n.usageSectionTitle,
+                  title: UsageLocalizations.of(context).usageSectionTitle,
                   footnote: l10n.usageSwitchDesc,
                   children: [
                     _ToggleRow(
                       id: 'settings.usageStats',
                       icon: Icons.bar_chart_outlined,
-                      label: l10n.usageSwitchTitle,
+                      label: UsageLocalizations.of(context).usageSwitchTitle,
                       value:
                           ref.watch(usageControllerProvider) ==
                           UsageConsent.granted,
@@ -321,7 +339,7 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     _LinkRow(
                       id: 'settings.usageDetails',
-                      label: l10n.usageDetailsTitle,
+                      label: UsageLocalizations.of(context).usageDetailsTitle,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const UsageDetailsScreen(),
@@ -381,8 +399,20 @@ class SettingsScreen extends ConsumerWidget {
                         spacing: DashSpace.sm,
                         runSpacing: DashSpace.sm,
                         children: [
-                          if (who.isRoot) _roleChip(t, l10n.roleRoot),
-                          if (who.isAdmin) _roleChip(t, l10n.roleAdmin),
+                          if (who.isRoot)
+                            DashPill(
+                              label: l10n.roleRoot,
+                              accent: t.accent,
+                              accentInk: t.accentInk,
+                              dense: true,
+                            ),
+                          if (who.isAdmin)
+                            DashPill(
+                              label: l10n.roleAdmin,
+                              accent: t.accent,
+                              accentInk: t.accentInk,
+                              dense: true,
+                            ),
                         ],
                       ),
                     ),
@@ -411,6 +441,25 @@ class SettingsScreen extends ConsumerWidget {
                   ).tagged('settings.logout'),
                 ],
               ),
+              // Only HTTPS has a certificate to trust.
+              if (profile != null &&
+                  !profile.isDemo &&
+                  profile.baseUrl.startsWith('https://')) ...[
+                const SizedBox(height: DashSpace.lg),
+                _Section(
+                  id: 'certificates',
+                  title: l10n.certificatesTitle,
+                  children: [
+                    CaCertificateRows(
+                      area: 'settings',
+                      ca: profile.customCa,
+                      onChanged: (ca) => ref
+                          .read(serverProfileProvider.notifier)
+                          .setCustomCa(ca),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: DashSpace.lg),
               _Section(
                 id: 'about',
@@ -511,32 +560,8 @@ class SettingsScreen extends ConsumerWidget {
     await ref.read(apiClientProvider).cache.clear();
     invalidateAllData(ref.invalidate);
     ref.invalidate(cacheSizeProvider);
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.settingsStoredDataCleared)),
-    );
+    messenger.snack(l10n.settingsStoredDataCleared);
   }
-
-  /// A small pill labelling an account role (Admin / Root).
-  Widget _roleChip(DashTokens t, String label) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: DashSpace.sm,
-      vertical: DashSpace.xs,
-    ),
-    decoration: BoxDecoration(
-      color: t.accentGold.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: t.accentGold.withValues(alpha: 0.5)),
-    ),
-    child: Text(
-      label,
-      style: TextStyle(
-        fontFamily: DashTokens.fontUi,
-        fontSize: 11,
-        fontWeight: FontWeight.w700,
-        color: t.accentGoldInk,
-      ),
-    ),
-  );
 }
 
 /// Root-only "create backup" button that triggers a server-side backup and
@@ -557,9 +582,9 @@ class _BackupButtonState extends ConsumerState<_BackupButton> {
     setState(() => _busy = true);
     try {
       await ref.read(vehiclesRepositoryProvider).makeBackup();
-      messenger.showSnackBar(SnackBar(content: Text(l10n.backupCreated)));
+      messenger.snack(l10n.backupCreated);
     } on Object {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.backupError)));
+      messenger.snack(l10n.backupError);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -571,11 +596,7 @@ class _BackupButtonState extends ConsumerState<_BackupButton> {
     return OutlinedButton.icon(
       onPressed: _busy ? null : _run,
       icon: _busy
-          ? const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+          ? const DashSpinner(size: 16)
           : const Icon(Icons.backup_outlined, size: 18),
       label: Text(l10n.settingsBackup),
     ).tagged('settings.backup');
@@ -615,7 +636,7 @@ class _Section extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            SectionHeading(
               title,
               style: TextStyle(
                 fontFamily: DashTokens.fontUi,

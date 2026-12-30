@@ -205,22 +205,20 @@ class _AttachmentsFieldState extends ConsumerState<AttachmentsField> {
             child: OutlinedButton.icon(
               onPressed: _busy ? null : _pick,
               icon: _uploading
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const DashSpinner(size: 16)
                   : const Icon(Icons.attach_file, size: 18),
               label: Text(l10n.attachmentAddButton),
             ),
           ),
           if (_error != null) ...[
             const SizedBox(height: DashSpace.sm),
-            Text(
-              _error!,
-              style: TextStyle(
-                color: t.dangerInk,
-                fontFamily: DashTokens.fontUi,
+            ScrollIntoView(
+              child: Text(
+                _error!,
+                style: TextStyle(
+                  color: t.dangerInk,
+                  fontFamily: DashTokens.fontUi,
+                ),
               ),
             ),
           ],

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app_diagnostics/app_diagnostics.dart';
 
+import '../../core/cache/photo_cache.dart';
 import '../../core/models/vehicle.dart';
 import '../../core/models/vehicle_info.dart';
 import '../../core/theme/dash_theme.dart';
@@ -33,8 +34,7 @@ class _VehiclePickerSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final t = DashTokens.of(context);
-    final baseUrl = ref.watch(serverProfileProvider)?.baseUrl ?? '';
-    final apiKey = ref.watch(apiKeyProvider).value;
+    final photos = ref.watch(photoCacheProvider);
 
     // Bottom inset only — the sheet is centered via its width constraint, so a
     // landscape cutout inset on the notch side would push the list off-centre.
@@ -73,11 +73,7 @@ class _VehiclePickerSheet extends ConsumerWidget {
                 itemBuilder: (context, i) {
                   final vehicle = vehicles[i].vehicle;
                   return ListTile(
-                    leading: _Avatar(
-                      vehicle: vehicle,
-                      baseUrl: baseUrl,
-                      apiKey: apiKey,
-                    ),
+                    leading: _Avatar(vehicle: vehicle, photos: photos),
                     title: Text(
                       _name(vehicle),
                       maxLines: 1,
@@ -124,11 +120,10 @@ class _VehiclePickerSheet extends ConsumerWidget {
 /// Small circular vehicle photo (or a car glyph placeholder), authenticated
 /// with the API key header — mirrors the vehicle screen's avatar.
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.vehicle, required this.baseUrl, this.apiKey});
+  const _Avatar({required this.vehicle, required this.photos});
 
   final Vehicle vehicle;
-  final String baseUrl;
-  final String? apiKey;
+  final PhotoCache photos;
 
   @override
   Widget build(BuildContext context) {
@@ -153,8 +148,7 @@ class _Avatar extends StatelessWidget {
           : Image(
               image: vehicleImageProvider(
                 imageLocation: image,
-                baseUrl: baseUrl,
-                apiKey: apiKey,
+                cache: photos,
                 cacheWidth: (40 * MediaQuery.devicePixelRatioOf(context))
                     .round(),
               ),

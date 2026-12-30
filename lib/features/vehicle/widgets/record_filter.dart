@@ -140,36 +140,13 @@ class RecordFilterBar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: controller,
-                  textInputAction: TextInputAction.search,
-                  style: TextStyle(
-                    fontFamily: DashTokens.fontUi,
-                    fontSize: 13.5,
-                    color: t.textPrimary,
-                  ),
-                  decoration: dashFieldDecoration(
-                    t,
-                    hintText: l10n.recordsSearchHint,
-                    prefixIcon: Icon(
-                      Icons.search,
-                      size: 18,
-                      color: t.textTertiary,
-                    ),
-                    suffixIcon: controller.text.isEmpty
-                        ? null
-                        : IconButton(
-                            icon: const Icon(Icons.close, size: 18),
-                            onPressed: controller.clear,
-                            tooltip: l10n.recordsSearchClear,
-                          ).tagged('records.search.clear'),
-                  ),
-                ).tagged('records.search'),
-              ),
-              const SizedBox(width: DashSpace.sm),
+          DashSearchField(
+            id: 'records.search',
+            controller: controller,
+            hintText: l10n.recordsSearchHint,
+            // The list listens to [controller], which also hears a clear.
+            onChanged: (_) {},
+            trailing: [
               PopupMenuButton<int>(
                 tooltip: l10n.recordsSortBy,
                 icon: Icon(Icons.sort, color: t.textSecondary),

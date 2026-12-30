@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -10,7 +11,7 @@ import '../../core/cache/photo_cache.dart';
 ///
 /// Demo-mode vehicles carry a bundled asset path (`assets/...`) so their photos
 /// render fully offline; real vehicles carry a server-relative path resolved
-/// against [baseUrl] with the api key attached. Real server paths always start
+/// by [cache] with the api key attached. Real server paths always start
 /// with `/`, so the `assets/` prefix is an unambiguous discriminator.
 ///
 /// Pair it with `ImageProbe.errorBuilder`, which is what makes a photo that will
@@ -23,16 +24,12 @@ import '../../core/cache/photo_cache.dart';
 /// widest box it will fill and the decoder scales once instead.
 ImageProvider vehicleImageProvider({
   required String imageLocation,
-  required String baseUrl,
-  String? apiKey,
+  required PhotoCache cache,
   int? cacheWidth,
 }) {
   final ImageProvider provider = imageLocation.startsWith('assets/')
       ? AssetImage(imageLocation)
-      : CachedPhotoImage(
-          path: imageLocation,
-          cache: PhotoCache(baseUrl: baseUrl, apiKey: apiKey),
-        );
+      : CachedPhotoImage(path: imageLocation, cache: cache);
   return ResizeImage.resizeIfNeeded(cacheWidth, null, provider);
 }
 
@@ -44,12 +41,17 @@ ImageProvider vehicleImageProvider({
 /// process.
 @immutable
 class CachedPhotoImage extends ImageProvider<CachedPhotoImage> {
-  const CachedPhotoImage({required this.path, required this.cache});
+  const CachedPhotoImage({
+    required this.path,
+    required this.cache,
+    this.cacheOnDisk = true,
+  });
 
   /// Server-relative location of the photo (`/images/<guid>.jpg`).
   final String path;
 
   final PhotoCache cache;
+  final bool cacheOnDisk;
 
   @override
   Future<CachedPhotoImage> obtainKey(ImageConfiguration configuration) =>
@@ -60,26 +62,36 @@ class CachedPhotoImage extends ImageProvider<CachedPhotoImage> {
     CachedPhotoImage key,
     ImageDecoderCallback decode,
   ) => MultiFrameImageStreamCompleter(
-    codec: _load(decode),
+    codec: _load(key, decode),
     scale: 1,
     debugLabel: path,
     informationCollector: () => [DiagnosticsProperty('Photo', path)],
   );
 
-  Future<ui.Codec> _load(ImageDecoderCallback decode) async {
-    final bytes = await cache.bytes(path);
-    return decode(await ui.ImmutableBuffer.fromUint8List(bytes));
+  Future<ui.Codec> _load(
+    CachedPhotoImage key,
+    ImageDecoderCallback decode,
+  ) async {
+    try {
+      final bytes = await cache.bytes(path, cacheOnDisk: cacheOnDisk);
+      return await decode(await ui.ImmutableBuffer.fromUint8List(bytes));
+    } catch (_) {
+      // Flutter keeps a failed load under its key, so the next try would not
+      // ask again. A microtask, so the entry exists by then.
+      scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(key));
+      rethrow;
+    }
   }
 
-  /// The photo identifies the key, not the store: [vehicleImageProvider] builds
-  /// a fresh [PhotoCache] on every rebuild, and a key that changed with it would
-  /// miss in Flutter's image cache and re-decode the garage frame after frame.
+  /// Rebuilding the store must not force a re-decode of every garage photo, and
+  /// a new CA must, or a mounted `Image` would not resolve again.
   @override
   bool operator ==(Object other) =>
       other is CachedPhotoImage &&
       other.path == path &&
-      other.cache.baseUrl == cache.baseUrl;
+      other.cache.baseUrl == cache.baseUrl &&
+      other.cache.customCa == cache.customCa;
 
   @override
-  int get hashCode => Object.hash(path, cache.baseUrl);
+  int get hashCode => Object.hash(path, cache.baseUrl, cache.customCa);
 }

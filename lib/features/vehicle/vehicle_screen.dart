@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/cache/photo_cache.dart';
 import '../../core/diagnostics/image_probe.dart';
 import '../../core/models/vehicle.dart';
 import '../../core/models/vehicle_record.dart';
@@ -250,8 +251,7 @@ class _VehicleHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = DashTokens.of(context);
-    final baseUrl = ref.watch(serverProfileProvider)?.baseUrl ?? '';
-    final apiKey = ref.watch(apiKeyProvider).value;
+    final photos = ref.watch(photoCacheProvider);
     final name = vehicle == null
         ? ''
         : [
@@ -276,7 +276,7 @@ class _VehicleHeader extends ConsumerWidget {
             icon: const Icon(Icons.arrow_back),
             onPressed: () => context.pop(),
           ).tagged('vehicle.back'),
-          _Avatar(vehicle: vehicle, baseUrl: baseUrl, apiKey: apiKey),
+          _Avatar(vehicle: vehicle, photos: photos),
           const SizedBox(width: DashSpace.md),
           Expanded(
             child: Column(
@@ -316,11 +316,10 @@ class _VehicleHeader extends ConsumerWidget {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.vehicle, required this.baseUrl, this.apiKey});
+  const _Avatar({required this.vehicle, required this.photos});
 
   final Vehicle? vehicle;
-  final String baseUrl;
-  final String? apiKey;
+  final PhotoCache photos;
 
   @override
   Widget build(BuildContext context) {
@@ -345,8 +344,7 @@ class _Avatar extends StatelessWidget {
           : Image(
               image: vehicleImageProvider(
                 imageLocation: image,
-                baseUrl: baseUrl,
-                apiKey: apiKey,
+                cache: photos,
                 cacheWidth: (44 * MediaQuery.devicePixelRatioOf(context))
                     .round(),
               ),

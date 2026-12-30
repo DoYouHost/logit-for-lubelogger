@@ -1,11 +1,11 @@
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:app_report_ui/app_report_ui.dart' show bugReportRoute;
+import 'package:app_usage_ui/app_usage_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/layout/responsive.dart';
 import '../../core/models/vehicle.dart';
 import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -13,7 +13,6 @@ import '../../providers.dart';
 import '../news/news_providers.dart';
 import '../news/news_screens.dart';
 import '../sync/sync_sheet.dart';
-import '../usage/usage_prompt.dart';
 import 'add_vehicle_form.dart';
 import 'widgets/vehicle_card.dart';
 
@@ -81,8 +80,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final garage = ref.watch(garageProvider);
-    final baseUrl = ref.watch(serverProfileProvider)?.baseUrl ?? '';
-    final apiKey = ref.watch(apiKeyProvider).value;
+    final photos = ref.watch(photoCacheProvider);
     final currency = ref.watch(currencySymbolProvider);
     final units = ref.watch(unitsSettingsProvider);
     final hideSold = ref.watch(hideSoldVehiclesProvider);
@@ -101,7 +99,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
             titleWidget: const AppWordmark(),
             actions: [
               const SyncStatusAction(),
-              // The DoYouHost news, with a dot while a post is unread.
+              // The DoYouHost news, with a dot while a post or an app update is unread.
               Badge(
                 isLabelVisible: ref.watch(newsUnreadCountProvider) > 0,
                 smallSize: 8,
@@ -133,7 +131,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
           body: RefreshIndicator(
             onRefresh: _refresh,
             child: garage.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const DashLoading(),
               error: (_, _) => AsyncErrorView(
                 // Its own scroll view, so the enclosing RefreshIndicator still
                 // has something to pull.
@@ -232,8 +230,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
                                     'garage.card',
                                     VehicleCard(
                                       info: info,
-                                      baseUrl: baseUrl,
-                                      apiKey: apiKey,
+                                      photos: photos,
                                       currencySymbol: currency,
                                       units: units,
                                       isDefault: info.vehicle.id == defaultId,

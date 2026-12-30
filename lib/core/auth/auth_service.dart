@@ -31,9 +31,12 @@ class AuthService {
   Future<AuthProbeResult> verifyAndStoreApiKey({
     required String baseUrl,
     required String apiKey,
+    CustomCa? customCa,
   }) async {
+    // A failed probe must not leave its CA on the next login attempt.
+    final probe = customCa == null ? _dio : createBareDio(customCa: customCa);
     try {
-      final res = await _dio.get<Map<String, dynamic>>(
+      final res = await probe.get<Map<String, dynamic>>(
         '$baseUrl${Endpoints.whoami}',
         options: Options(
           headers: {kCultureInvariantHeader: 'true', 'x-api-key': apiKey},
@@ -58,6 +61,8 @@ class AuthService {
         throw const AuthException(AppErrorCode.apiKeyRejected);
       }
       throw mapDioException(e);
+    } finally {
+      if (customCa != null) probe.close();
     }
   }
 }

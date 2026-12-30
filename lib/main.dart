@@ -1,4 +1,6 @@
 import 'package:app_diagnostics/app_diagnostics.dart';
+import 'package:app_usage/app_usage.dart';
+import 'package:app_usage_ui/app_usage_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,8 +12,7 @@ import 'core/format/formatters.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/background/background_worker.dart';
 import 'core/theme/dash_theme.dart';
-import 'core/usage/usage_providers.dart';
-import 'core/usage/usage_stats.dart';
+import 'core/usage/usage_bindings.dart';
 import 'core/quick_actions_service.dart';
 import 'core/settings/settings_repository.dart';
 import 'features/bug_report/report_wiring.dart';
@@ -61,7 +62,9 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   // Before anything builds an HTTP client or the router: both read the reporter
   // while they are made.
-  final usage = await UsageStats.open(prefs);
+  final usage = await UsageStats.open(
+    PrefsUsageStorage(SettingsRepository(prefs)),
+  );
 
   // Notification + quick-action setup is non-essential to the app running, so a
   // failure here (e.g. a missing/stripped resource) must never keep runApp()
@@ -110,6 +113,7 @@ Future<void> main() async {
         sharedPreferencesProvider.overrideWithValue(prefs),
         reportBindingsOverride,
         usageReporterProvider.overrideWithValue(usage),
+        usageBindingsOverride,
       ],
       child: const LubeLoggerApp(),
     ),

@@ -78,6 +78,8 @@ void main() {
       // by (`settings.currency`), so a row records as `settings.currency.option`.
       'lib/features/settings/settings_screen.dart: "\$id.option"',
       'lib/features/settings/settings_screen.dart: "settings.\$id"',
+      // `area` is the literal of the screen the rows sit on.
+      'lib/features/setup/certificate_rows.dart: "\${widget.area}.cert_import"',
       'lib/features/vehicle/add_record_sheet.dart: "add_sheet.\${tab.name}"',
       'lib/features/vehicle/forms/add_generic_record_form.dart: '
           '"form.\${kind.name}"',

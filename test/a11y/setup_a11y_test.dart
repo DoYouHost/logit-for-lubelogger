@@ -15,6 +15,12 @@ void main() {
   );
 
   a11ySurface(
+    'setup: certificate import',
+    signedIn: false,
+    shows: find.text(pl.certificateImport),
+  );
+
+  a11ySurface(
     'setup: both fields empty',
     signedIn: false,
     arrange: (tester) => a11yTap(tester, find.text(pl.connect)),

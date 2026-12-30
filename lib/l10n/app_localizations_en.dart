@@ -142,6 +142,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartRemindersByUrgency => 'Reminders by Urgency';
 
   @override
+  String get dashDragHint => 'Hold a card and drag it to move it';
+
+  @override
   String get chartFuelMileage => 'Fuel Mileage';
 
   @override
@@ -345,9 +348,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordsSearchHint => 'Search';
-
-  @override
-  String get recordsSearchClear => 'Clear search';
 
   @override
   String get recordsSortBy => 'Sort by';
@@ -699,6 +699,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get extraFieldsLabel => 'Custom fields';
+
+  @override
+  String get extraFieldLocationTooltip => 'Use my current location';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'Location is turned off on this phone. Turn it on and try again.';
+
+  @override
+  String get extraFieldLocationDenied => 'Location permission was not granted.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'Location permission is blocked. Allow it in the app\'s settings in Android.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'Couldn\'t get your location. Try again.';
 
   @override
   String get formStateOfCharge => 'State of charge';
@@ -1072,6 +1090,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hides vehicles that have a sold date. LubeLogger\'s own setting can\'t be read over the API, so this one is kept on this phone.';
 
   @override
+  String get settingsShortcuts => 'Shortcuts';
+
+  @override
+  String get settingsCloseAfterShortcut => 'Close after saving from a shortcut';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'After a record added with the Add fuel or Add odometer shortcut is saved, the app closes at once. Records added inside the app are not affected.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'SOLD $date';
   }
@@ -1108,70 +1136,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'No vehicles to choose from: all of them are sold and hidden.';
 
   @override
-  String get usageSectionTitle => 'Usage statistics';
-
-  @override
-  String get usageSwitchTitle => 'Anonymous usage statistics';
-
-  @override
   String get usageSwitchDesc =>
       'Once a day: which screens and buttons you use. No vehicle names, plates, records or keys. Off: nothing is sent.';
-
-  @override
-  String get usageDetailsTitle => 'What is sent';
-
-  @override
-  String get usageDetailsSubtitle => 'The list and an example';
-
-  @override
-  String get usagePromptTitle => 'Help improve the app?';
 
   @override
   String get usagePromptBody =>
       'Once a day we send an anonymous record of the screens and buttons that are used. No vehicle names, plates, records or keys.';
 
   @override
-  String get usagePromptDetails => 'What exactly is sent';
-
-  @override
-  String get usagePromptAllow => 'I agree';
-
-  @override
-  String get usagePromptDecline => 'No, thanks';
-
-  @override
-  String get usageSentHeader => 'Sent';
-
-  @override
-  String get usageSentScreens => 'Opened screens';
-
-  @override
   String get usageSentScreensEx => 'e.g., Garage';
-
-  @override
-  String get usageSentTaps => 'Pressed buttons';
 
   @override
   String get usageSentTapsEx => 'e.g., Add vehicle';
 
   @override
-  String get usageSentWrites => 'Writes the server accepted';
-
-  @override
   String get usageSentWritesEx => 'e.g., Add fuel record';
-
-  @override
-  String get usageSentSystem => 'App and Android version, language';
-
-  @override
-  String get usageSentNote =>
-      'Once a day at most, with no count or time of use.';
-
-  @override
-  String get usageExampleHeader => 'Example: one day';
-
-  @override
-  String get usageNotSentHeader => 'Not sent';
 
   @override
   String get usageNotSentNames => 'Vehicle names, plates and record contents';
@@ -1180,15 +1159,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usageNotSentSecrets => 'Server address, API keys and files';
 
   @override
-  String get usageNotSentDevice => 'Phone model';
-
-  @override
   String get usageSentServer =>
       'Version of your LubeLogger server, numbers only';
-
-  @override
-  String get usageServerNote =>
-      'Counted with Aptabase, open-source software, on the developer\'s own server.';
 
   @override
   String get newsTitle => 'DoYouHost news';
@@ -1242,4 +1214,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newsMarkAllRead => 'Mark all as read';
+
+  @override
+  String get appUpdateTitle => 'New app version available';
+
+  @override
+  String get appUpdateBody => 'Available on Google Play.';
+
+  @override
+  String get appUpdateDownloading => 'Downloading…';
+
+  @override
+  String get appUpdateButton => 'Update';
+
+  @override
+  String get appUpdateReady => 'Update downloaded';
+
+  @override
+  String get appUpdateRestart => 'Restart';
+
+  @override
+  String get customCaInvalid => 'Choose a PEM or DER certificate up to 64 KiB.';
+
+  @override
+  String get customCaHttps => 'Use an HTTPS address for a private CA.';
+
+  @override
+  String get certificateImport => 'Import certificate';
+
+  @override
+  String customCaTrusted(String name) {
+    return 'Trusted CA: $name';
+  }
+
+  @override
+  String get customCaRemove => 'Remove CA certificate';
+
+  @override
+  String get customCaRemoveTitle => 'Remove the CA certificate?';
+
+  @override
+  String get customCaRemoveMessage =>
+      'The app will stop trusting servers it signed.';
+
+  @override
+  String get certificatesTitle => 'Certificates';
+
+  @override
+  String get certificateRemoveConfirm => 'Remove';
 }

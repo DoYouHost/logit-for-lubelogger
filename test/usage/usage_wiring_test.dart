@@ -14,8 +14,8 @@ import 'package:lubelogger_mobile/core/cache/http_cache.dart';
 import 'package:lubelogger_mobile/core/cache/offline_interceptor.dart';
 import 'package:lubelogger_mobile/core/cache/write_queue.dart';
 import 'package:lubelogger_mobile/core/models/server_info.dart';
-import 'package:lubelogger_mobile/core/usage/usage_providers.dart';
-import 'package:lubelogger_mobile/core/usage/usage_stats.dart';
+import 'package:lubelogger_mobile/core/usage/usage_bindings.dart';
+import 'package:app_usage_ui/app_usage_ui.dart';
 import 'package:lubelogger_mobile/features/bug_report/report_wiring.dart';
 import 'package:lubelogger_mobile/providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -228,6 +228,7 @@ void main() {
           reportBindingsOverride,
           usageReporterProvider.overrideWithValue(reporter),
           usageAvailableProvider.overrideWithValue(true),
+          usageBindingsOverride,
           garageProvider.overrideWith((ref) async => const []),
           serverInfoProvider.overrideWith(
             (ref) =>
@@ -330,6 +331,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           usageReporterProvider.overrideWithValue(reporter),
           usageAvailableProvider.overrideWithValue(true),
+          usageBindingsOverride,
           serverInfoProvider.overrideWith(
             (ref) => Future.value(
               const ServerInfo(

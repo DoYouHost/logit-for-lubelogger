@@ -356,6 +356,12 @@ abstract class AppLocalizations {
   /// **'Reminders by Urgency'**
   String get chartRemindersByUrgency;
 
+  /// No description provided for @dashDragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a card and drag it to move it'**
+  String get dashDragHint;
+
   /// No description provided for @chartFuelMileage.
   ///
   /// In en, this message translates to:
@@ -727,12 +733,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search'**
   String get recordsSearchHint;
-
-  /// No description provided for @recordsSearchClear.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear search'**
-  String get recordsSearchClear;
 
   /// No description provided for @recordsSortBy.
   ///
@@ -1340,6 +1340,36 @@ abstract class AppLocalizations {
   /// **'Custom fields'**
   String get extraFieldsLabel;
 
+  /// No description provided for @extraFieldLocationTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get extraFieldLocationTooltip;
+
+  /// No description provided for @extraFieldLocationServicesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off on this phone. Turn it on and try again.'**
+  String get extraFieldLocationServicesOff;
+
+  /// No description provided for @extraFieldLocationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was not granted.'**
+  String get extraFieldLocationDenied;
+
+  /// No description provided for @extraFieldLocationDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is blocked. Allow it in the app\'s settings in Android.'**
+  String get extraFieldLocationDeniedForever;
+
+  /// No description provided for @extraFieldLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location. Try again.'**
+  String get extraFieldLocationUnavailable;
+
   /// No description provided for @formStateOfCharge.
   ///
   /// In en, this message translates to:
@@ -1940,6 +1970,24 @@ abstract class AppLocalizations {
   /// **'Hides vehicles that have a sold date. LubeLogger\'s own setting can\'t be read over the API, so this one is kept on this phone.'**
   String get settingsHideSoldNote;
 
+  /// No description provided for @settingsShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get settingsShortcuts;
+
+  /// No description provided for @settingsCloseAfterShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Close after saving from a shortcut'**
+  String get settingsCloseAfterShortcut;
+
+  /// No description provided for @settingsCloseAfterShortcutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'After a record added with the Add fuel or Add odometer shortcut is saved, the app closes at once. Records added inside the app are not affected.'**
+  String get settingsCloseAfterShortcutNote;
+
   /// No description provided for @garageSoldBadge.
   ///
   /// In en, this message translates to:
@@ -1988,41 +2036,11 @@ abstract class AppLocalizations {
   /// **'No vehicles to choose from: all of them are sold and hidden.'**
   String get quickActionAllSoldHidden;
 
-  /// No description provided for @usageSectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Usage statistics'**
-  String get usageSectionTitle;
-
-  /// No description provided for @usageSwitchTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Anonymous usage statistics'**
-  String get usageSwitchTitle;
-
   /// No description provided for @usageSwitchDesc.
   ///
   /// In en, this message translates to:
   /// **'Once a day: which screens and buttons you use. No vehicle names, plates, records or keys. Off: nothing is sent.'**
   String get usageSwitchDesc;
-
-  /// No description provided for @usageDetailsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What is sent'**
-  String get usageDetailsTitle;
-
-  /// No description provided for @usageDetailsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'The list and an example'**
-  String get usageDetailsSubtitle;
-
-  /// No description provided for @usagePromptTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Help improve the app?'**
-  String get usagePromptTitle;
 
   /// No description provided for @usagePromptBody.
   ///
@@ -2030,47 +2048,11 @@ abstract class AppLocalizations {
   /// **'Once a day we send an anonymous record of the screens and buttons that are used. No vehicle names, plates, records or keys.'**
   String get usagePromptBody;
 
-  /// No description provided for @usagePromptDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'What exactly is sent'**
-  String get usagePromptDetails;
-
-  /// No description provided for @usagePromptAllow.
-  ///
-  /// In en, this message translates to:
-  /// **'I agree'**
-  String get usagePromptAllow;
-
-  /// No description provided for @usagePromptDecline.
-  ///
-  /// In en, this message translates to:
-  /// **'No, thanks'**
-  String get usagePromptDecline;
-
-  /// No description provided for @usageSentHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent'**
-  String get usageSentHeader;
-
-  /// No description provided for @usageSentScreens.
-  ///
-  /// In en, this message translates to:
-  /// **'Opened screens'**
-  String get usageSentScreens;
-
   /// No description provided for @usageSentScreensEx.
   ///
   /// In en, this message translates to:
   /// **'e.g., Garage'**
   String get usageSentScreensEx;
-
-  /// No description provided for @usageSentTaps.
-  ///
-  /// In en, this message translates to:
-  /// **'Pressed buttons'**
-  String get usageSentTaps;
 
   /// No description provided for @usageSentTapsEx.
   ///
@@ -2078,41 +2060,11 @@ abstract class AppLocalizations {
   /// **'e.g., Add vehicle'**
   String get usageSentTapsEx;
 
-  /// No description provided for @usageSentWrites.
-  ///
-  /// In en, this message translates to:
-  /// **'Writes the server accepted'**
-  String get usageSentWrites;
-
   /// No description provided for @usageSentWritesEx.
   ///
   /// In en, this message translates to:
   /// **'e.g., Add fuel record'**
   String get usageSentWritesEx;
-
-  /// No description provided for @usageSentSystem.
-  ///
-  /// In en, this message translates to:
-  /// **'App and Android version, language'**
-  String get usageSentSystem;
-
-  /// No description provided for @usageSentNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Once a day at most, with no count or time of use.'**
-  String get usageSentNote;
-
-  /// No description provided for @usageExampleHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Example: one day'**
-  String get usageExampleHeader;
-
-  /// No description provided for @usageNotSentHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Not sent'**
-  String get usageNotSentHeader;
 
   /// No description provided for @usageNotSentNames.
   ///
@@ -2126,23 +2078,11 @@ abstract class AppLocalizations {
   /// **'Server address, API keys and files'**
   String get usageNotSentSecrets;
 
-  /// No description provided for @usageNotSentDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone model'**
-  String get usageNotSentDevice;
-
   /// No description provided for @usageSentServer.
   ///
   /// In en, this message translates to:
   /// **'Version of your LubeLogger server, numbers only'**
   String get usageSentServer;
-
-  /// No description provided for @usageServerNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Counted with Aptabase, open-source software, on the developer\'s own server.'**
-  String get usageServerNote;
 
   /// No description provided for @newsTitle.
   ///
@@ -2239,6 +2179,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark all as read'**
   String get newsMarkAllRead;
+
+  /// No description provided for @appUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New app version available'**
+  String get appUpdateTitle;
+
+  /// No description provided for @appUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Available on Google Play.'**
+  String get appUpdateBody;
+
+  /// No description provided for @appUpdateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get appUpdateDownloading;
+
+  /// No description provided for @appUpdateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get appUpdateButton;
+
+  /// No description provided for @appUpdateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Update downloaded'**
+  String get appUpdateReady;
+
+  /// No description provided for @appUpdateRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get appUpdateRestart;
+
+  /// No description provided for @customCaInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PEM or DER certificate up to 64 KiB.'**
+  String get customCaInvalid;
+
+  /// No description provided for @customCaHttps.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an HTTPS address for a private CA.'**
+  String get customCaHttps;
+
+  /// No description provided for @certificateImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import certificate'**
+  String get certificateImport;
+
+  /// No description provided for @customCaTrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted CA: {name}'**
+  String customCaTrusted(String name);
+
+  /// No description provided for @customCaRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove CA certificate'**
+  String get customCaRemove;
+
+  /// No description provided for @customCaRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the CA certificate?'**
+  String get customCaRemoveTitle;
+
+  /// No description provided for @customCaRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The app will stop trusting servers it signed.'**
+  String get customCaRemoveMessage;
+
+  /// No description provided for @certificatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get certificatesTitle;
+
+  /// No description provided for @certificateRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get certificateRemoveConfirm;
 }
 
 class _AppLocalizationsDelegate

@@ -46,7 +46,8 @@ class _AddOdometerForm extends ConsumerStatefulWidget {
   ConsumerState<_AddOdometerForm> createState() => _AddOdometerFormState();
 }
 
-class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
+class _AddOdometerFormState extends ConsumerState<_AddOdometerForm>
+    with FormSubmission {
   final _formKey = GlobalKey<FormState>();
   final _odometer = TextEditingController();
   final _tags = TextEditingController();
@@ -55,8 +56,6 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
   late DateTime _date;
   List<Attachment> _files = const [];
   List<ExtraField> _extraFields = const [];
-  bool _submitting = false;
-  String? _error;
 
   bool get _isEditing => widget.existing != null;
 
@@ -95,7 +94,7 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
 
   void _changeVehicle(int id) => setState(() {
     _vehicleId = id;
-    _error = null;
+    error = null;
     _odometer.clear();
   });
 
@@ -127,27 +126,27 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
       formKey: _formKey,
       title: _isEditing ? l10n.formOdometerEditTitle : l10n.formOdometerTitle,
       isEditing: _isEditing,
-      submitting: _submitting,
+      submitting: submitting,
       onCancel: () => Navigator.pop(context),
       onSubmit: _submit,
       onDelete: _isEditing ? _confirmDelete : null,
-      error: _error,
+      error: error,
       fields: [
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
             openedForId: widget.vehicleId,
-            enabled: !_submitting,
+            enabled: !submitting,
             onChanged: _changeVehicle,
           ),
         DateField(
           text: units.formatDate(_date),
-          onPick: _submitting ? null : _pickDate,
+          onPick: submitting ? null : _pickDate,
         ),
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _odometer,
-          enabled: !_submitting,
+          enabled: !submitting,
           keyboardType: numberKeyboard(decimal: false),
           inputFormatters: integerInputFormatters,
           style: const TextStyle(fontFamily: DashTokens.fontMono),
@@ -185,13 +184,13 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _tags,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(t, labelText: l10n.formTagsOptional),
         ),
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _notes,
-          enabled: !_submitting,
+          enabled: !submitting,
           minLines: 2,
           maxLines: 4,
           decoration: dashFieldDecoration(t, labelText: l10n.formNotesOptional),
@@ -200,13 +199,13 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
         ExtraFieldsField(
           recordType: ExtraFieldRecordType.odometer,
           initial: _extraFields,
-          enabled: !_submitting,
+          enabled: !submitting,
           onChanged: (fields) => _extraFields = fields,
         ),
         const SizedBox(height: DashSpace.lg),
         AttachmentsField(
           initial: _files,
-          enabled: !_submitting,
+          enabled: !submitting,
           onChanged: (files) => _files = files,
         ),
       ],
@@ -270,9 +269,10 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
     if (!await _confirmBackwards(l10n)) return;
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     final repo = ref.read(vehiclesRepositoryProvider);
     final units = ref.read(vehicleUnitsProvider(_vehicleId));
@@ -305,30 +305,16 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
           equipmentRecordId: existing.equipmentRecordId,
         );
       }
-      _invalidateOdometerProviders();
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            existing == null ? l10n.recordAdded : l10n.recordUpdated,
-          ),
-        ),
-      );
+      _invalidateOdometerProviders(container);
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(existing == null ? l10n.recordAdded : l10n.recordUpdated);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = existing == null
-            ? l10n.recordAddError
-            : l10n.recordUpdateError;
-      });
+      refuse(
+        messenger,
+        existing == null ? l10n.recordAddError : l10n.recordUpdateError,
+      );
     }
   }
 
@@ -363,38 +349,30 @@ class _AddOdometerFormState extends ConsumerState<_AddOdometerForm> {
     if (!confirmed || !mounted) return;
 
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     try {
       await ref
           .read(vehiclesRepositoryProvider)
           .deleteOdometerRecord(widget.existing!.id);
-      _invalidateOdometerProviders();
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.recordDeleted)));
+      _invalidateOdometerProviders(container);
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(l10n.recordDeleted);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = l10n.recordDeleteError;
-      });
+      refuse(messenger, l10n.recordDeleteError);
     }
   }
 
   /// Refreshes every view derived from odometer readings after a write.
   /// [lastOdometerDateProvider] and [expenseTimelineProvider] recompute via
   /// their watch on the records list.
-  void _invalidateOdometerProviders() {
-    ref.invalidate(odometerRecordsProvider(_vehicleId));
-    ref.invalidate(vehicleInfoProvider(_vehicleId));
+  void _invalidateOdometerProviders(ProviderContainer container) {
+    container.invalidate(odometerRecordsProvider(_vehicleId));
+    container.invalidate(vehicleInfoProvider(_vehicleId));
   }
 }

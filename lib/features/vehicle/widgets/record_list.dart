@@ -313,7 +313,7 @@ class _RecordsTabBodyState<T> extends State<RecordsTabBody<T>> {
     return RefreshIndicator(
       onRefresh: widget.onRefresh,
       child: widget.async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const DashLoading(),
         error: (_, _) => AsyncErrorView(
           // Its own scroll view, so the enclosing RefreshIndicator still
           // has something to pull.

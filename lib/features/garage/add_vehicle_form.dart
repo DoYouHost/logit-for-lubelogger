@@ -61,7 +61,8 @@ class _VehicleForm extends ConsumerStatefulWidget {
   ConsumerState<_VehicleForm> createState() => _VehicleFormState();
 }
 
-class _VehicleFormState extends ConsumerState<_VehicleForm> {
+class _VehicleFormState extends ConsumerState<_VehicleForm>
+    with FormSubmission {
   final _formKey = GlobalKey<FormState>();
   final _year = TextEditingController();
   final _make = TextEditingController();
@@ -74,8 +75,6 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
   late bool _odometerOptional;
   late bool _isDefault;
   List<ExtraField> _extraFields = const [];
-  bool _submitting = false;
-  String? _error;
 
   bool get _isEditing => widget.existing != null;
 
@@ -116,15 +115,15 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
       formKey: _formKey,
       title: _isEditing ? l10n.formVehicleEditTitle : l10n.formVehicleTitle,
       isEditing: _isEditing,
-      submitting: _submitting,
+      submitting: submitting,
       onCancel: () => Navigator.pop(context),
       onSubmit: _submit,
       onDelete: _isEditing ? _confirmDelete : null,
-      error: _error,
+      error: error,
       fields: [
         TextFormField(
           controller: _year,
-          enabled: !_submitting,
+          enabled: !submitting,
           keyboardType: TextInputType.number,
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
@@ -146,7 +145,7 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _make,
-          enabled: !_submitting,
+          enabled: !submitting,
           textCapitalization: TextCapitalization.words,
           decoration: dashFieldDecoration(t, labelText: l10n.formVehicleMake),
           validator: _requiredValidator,
@@ -154,7 +153,7 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _model,
-          enabled: !_submitting,
+          enabled: !submitting,
           textCapitalization: TextCapitalization.words,
           decoration: dashFieldDecoration(t, labelText: l10n.formVehicleModel),
           validator: _requiredValidator,
@@ -162,7 +161,7 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _licensePlate,
-          enabled: !_submitting,
+          enabled: !submitting,
           textCapitalization: TextCapitalization.characters,
           decoration: dashFieldDecoration(
             t,
@@ -176,7 +175,7 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
           id: 'form.fuel_type',
           label: Text(l10n.formVehicleFuelType),
           initialSelection: _fuelType,
-          enabled: !_submitting,
+          enabled: !submitting,
           entries: [
             for (final v in _FuelType.values)
               DropdownMenuEntry(
@@ -195,13 +194,13 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
           contentPadding: EdgeInsets.zero,
           title: Text(l10n.formVehicleUseHours),
           value: _useHours,
-          onChanged: _submitting ? null : (v) => setState(() => _useHours = v),
+          onChanged: submitting ? null : (v) => setState(() => _useHours = v),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(l10n.formVehicleOdometerOptional),
           value: _odometerOptional,
-          onChanged: _submitting
+          onChanged: submitting
               ? null
               : (v) => setState(() => _odometerOptional = v),
         ),
@@ -212,21 +211,21 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
             title: Text(l10n.formVehicleDefault),
             subtitle: Text(l10n.formVehicleDefaultSub),
             value: _isDefault,
-            onChanged: _submitting
+            onChanged: submitting
                 ? null
                 : (v) => setState(() => _isDefault = v),
           ),
         const SizedBox(height: DashSpace.sm),
         TextFormField(
           controller: _tags,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(t, labelText: l10n.formTagsOptional),
         ),
         const SizedBox(height: DashSpace.lg),
         ExtraFieldsField(
           recordType: ExtraFieldRecordType.vehicle,
           initial: _extraFields,
-          enabled: !_submitting,
+          enabled: !submitting,
           onChanged: (fields) => _extraFields = fields,
         ),
       ],
@@ -267,8 +266,8 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
     // (not yet loaded) falls through to the attempt — the server enforces it.
     final capabilities = ref.read(serverCapabilitiesProvider);
     if (!capabilities.vehicleDelete) {
-      await showDialog<void>(
-        context: context,
+      await dashDialog<void>(
+        context,
         builder: (dialogContext) => AlertDialog(
           title: Text(l10n.vehicleDeleteUnsupportedTitle),
           content: Text(
@@ -307,43 +306,35 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
     if (!finalOk || !mounted) return;
 
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     try {
       await ref.read(vehiclesRepositoryProvider).deleteVehicle(existing.id);
-      if (ref.read(defaultVehicleIdProvider) == existing.id) {
-        await ref.read(defaultVehicleIdProvider.notifier).set(null);
+      if (container.read(defaultVehicleIdProvider) == existing.id) {
+        await container.read(defaultVehicleIdProvider.notifier).set(null);
       }
-      ref.invalidate(garageProvider);
-      ref.invalidate(vehicleInfoProvider(existing.id));
-      if (!mounted) return;
-      Navigator.pop(context);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.vehicleDeleted)));
+      container.invalidate(garageProvider);
+      container.invalidate(vehicleInfoProvider(existing.id));
+      if (mounted) closeOwnRoute(context);
+      messenger.snack(l10n.vehicleDeleted);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = l10n.vehicleDeleteError;
-      });
+      refuse(messenger, l10n.vehicleDeleteError);
     }
   }
 
   /// Marks or unmarks [id] as the default; unmarking leaves another vehicle's
   /// mark alone.
-  Future<void> _saveDefault(int id) async {
-    final current = ref.read(defaultVehicleIdProvider);
+  Future<void> _saveDefault(ProviderContainer container, int id) async {
+    final current = container.read(defaultVehicleIdProvider);
     if (_isDefault && current != id) {
-      await ref.read(defaultVehicleIdProvider.notifier).set(id);
+      await container.read(defaultVehicleIdProvider.notifier).set(id);
     } else if (!_isDefault && current == id) {
-      await ref.read(defaultVehicleIdProvider.notifier).set(null);
+      await container.read(defaultVehicleIdProvider.notifier).set(null);
     }
   }
 
@@ -351,9 +342,10 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
     if (!_formKey.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     final repo = ref.read(vehiclesRepositoryProvider);
     final existing = widget.existing;
@@ -388,33 +380,21 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
           extraFields: _extraFields,
         );
         resultId = existing.id;
-        await _saveDefault(existing.id);
-        ref.invalidate(vehicleInfoProvider(existing.id));
+        await _saveDefault(container, existing.id);
+        container.invalidate(vehicleInfoProvider(existing.id));
       }
-      ref.invalidate(garageProvider);
-      if (!mounted) return;
-      Navigator.pop(context, resultId);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            existing == null ? l10n.vehicleAdded : l10n.vehicleUpdated,
-          ),
-        ),
+      container.invalidate(garageProvider);
+      if (mounted) closeOwnRoute(context, resultId);
+      messenger.snack(
+        existing == null ? l10n.vehicleAdded : l10n.vehicleUpdated,
       );
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = existing == null
-            ? l10n.vehicleAddError
-            : l10n.vehicleUpdateError;
-      });
+      refuse(
+        messenger,
+        existing == null ? l10n.vehicleAddError : l10n.vehicleUpdateError,
+      );
     }
   }
 }

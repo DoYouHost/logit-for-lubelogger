@@ -145,6 +145,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chartRemindersByUrgency => 'Erinnerungen nach Dringlichkeit';
 
   @override
+  String get dashDragHint =>
+      'Halte eine Karte gedrückt und ziehe sie, um sie zu verschieben';
+
+  @override
   String get chartFuelMileage => 'Kraftstoffverbrauch';
 
   @override
@@ -348,9 +352,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recordsSearchHint => 'Suchen';
-
-  @override
-  String get recordsSearchClear => 'Suche löschen';
 
   @override
   String get recordsSortBy => 'Sortieren nach';
@@ -708,6 +709,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get extraFieldsLabel => 'Benutzerdefinierte Felder';
+
+  @override
+  String get extraFieldLocationTooltip => 'Meinen aktuellen Standort verwenden';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'Der Standort ist auf diesem Telefon ausgeschaltet. Schalte ihn ein und versuche es erneut.';
+
+  @override
+  String get extraFieldLocationDenied =>
+      'Die Standortberechtigung wurde nicht erteilt.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'Die Standortberechtigung ist gesperrt. Erlaube sie in den App-Einstellungen von Android.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'Der Standort konnte nicht ermittelt werden. Versuche es erneut.';
 
   @override
   String get formStateOfCharge => 'Ladestand';
@@ -1088,6 +1108,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Blendet Fahrzeuge mit Verkaufsdatum aus. Die Einstellung von LubeLogger selbst lässt sich nicht über die API lesen, deshalb wird diese auf diesem Telefon gespeichert.';
 
   @override
+  String get settingsShortcuts => 'Verknüpfungen';
+
+  @override
+  String get settingsCloseAfterShortcut =>
+      'Nach dem Speichern über eine Verknüpfung schließen';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'Nach dem Speichern eines Eintrags, der mit der Verknüpfung „Tanken erfassen“ oder „Kilometer erfassen“ angelegt wurde, schließt sich die App sofort. Einträge, die in der App selbst angelegt werden, sind nicht betroffen.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'VERKAUFT $date';
   }
@@ -1125,70 +1156,21 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Fahrzeuge zur Auswahl: Alle sind verkauft und ausgeblendet.';
 
   @override
-  String get usageSectionTitle => 'Nutzungsstatistik';
-
-  @override
-  String get usageSwitchTitle => 'Anonyme Nutzungsstatistik';
-
-  @override
   String get usageSwitchDesc =>
       'Einmal täglich: welche Bildschirme und Schaltflächen genutzt werden. Keine Fahrzeugnamen, Kennzeichen, Einträge oder Schlüssel. Aus: Es wird nichts gesendet.';
-
-  @override
-  String get usageDetailsTitle => 'Was gesendet wird';
-
-  @override
-  String get usageDetailsSubtitle => 'Die Liste und ein Beispiel';
-
-  @override
-  String get usagePromptTitle => 'Die App verbessern helfen?';
 
   @override
   String get usagePromptBody =>
       'Einmal täglich senden wir eine anonyme Liste der genutzten Bildschirme und Schaltflächen. Keine Fahrzeugnamen, Kennzeichen, Einträge oder Schlüssel.';
 
   @override
-  String get usagePromptDetails => 'Was genau gesendet wird';
-
-  @override
-  String get usagePromptAllow => 'Ich stimme zu';
-
-  @override
-  String get usagePromptDecline => 'Nein, danke';
-
-  @override
-  String get usageSentHeader => 'Gesendet';
-
-  @override
-  String get usageSentScreens => 'Geöffnete Bildschirme';
-
-  @override
   String get usageSentScreensEx => 'z. B. Garage';
-
-  @override
-  String get usageSentTaps => 'Gedrückte Schaltflächen';
 
   @override
   String get usageSentTapsEx => 'z. B. Fahrzeug hinzufügen';
 
   @override
-  String get usageSentWrites => 'Vom Server akzeptierte Änderungen';
-
-  @override
   String get usageSentWritesEx => 'z. B. Tanken erfassen';
-
-  @override
-  String get usageSentSystem => 'App- und Android-Version, Sprache';
-
-  @override
-  String get usageSentNote =>
-      'Höchstens einmal täglich, ohne Anzahl und Nutzungszeit.';
-
-  @override
-  String get usageExampleHeader => 'Beispiel: ein Tag';
-
-  @override
-  String get usageNotSentHeader => 'Nicht gesendet';
 
   @override
   String get usageNotSentNames =>
@@ -1198,14 +1180,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get usageNotSentSecrets => 'Serveradresse, API-Schlüssel und Dateien';
 
   @override
-  String get usageNotSentDevice => 'Telefonmodell';
-
-  @override
   String get usageSentServer => 'Version des LubeLogger-Servers, nur Zahlen';
-
-  @override
-  String get usageServerNote =>
-      'Gezählt mit Aptabase, Open-Source-Software, auf dem eigenen Server des Entwicklers.';
 
   @override
   String get newsTitle => 'DoYouHost news';
@@ -1259,4 +1234,54 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get newsMarkAllRead => 'Alle als gelesen markieren';
+
+  @override
+  String get appUpdateTitle => 'Neue App-Version verfügbar';
+
+  @override
+  String get appUpdateBody => 'Bei Google Play erhältlich.';
+
+  @override
+  String get appUpdateDownloading => 'Wird heruntergeladen…';
+
+  @override
+  String get appUpdateButton => 'Aktualisieren';
+
+  @override
+  String get appUpdateReady => 'Update heruntergeladen';
+
+  @override
+  String get appUpdateRestart => 'Neustart';
+
+  @override
+  String get customCaInvalid =>
+      'Wähle ein PEM- oder DER-Zertifikat mit höchstens 64 KiB aus.';
+
+  @override
+  String get customCaHttps =>
+      'Verwende für eine private CA eine HTTPS-Adresse.';
+
+  @override
+  String get certificateImport => 'Zertifikat importieren';
+
+  @override
+  String customCaTrusted(String name) {
+    return 'Vertrauenswürdige CA: $name';
+  }
+
+  @override
+  String get customCaRemove => 'CA-Zertifikat entfernen';
+
+  @override
+  String get customCaRemoveTitle => 'CA-Zertifikat entfernen?';
+
+  @override
+  String get customCaRemoveMessage =>
+      'Die App vertraut dann keinen Servern mehr, die es signiert hat.';
+
+  @override
+  String get certificatesTitle => 'Zertifikate';
+
+  @override
+  String get certificateRemoveConfirm => 'Entfernen';
 }

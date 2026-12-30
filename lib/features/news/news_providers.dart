@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:app_news_core/app_news_core.dart';
+import 'package:app_news_ui/app_news_ui.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/news/news_client_factory.dart';
+import '../../core/news/news_config.dart';
 import '../../providers.dart';
+import 'app_update.dart';
 
 bool _isDemo(Ref ref) => ref.read(serverProfileProvider)?.isDemo ?? false;
 
@@ -29,7 +31,7 @@ class NewsEnabledNotifier extends Notifier<bool> {
 /// The client of the feed: the check of its signatures, the fetch from the host
 /// and the last good feed kept in a file.
 final newsClientProvider = FutureProvider<NewsClient>(
-  (ref) => openNewsClient(),
+  (ref) => openNewsClient(newsAppId),
 );
 
 /// The last accepted feed: what is stored at once, then what the host has. `null`
@@ -137,12 +139,15 @@ class NewsReadNotifier extends Notifier<Set<String>> {
   }
 }
 
-/// Unread posts that are current: an archived one is history, never a dot.
+/// Unread posts that are current, and an unread app update: an archived post is
+/// history, never a dot. Watching it also starts the Play check, so the garage's
+/// dot finds an update without the inbox being opened.
 final newsUnreadCountProvider = Provider<int>((ref) {
   final read = ref.watch(newsReadProvider);
   final now = clock.now();
-  return ref
+  final posts = ref
       .watch(newsPostsProvider)
       .where((p) => !p.isArchived(now) && !read.contains(p.id))
       .length;
+  return posts + (ref.watch(appUpdateProvider).unread ? 1 : 0);
 });

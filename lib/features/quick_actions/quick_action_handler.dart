@@ -1,9 +1,11 @@
 import 'package:app_diagnostics/app_diagnostics.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/vehicle_info.dart';
 import '../../core/quick_actions_service.dart';
+import '../../core/theme/dash_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
@@ -100,7 +102,7 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
       try {
         all = await ref.read(garageProvider.future);
       } catch (error) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.garageLoadError)));
+        messenger.snack(l10n.garageLoadError);
         _log(
           'quick_action_dropped',
           lvl: LogLevel.warn,
@@ -113,7 +115,7 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
         return;
       }
       if (all.isEmpty) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.garageEmpty)));
+        messenger.snack(l10n.garageEmpty);
         _log(
           'quick_action_dropped',
           lvl: LogLevel.warn,
@@ -131,9 +133,7 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
             ]
           : all;
       if (vehicles.isEmpty) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.quickActionAllSoldHidden)),
-        );
+        messenger.snack(l10n.quickActionAllSoldHidden);
         _log(
           'quick_action_dropped',
           lvl: LogLevel.warn,
@@ -169,11 +169,20 @@ class _QuickActionHandlerState extends ConsumerState<QuickActionHandler> {
       final formCtx = rootNavigatorKey.currentContext;
       if (formCtx == null || !formCtx.mounted) return;
       _log('quick_action_form', fields: {'action': action, 'vid': vehicleId});
+      final bool? saved;
       switch (action) {
         case QuickActionsService.addFuel:
-          await showAddFuelForm(formCtx, vehicleId);
+          saved = await showAddFuelForm(formCtx, vehicleId);
         case QuickActionsService.addOdometer:
-          await showAddOdometerForm(formCtx, vehicleId);
+          saved = await showAddOdometerForm(formCtx, vehicleId);
+        default:
+          saved = null;
+      }
+      // Only a saved record closes the app: backing out of the form leaves the
+      // user where they were.
+      if (saved == true && mounted && ref.read(closeAfterShortcutProvider)) {
+        _log('quick_action_close', fields: {'action': action});
+        await SystemNavigator.pop();
       }
     } finally {
       _handling = false;

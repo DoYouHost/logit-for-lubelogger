@@ -5,6 +5,12 @@
     <!-- Android 13+ runtime permission for the past-due reminder notifications
          posted by the background WorkManager check. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- One reading for the pin button of a Location extra field, asked for only
+         when the button is tapped. geolocator declares neither permission
+         itself. Fine is what a fuel station needs; the user may still grant
+         approximate only. No background location. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <!-- file_picker injects these broad media permissions, but attachments are
          picked via the Storage Access Framework document picker, which needs no
          permission. Remove them so Google Play doesn't flag unused media access. -->

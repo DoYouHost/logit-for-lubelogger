@@ -1,3 +1,4 @@
+import 'package:app_util/app_util.dart';
 import 'package:app_diagnostics/app_diagnostics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,7 +10,7 @@ import '../../providers.dart';
 
 /// Validation errors raised by the setup screen itself (distinct from an
 /// [AppApiException] from the network layer). Translated in the UI.
-enum SetupErrorCode { missingUrl, missingApiKey }
+enum SetupErrorCode { missingUrl, missingApiKey, caRequiresHttps }
 
 class SetupState {
   const SetupState({this.busy = false, this.error});
@@ -35,7 +36,11 @@ class SetupController extends Notifier<SetupState> {
   @override
   SetupState build() => const SetupState();
 
-  Future<void> connect({required String rawUrl, required String apiKey}) async {
+  Future<void> connect({
+    required String rawUrl,
+    required String apiKey,
+    CustomCa? customCa,
+  }) async {
     final url = ServerProfile.normalizeBaseUrl(rawUrl);
     // The scheme is the diagnosis for a whole class of "it will not connect"
     // reports — the address itself is the user's and never goes in. A recording
@@ -76,12 +81,21 @@ class SetupController extends Notifier<SetupState> {
           );
       return;
     }
+    if (customCa != null && Uri.tryParse(url)?.scheme != 'https') {
+      state = state.copyWith(error: SetupErrorCode.caRequiresHttps);
+      _log('sign_in_rejected', fields: {'reason': 'caRequiresHttps'});
+      return;
+    }
     state = const SetupState(busy: true);
     try {
       final result = await ref
           .read(authServiceProvider)
-          .verifyAndStoreApiKey(baseUrl: url, apiKey: apiKey.trim());
-      await _saveProfile(result.baseUrl, result.who);
+          .verifyAndStoreApiKey(
+            baseUrl: url,
+            apiKey: apiKey.trim(),
+            customCa: customCa,
+          );
+      await _saveProfile(result.baseUrl, result.who, customCa);
       _log('sign_in_ok');
     } on AppApiException catch (e) {
       state = SetupState(error: e);
@@ -109,11 +123,12 @@ class SetupController extends Notifier<SetupState> {
   );
 
   /// Saving the profile switches the router to the app shell (see routerProvider).
-  Future<void> _saveProfile(String url, WhoAmI who) => ref
+  Future<void> _saveProfile(String url, WhoAmI who, CustomCa? customCa) => ref
       .read(serverProfileProvider.notifier)
       .save(
         ServerProfile(
           baseUrl: url,
+          customCa: customCa,
           label: who.displayName.isEmpty ? null : who.displayName,
         ),
       );

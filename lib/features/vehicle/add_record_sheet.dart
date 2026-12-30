@@ -68,9 +68,9 @@ Future<void> showAddRecordForm(
         VehicleTab.upgrade ||
         VehicleTab.tax:
       // Handled by the generic-record branch above; unreachable here.
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).comingSoon)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).snack(AppLocalizations.of(context).comingSoon);
   }
 }
 

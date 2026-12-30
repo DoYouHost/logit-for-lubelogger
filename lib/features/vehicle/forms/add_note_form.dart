@@ -44,7 +44,8 @@ class _AddNoteForm extends ConsumerStatefulWidget {
   ConsumerState<_AddNoteForm> createState() => _AddNoteFormState();
 }
 
-class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
+class _AddNoteFormState extends ConsumerState<_AddNoteForm>
+    with FormSubmission {
   final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
   final _body = TextEditingController();
@@ -53,8 +54,6 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
   late bool _pinned;
   List<Attachment> _files = const [];
   List<ExtraField> _extraFields = const [];
-  bool _submitting = false;
-  String? _error;
 
   bool get _isEditing => widget.existing != null;
 
@@ -86,7 +85,7 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
 
   void _changeVehicle(int id) => setState(() {
     _vehicleId = id;
-    _error = null;
+    error = null;
   });
 
   @override
@@ -98,22 +97,22 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
       formKey: _formKey,
       title: _isEditing ? l10n.formNoteEditTitle : l10n.formNoteTitle,
       isEditing: _isEditing,
-      submitting: _submitting,
+      submitting: submitting,
       onCancel: () => Navigator.pop(context),
       onSubmit: _submit,
       onDelete: _confirmDelete,
-      error: _error,
+      error: error,
       fields: [
         if (!_isEditing)
           VehicleSelectField(
             vehicleId: _vehicleId,
             openedForId: widget.vehicleId,
-            enabled: !_submitting,
+            enabled: !submitting,
             onChanged: _changeVehicle,
           ),
         TextFormField(
           controller: _title,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(
             t,
             labelText: l10n.formNoteTitleLabel,
@@ -125,7 +124,7 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
         const SizedBox(height: DashSpace.lg),
         TextFormField(
           controller: _body,
-          enabled: !_submitting,
+          enabled: !submitting,
           minLines: 3,
           maxLines: 6,
           decoration: dashFieldDecoration(t, labelText: l10n.formNoteBodyLabel),
@@ -138,25 +137,25 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
           contentPadding: EdgeInsets.zero,
           title: Text(l10n.formNotePinned),
           value: _pinned,
-          onChanged: _submitting ? null : (v) => setState(() => _pinned = v),
+          onChanged: submitting ? null : (v) => setState(() => _pinned = v),
         ),
         const SizedBox(height: DashSpace.sm),
         TextFormField(
           controller: _tags,
-          enabled: !_submitting,
+          enabled: !submitting,
           decoration: dashFieldDecoration(t, labelText: l10n.formTagsOptional),
         ),
         const SizedBox(height: DashSpace.lg),
         ExtraFieldsField(
           recordType: ExtraFieldRecordType.note,
           initial: _extraFields,
-          enabled: !_submitting,
+          enabled: !submitting,
           onChanged: (fields) => _extraFields = fields,
         ),
         const SizedBox(height: DashSpace.lg),
         AttachmentsField(
           initial: _files,
-          enabled: !_submitting,
+          enabled: !submitting,
           onChanged: (files) => _files = files,
         ),
       ],
@@ -167,9 +166,10 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
     if (!_formKey.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     final repo = ref.read(vehiclesRepositoryProvider);
     final existing = widget.existing;
@@ -195,30 +195,16 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
           extraFields: _extraFields,
         );
       }
-      ref.invalidate(notesProvider(_vehicleId));
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            existing == null ? l10n.recordAdded : l10n.recordUpdated,
-          ),
-        ),
-      );
+      container.invalidate(notesProvider(_vehicleId));
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(existing == null ? l10n.recordAdded : l10n.recordUpdated);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = existing == null
-            ? l10n.recordAddError
-            : l10n.recordUpdateError;
-      });
+      refuse(
+        messenger,
+        existing == null ? l10n.recordAddError : l10n.recordUpdateError,
+      );
     }
   }
 
@@ -228,30 +214,22 @@ class _AddNoteFormState extends ConsumerState<_AddNoteForm> {
     if (!confirmed || !mounted) return;
 
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _submitting = true;
-      _error = null;
+      submitting = true;
+      error = null;
     });
     try {
       await ref
           .read(vehiclesRepositoryProvider)
           .deleteNote(widget.existing!.id);
-      ref.invalidate(notesProvider(_vehicleId));
-      if (!mounted) return;
-      Navigator.pop(context, true);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.recordDeleted)));
+      container.invalidate(notesProvider(_vehicleId));
+      if (mounted) closeOwnRoute(context, true);
+      messenger.snack(l10n.recordDeleted);
     } on AppApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = e.localized(l10n);
-      });
+      refuse(messenger, e.localized(l10n));
     } on Object {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = l10n.recordDeleteError;
-      });
+      refuse(messenger, l10n.recordDeleteError);
     }
   }
 }

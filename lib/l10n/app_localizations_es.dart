@@ -145,6 +145,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chartRemindersByUrgency => 'Recordatorios por urgencia';
 
   @override
+  String get dashDragHint =>
+      'Mantén pulsada una tarjeta y arrástrala para moverla';
+
+  @override
   String get chartFuelMileage => 'Consumo de combustible';
 
   @override
@@ -349,9 +353,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recordsSearchHint => 'Buscar';
-
-  @override
-  String get recordsSearchClear => 'Borrar búsqueda';
 
   @override
   String get recordsSortBy => 'Ordenar por';
@@ -709,6 +710,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get extraFieldsLabel => 'Campos personalizados';
+
+  @override
+  String get extraFieldLocationTooltip => 'Usar mi ubicación actual';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'La ubicación está desactivada en este teléfono. Actívala e inténtalo de nuevo.';
+
+  @override
+  String get extraFieldLocationDenied =>
+      'No se concedió el permiso de ubicación.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'El permiso de ubicación está bloqueado. Permítelo en los ajustes de la aplicación en Android.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'No se pudo obtener tu ubicación. Inténtalo de nuevo.';
 
   @override
   String get formStateOfCharge => 'Nivel de carga';
@@ -1089,6 +1109,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Oculta los vehículos que tienen fecha de venta. El ajuste propio de LubeLogger no se puede leer a través de la API, así que este se guarda en este teléfono.';
 
   @override
+  String get settingsShortcuts => 'Accesos directos';
+
+  @override
+  String get settingsCloseAfterShortcut =>
+      'Cerrar tras guardar desde un acceso directo';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'En cuanto se guarda un registro añadido con el acceso directo «Añadir repostaje» o «Añadir lectura», la aplicación se cierra. Los registros añadidos dentro de la aplicación no se ven afectados.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'VENDIDO $date';
   }
@@ -1125,70 +1156,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay vehículos para elegir: todos están vendidos y ocultos.';
 
   @override
-  String get usageSectionTitle => 'Estadísticas de uso';
-
-  @override
-  String get usageSwitchTitle => 'Estadísticas de uso anónimas';
-
-  @override
   String get usageSwitchDesc =>
       'Una vez al día: qué pantallas y botones se usan. Sin nombres de vehículos, matrículas, registros ni claves. Desactivado: no se envía nada.';
-
-  @override
-  String get usageDetailsTitle => 'Qué se envía';
-
-  @override
-  String get usageDetailsSubtitle => 'La lista y un ejemplo';
-
-  @override
-  String get usagePromptTitle => '¿Ayudar a mejorar la app?';
 
   @override
   String get usagePromptBody =>
       'Una vez al día enviaremos un registro anónimo de las pantallas y botones que se usan. Sin nombres de vehículos, matrículas, registros ni claves.';
 
   @override
-  String get usagePromptDetails => 'Qué se envía exactamente';
-
-  @override
-  String get usagePromptAllow => 'Acepto';
-
-  @override
-  String get usagePromptDecline => 'No, gracias';
-
-  @override
-  String get usageSentHeader => 'Se envía';
-
-  @override
-  String get usageSentScreens => 'Pantallas abiertas';
-
-  @override
   String get usageSentScreensEx => 'p. ej. Garaje';
-
-  @override
-  String get usageSentTaps => 'Botones pulsados';
 
   @override
   String get usageSentTapsEx => 'p. ej. Añadir vehículo';
 
   @override
-  String get usageSentWrites => 'Cambios aceptados por el servidor';
-
-  @override
   String get usageSentWritesEx => 'p. ej. Añadir repostaje';
-
-  @override
-  String get usageSentSystem => 'Versión de la app y de Android, idioma';
-
-  @override
-  String get usageSentNote =>
-      'Como máximo una vez al día, sin recuento ni hora de uso.';
-
-  @override
-  String get usageExampleHeader => 'Ejemplo: un día';
-
-  @override
-  String get usageNotSentHeader => 'No se envía';
 
   @override
   String get usageNotSentNames =>
@@ -1199,14 +1181,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Dirección del servidor, claves API y archivos';
 
   @override
-  String get usageNotSentDevice => 'Modelo del teléfono';
-
-  @override
   String get usageSentServer => 'Versión del servidor LubeLogger, solo números';
-
-  @override
-  String get usageServerNote =>
-      'Se cuenta con Aptabase, software de código abierto, en el servidor propio del desarrollador.';
 
   @override
   String get newsTitle => 'DoYouHost news';
@@ -1260,4 +1235,53 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get newsMarkAllRead => 'Marcar todo como leído';
+
+  @override
+  String get appUpdateTitle => 'Nueva versión de la aplicación disponible';
+
+  @override
+  String get appUpdateBody => 'Disponible en Google Play.';
+
+  @override
+  String get appUpdateDownloading => 'Descargando…';
+
+  @override
+  String get appUpdateButton => 'Actualizar';
+
+  @override
+  String get appUpdateReady => 'Actualización descargada';
+
+  @override
+  String get appUpdateRestart => 'Reiniciar';
+
+  @override
+  String get customCaInvalid =>
+      'Selecciona un certificado PEM o DER de hasta 64 KiB.';
+
+  @override
+  String get customCaHttps => 'Usa una dirección HTTPS para una CA privada.';
+
+  @override
+  String get certificateImport => 'Importar certificado';
+
+  @override
+  String customCaTrusted(String name) {
+    return 'CA de confianza: $name';
+  }
+
+  @override
+  String get customCaRemove => 'Quitar certificado de CA';
+
+  @override
+  String get customCaRemoveTitle => '¿Quitar el certificado de CA?';
+
+  @override
+  String get customCaRemoveMessage =>
+      'La app dejará de confiar en los servidores que firmó.';
+
+  @override
+  String get certificatesTitle => 'Certificados';
+
+  @override
+  String get certificateRemoveConfirm => 'Quitar';
 }

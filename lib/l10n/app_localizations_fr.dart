@@ -145,6 +145,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chartRemindersByUrgency => 'Rappels par urgence';
 
   @override
+  String get dashDragHint =>
+      'Maintenez une carte et faites-la glisser pour la déplacer';
+
+  @override
   String get chartFuelMileage => 'Consommation de carburant';
 
   @override
@@ -348,9 +352,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recordsSearchHint => 'Rechercher';
-
-  @override
-  String get recordsSearchClear => 'Effacer la recherche';
 
   @override
   String get recordsSortBy => 'Trier par';
@@ -706,6 +707,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get extraFieldsLabel => 'Champs personnalisés';
+
+  @override
+  String get extraFieldLocationTooltip => 'Utiliser ma position actuelle';
+
+  @override
+  String get extraFieldLocationServicesOff =>
+      'La localisation est désactivée sur ce téléphone. Activez-la et réessayez.';
+
+  @override
+  String get extraFieldLocationDenied =>
+      'L’autorisation de localisation n’a pas été accordée.';
+
+  @override
+  String get extraFieldLocationDeniedForever =>
+      'L’autorisation de localisation est bloquée. Autorisez-la dans les paramètres de l’application dans Android.';
+
+  @override
+  String get extraFieldLocationUnavailable =>
+      'Impossible d’obtenir votre position. Réessayez.';
 
   @override
   String get formStateOfCharge => 'Niveau de charge';
@@ -1087,6 +1107,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Masque les véhicules qui ont une date de vente. Le réglage propre à LubeLogger n’est pas lisible via l’API ; celui-ci est donc conservé sur ce téléphone.';
 
   @override
+  String get settingsShortcuts => 'Raccourcis';
+
+  @override
+  String get settingsCloseAfterShortcut =>
+      'Fermer après l’enregistrement depuis un raccourci';
+
+  @override
+  String get settingsCloseAfterShortcutNote =>
+      'Dès qu’une entrée ajoutée avec le raccourci « Ajouter un plein » ou « Ajouter un relevé » est sauvegardée, l’application se ferme. Les entrées ajoutées directement dans l’application ne sont pas concernées.';
+
+  @override
   String garageSoldBadge(String date) {
     return 'VENDU $date';
   }
@@ -1123,70 +1154,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun véhicule à choisir : tous sont vendus et masqués.';
 
   @override
-  String get usageSectionTitle => 'Statistiques d’utilisation';
-
-  @override
-  String get usageSwitchTitle => 'Statistiques d’utilisation anonymes';
-
-  @override
   String get usageSwitchDesc =>
       'Une fois par jour : quels écrans et boutons sont utilisés. Sans noms de véhicules, plaques, enregistrements ni clés. Désactivé : rien n’est envoyé.';
-
-  @override
-  String get usageDetailsTitle => 'Ce qui est envoyé';
-
-  @override
-  String get usageDetailsSubtitle => 'La liste et un exemple';
-
-  @override
-  String get usagePromptTitle => 'Aider à améliorer l’application ?';
 
   @override
   String get usagePromptBody =>
       'Une fois par jour, nous envoyons une liste anonyme des écrans et boutons utilisés. Sans noms de véhicules, plaques, enregistrements ni clés.';
 
   @override
-  String get usagePromptDetails => 'Ce qui est envoyé exactement';
-
-  @override
-  String get usagePromptAllow => 'J’accepte';
-
-  @override
-  String get usagePromptDecline => 'Non, merci';
-
-  @override
-  String get usageSentHeader => 'Envoyé';
-
-  @override
-  String get usageSentScreens => 'Écrans ouverts';
-
-  @override
   String get usageSentScreensEx => 'p. ex. Garage';
-
-  @override
-  String get usageSentTaps => 'Boutons appuyés';
 
   @override
   String get usageSentTapsEx => 'p. ex. Ajouter un véhicule';
 
   @override
-  String get usageSentWrites => 'Écritures acceptées par le serveur';
-
-  @override
   String get usageSentWritesEx => 'p. ex. Ajouter un plein';
-
-  @override
-  String get usageSentSystem => 'Version de l’application et d’Android, langue';
-
-  @override
-  String get usageSentNote =>
-      'Au plus une fois par jour, sans nombre ni heure d’usage.';
-
-  @override
-  String get usageExampleHeader => 'Exemple : une journée';
-
-  @override
-  String get usageNotSentHeader => 'Non envoyé';
 
   @override
   String get usageNotSentNames =>
@@ -1196,15 +1178,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get usageNotSentSecrets => 'Adresse du serveur, clés API et fichiers';
 
   @override
-  String get usageNotSentDevice => 'Modèle du téléphone';
-
-  @override
   String get usageSentServer =>
       'Version du serveur LubeLogger, chiffres seulement';
-
-  @override
-  String get usageServerNote =>
-      'Compté avec Aptabase, un logiciel libre, sur le serveur du développeur.';
 
   @override
   String get newsTitle => 'DoYouHost news';
@@ -1258,4 +1233,54 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get newsMarkAllRead => 'Tout marquer comme lu';
+
+  @override
+  String get appUpdateTitle => 'Nouvelle version de l’application disponible';
+
+  @override
+  String get appUpdateBody => 'Disponible sur Google Play.';
+
+  @override
+  String get appUpdateDownloading => 'Téléchargement…';
+
+  @override
+  String get appUpdateButton => 'Mettre à jour';
+
+  @override
+  String get appUpdateReady => 'Mise à jour téléchargée';
+
+  @override
+  String get appUpdateRestart => 'Redémarrer';
+
+  @override
+  String get customCaInvalid =>
+      'Choisissez un certificat PEM ou DER de 64 Kio maximum.';
+
+  @override
+  String get customCaHttps =>
+      'Utilisez une adresse HTTPS pour une autorité de certification privée.';
+
+  @override
+  String get certificateImport => 'Importer un certificat';
+
+  @override
+  String customCaTrusted(String name) {
+    return 'AC de confiance : $name';
+  }
+
+  @override
+  String get customCaRemove => 'Retirer le certificat d\'AC';
+
+  @override
+  String get customCaRemoveTitle => 'Retirer le certificat d\'AC ?';
+
+  @override
+  String get customCaRemoveMessage =>
+      'L\'application ne fera plus confiance aux serveurs qu\'il a signés.';
+
+  @override
+  String get certificatesTitle => 'Certificats';
+
+  @override
+  String get certificateRemoveConfirm => 'Retirer';
 }

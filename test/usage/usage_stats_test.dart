@@ -1,6 +1,7 @@
 import 'package:app_usage/app_usage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lubelogger_mobile/core/usage/usage_stats.dart';
+import 'package:lubelogger_mobile/core/settings/settings_repository.dart';
+import 'package:lubelogger_mobile/core/usage/usage_bindings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A build that cannot send (no key or host) records nothing, whatever an
@@ -15,7 +16,9 @@ void main() {
       'usage_stats': '{"consent":"granted","days":{}}',
     });
     final reporter = await UsageStats.open(
-      await SharedPreferences.getInstance(),
+      PrefsUsageStorage(
+        SettingsRepository(await SharedPreferences.getInstance()),
+      ),
     );
 
     expect(reporter.consent, UsageConsent.unknown);
